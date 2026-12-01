@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="班級作業上傳" />
+  <title>班級作業雲端上傳系統</title>
+  <!-- 引入繁體中文無襯線字體 Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS CDN（必須在 tailwind.config 之前載入） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // 設定預設字體（加上型別檢查避免外部 CDN 離線時拋出錯誤）
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans TC"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/40 text-slate-900 font-sans antialiased py-5 px-4 sm:px-6 pb-14">
+
+  <!-- 主容器（放寬至滿版橫向比例，兼顧電腦寬螢幕與手機直向） -->
+  <div class="max-w-6xl w-full mx-auto flex flex-col gap-5">
+
+    <!-- 頂部標題區塊 + 全螢幕按鈕 -->
+    <header class="relative text-center pt-1 pb-1">
+      <!-- 右上角瀏覽器全螢幕切換按鈕 -->
+      <div class="flex justify-end sm:absolute sm:top-1 sm:right-0 mb-2 sm:mb-0">
+        <button type="button" id="fullscreenBtn" class="inline-flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-white/90 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 text-xs sm:text-sm font-bold shadow-sm transition-all" title="切換全螢幕顯示">
+          <!-- 進入全螢幕圖示 -->
+          <svg id="fsEnterIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+          </svg>
+          <!-- 退出全螢幕圖示 -->
+          <svg id="fsExitIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 4v4H4M16 4v4h4M8 20v-4H4M16 20v-4h4" />
+          </svg>
+          <span id="fsBtnText">全螢幕顯示</span>
+        </button>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-50 via-violet-50 to-sky-50 border border-indigo-100 text-indigo-700 text-xs font-bold tracking-wider mb-2.5 shadow-sm">
+        <span>CLOUD UPLOAD</span>
+        <span>•</span>
+        <span>班級作業系統</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">班級作業雲端上傳系統</h1>
+      <p class="text-sm sm:text-base text-slate-500 mt-1.5 max-w-xl mx-auto">
+        請選擇班別與學號登入並提交作業，系統將依作業編號自動標準命名歸檔。
+      </p>
+    </header>
+
+    <!-- 頂部導覽分頁（預設隱藏，按 Ctrl + B 切換顯示教師管理面板） -->
+    <nav id="mainNav" class="hidden max-w-3xl w-full mx-auto grid-cols-3 gap-1.5 bg-white/80 backdrop-blur-sm p-1.5 rounded-2xl border border-slate-200 shadow-sm" aria-label="功能切換">
+      <button type="button" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-sm" data-tab="studentTab">
+        學生上傳
+      </button>
+      <button type="button" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-800" data-tab="teacherTab">
+        各班進度 🔒
+      </button>
+      <button type="button" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-800" data-tab="settingsTab">
+        系統設定 🔒
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 1：學生登入與上傳                                               -->
+    <!-- =================================================================== -->
+    <div id="studentTab" class="tab-panel flex flex-col gap-5">
+
+      <!-- 三色粉彩資訊卡（與上傳頁風格統一的漸層卡片） -->
+      <div id="infoCards" class="max-w-3xl w-full mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="rounded-2xl p-4 text-center bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/90 text-emerald-800 shadow-sm flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-sm flex items-center justify-center shadow-sm mb-0.5">📁</span>
+          <span class="text-xs font-bold opacity-90">支援檔案格式</span>
+          <span class="text-lg font-black text-emerald-950">PDF / Office</span>
+          <span class="text-xs opacity-80">另支援 JPG、PNG、ZIP</span>
+        </div>
+        <div class="rounded-2xl p-4 text-center bg-gradient-to-br from-violet-50 to-fuchsia-50 border border-violet-200/90 text-violet-800 shadow-sm flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white text-sm flex items-center justify-center shadow-sm mb-0.5">⚡</span>
+          <span class="text-xs font-bold opacity-90">單檔容量上限</span>
+          <span class="text-lg font-black text-violet-950">最高 100 MB</span>
+          <span class="text-xs opacity-80">自動分段續傳與重試</span>
+        </div>
+        <div class="rounded-2xl p-4 text-center bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/90 text-amber-800 shadow-sm flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white text-sm flex items-center justify-center shadow-sm mb-0.5">🏷️</span>
+          <span class="text-xs font-bold opacity-90">本次作業編號（鎖定）</span>
+          <span id="infoAssignmentCode" class="text-lg font-black text-amber-950">Report</span>
+          <span class="text-xs opacity-80">格式：班別_學號_編號_日期</span>
+        </div>
+      </div>
+
+      <!-- 學生登入卡片（統一漸層標題條＋圓角卡片風格） -->
+      <section id="loginCard" class="max-w-3xl w-full mx-auto bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50">
+        <!-- 卡片頂部柔和漸層標題條 -->
+        <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 border-b border-slate-100 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center text-base shadow-sm">
+              🎓
+            </span>
+            <div>
+              <h2 class="text-base font-black text-slate-900">學生身分登入</h2>
+              <p class="text-xs text-slate-500">選擇班別與學號後即可進入檔案上傳區</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 text-xs font-bold text-amber-900">
+              <span>作業編號：</span>
+              <strong id="loginAssignmentBadge" class="text-indigo-700 font-black">Report</strong>
+            </span>
+            <button type="button" id="openTeacherAssignmentBtn" class="hidden items-center gap-1.5 py-1.5 px-3 rounded-xl bg-white/90 hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold shadow-sm transition-all">
+              <span>⚙️ 老師設定 🔒</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <span class="block text-sm font-bold text-slate-800 mb-3">選擇班別</span>
+          <div id="classSelector" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-5">
+            <button type="button" class="class-pill py-3 px-2 rounded-xl border border-transparent bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all" data-class="F5A">F5A</button>
+            <button type="button" class="class-pill py-3 px-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-700 font-bold text-sm transition-all" data-class="F5B">F5B</button>
+            <button type="button" class="class-pill py-3 px-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-700 font-bold text-sm transition-all" data-class="F5C">F5C</button>
+            <button type="button" class="class-pill py-3 px-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-700 font-bold text-sm transition-all" data-class="F5D">F5D</button>
+            <button type="button" class="class-pill py-3 px-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-700 font-bold text-sm transition-all" data-class="F5E">F5E</button>
+            <button type="button" class="class-pill py-3 px-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-700 font-bold text-sm transition-all" data-class="F5F">F5F</button>
+          </div>
+
+          <div class="mb-5">
+            <label for="loginStudentNo" class="block text-sm font-bold text-slate-800 mb-2">選擇學號 (1 - 40)</label>
+            <select id="loginStudentNo" class="w-full py-3.5 px-4 rounded-xl border border-slate-300 bg-slate-50/40 focus:bg-white text-slate-900 text-base focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all">
+              <option value="">-- 請選擇你的學號 --</option>
+            </select>
+          </div>
+
+          <button type="button" id="loginBtn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-700 hover:via-violet-700 hover:to-fuchsia-700 text-white font-bold text-base shadow-lg shadow-indigo-200/80 transition-all active:scale-[0.99]">
+            登入並開始上傳 →
+          </button>
+
+          <!-- 登入錯誤提示框（取代原生 alert） -->
+          <div id="loginStatusBox" class="hidden mt-3 p-3 rounded-xl text-sm font-medium"></div>
+        </div>
+      </section>
+
+      <!-- 登入後的上傳工作區（滿版左右雙欄＋多彩視覺美化） -->
+      <div id="uploadWorkspace" class="hidden w-full flex-col gap-5">
+        <!-- 頂部多彩漸層學生資訊橫幅 -->
+        <div class="relative overflow-hidden flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white rounded-2xl px-6 py-4 shadow-md shadow-indigo-200/60">
+          <!-- 背景柔和光暈裝飾 -->
+          <div class="pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl"></div>
+          <div class="pointer-events-none absolute left-1/3 -bottom-10 w-40 h-28 rounded-full bg-sky-300/20 blur-2xl"></div>
+
+          <div class="relative flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl shadow-inner">
+              🎓
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-indigo-100 tracking-wide">目前登入學生身分</div>
+              <span id="currentStudentBadge" class="font-black text-lg tracking-wide">已登入：F5A - 01號</span>
+            </div>
+          </div>
+
+          <button type="button" id="logoutBtn" class="relative py-2 px-4 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            切換學生 / 登出
+          </button>
+        </div>
+
+        <!-- 滿版左右雙欄主要內容區 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- 左欄（7 欄）：多彩檔案選擇與上傳卡片 -->
+          <section class="lg:col-span-7 bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50 flex flex-col">
+            <!-- 卡片頂部柔和漸層標題條 -->
+            <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </span>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">選擇並上傳作業檔案</h2>
+                  <p class="text-xs text-slate-500">檔案將自動依班別分類存入 Google Drive</p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                支援 100MB
+              </span>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+              <!-- 鎖定不可修改的作業編號與標準檔名預覽 -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch mb-4">
+                <div class="sm:col-span-4 flex flex-col">
+                  <span class="block text-xs font-bold text-slate-600 mb-1.5">作業編號（老師鎖定）</span>
+                  <div class="flex-1 flex items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-black text-slate-700 select-none">
+                    <span id="lockedAssignmentCode" class="truncate">Report</span>
+                    <span class="text-xs shrink-0" title="學生不可修改">🔒</span>
+                  </div>
+                </div>
+                <div class="sm:col-span-8 flex flex-col">
+                  <span class="block text-xs font-bold text-slate-600 mb-1.5">雲端自動存檔名稱（不可修改）</span>
+                  <div class="flex-1 flex items-center py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/80 text-xs sm:text-sm text-amber-900 break-all">
+                    <strong id="fileNamePreview" class="font-bold">F5A_01_Report_2026_11_30</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 多彩互動檔案拖曳與點擊區 -->
+              <div id="dropZone" class="group relative border-2 border-dashed border-indigo-300 hover:border-violet-500 bg-gradient-to-br from-sky-50/70 via-indigo-50/50 to-violet-50/70 hover:from-sky-50 hover:via-indigo-50 hover:to-fuchsia-50/60 rounded-2xl py-8 px-4 text-center cursor-pointer transition-all flex-1 flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-md shadow-indigo-200 mb-3 group-hover:scale-105 transition-transform">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                </div>
+                <p class="text-base font-black text-indigo-800">點擊選擇檔案，或將檔案拖曳至此</p>
+                <span class="block text-xs text-slate-500 mt-1">單檔上限 100MB，自動分段續傳不中斷</span>
+
+                <!-- 多彩格式標籤列 -->
+                <div class="flex flex-wrap justify-center gap-1.5 mt-4">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">PDF</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 border border-blue-200">Word</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Excel</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-700 border border-orange-200">PPT</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-700 border border-violet-200">JPG / PNG</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">ZIP</span>
+                </div>
+
+                <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.jpg,.jpeg,.png,.zip" hidden />
+              </div>
+
+              <!-- 已選檔案資訊 -->
+              <div id="fileInfo" class="hidden mt-3.5 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-sm font-medium justify-between items-center gap-3">
+                <div class="flex items-center gap-2 overflow-hidden">
+                  <span class="text-emerald-600 shrink-0">📄</span>
+                  <span id="selectedFileName" class="truncate font-bold text-emerald-950"></span>
+                </div>
+                <span id="selectedFileSize" class="shrink-0 text-xs font-bold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200"></span>
+              </div>
+
+              <!-- 上傳進度條（多色漸層） -->
+              <div id="progressWrap" class="hidden mt-4">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-700 mb-2 gap-2">
+                  <span id="progressText" class="truncate">準備上傳...</span>
+                  <span id="progressPercent" class="shrink-0 text-indigo-600">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+                  <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 rounded-full transition-all duration-300"></div>
+                </div>
+              </div>
+
+              <!-- 排隊與自動重試提示條 -->
+              <div id="queueBanner" class="hidden mt-3.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 animate-pulse"></span>
+                <span id="queueText">系統忙碌中，正在排隊等候重試...</span>
+              </div>
+
+              <div class="mt-4">
+                <button type="button" id="uploadBtn" disabled class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-700 hover:via-violet-700 hover:to-fuchsia-700 text-white font-bold text-base shadow-lg shadow-indigo-200/80 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed transition-all active:scale-[0.99]">
+                  開始上傳至雲端 →
+                </button>
+              </div>
+              <p class="text-xs text-slate-400 text-center mt-2">
+                多人同時交作業時系統會自動排隊與重試，上傳期間請勿重複點擊或重新整理網頁。
+              </p>
+
+              <!-- 狀態提示盒 -->
+              <div id="statusBox" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
+            </div>
+          </section>
+
+          <!-- 右欄（5 欄）：狀態小卡 ＋ 本機上傳紀錄 -->
+          <aside class="lg:col-span-5 flex flex-col gap-4">
+            <!-- 彩色摘要小卡列 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/90 shadow-sm">
+                <div class="text-xs font-bold text-emerald-700">本機已上傳份數</div>
+                <div class="mt-1 flex items-baseline gap-1">
+                  <span id="localUploadCount" class="text-2xl font-black text-emerald-900">0</span>
+                  <span class="text-xs font-bold text-emerald-700">份檔案</span>
+                </div>
+              </div>
+              <div class="rounded-2xl p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/90 shadow-sm">
+                <div class="text-xs font-bold text-amber-700">防擁擠保護機制</div>
+                <div class="mt-1 text-base font-black text-amber-900">自動排隊重試</div>
+                <div class="text-[11px] font-medium text-amber-700/90">失敗最多自動重試 3 次</div>
+              </div>
+            </div>
+
+            <!-- 本機上傳紀錄卡片 -->
+            <section class="flex-1 bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50 flex flex-col">
+              <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-sm shadow-sm">
+                    📋
+                  </span>
+                  <h2 class="text-base font-black text-slate-900">本機上傳紀錄</h2>
+                </div>
+                <span class="text-xs font-bold text-teal-700 bg-white/80 px-2.5 py-1 rounded-full border border-teal-200">即時同步</span>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto lg:max-h-[420px]">
+                <ul id="historyList" class="flex flex-col gap-2.5"></ul>
+              </div>
+            </section>
+          </aside>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 2：教師檢視各班進度                                             -->
+    <!-- =================================================================== -->
+    <div id="teacherTab" class="tab-panel hidden flex-col gap-5">
+      <!-- 密碼鎖定畫面（統一漸層飾條與立體徽章風格） -->
+      <section id="teacherLockCard" class="max-w-xl w-full mx-auto bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50 text-center">
+        <div class="h-2 bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500"></div>
+        <div class="py-10 px-6">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-2xl flex items-center justify-center shadow-lg shadow-indigo-200 mb-4">🔒</div>
+          <h2 class="text-lg font-black text-slate-900 mb-1.5">教師專用頁面（雲端驗證）</h2>
+          <p class="text-sm text-slate-500 mb-6">密碼由 Google Drive 雲端試算表驗證，連續輸錯 5 次將鎖定 15 分鐘</p>
+          <div class="max-w-xs mx-auto flex flex-col gap-3">
+            <input type="password" id="teacherPinInput" placeholder="請輸入教師密碼" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-slate-50/40 focus:bg-white text-sm focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all" />
+            <button type="button" id="unlockTeacherBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-700 hover:via-violet-700 hover:to-fuchsia-700 text-white font-bold text-sm shadow-md shadow-indigo-200 disabled:opacity-50 transition-all">
+              驗證並進入 →
+            </button>
+            <div id="teacherLockStatus" class="hidden p-3 rounded-xl text-sm font-medium text-left"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 解鎖後的各班進度內容（統一漸層標題條風格） -->
+      <section id="teacherContentCard" class="hidden max-w-5xl w-full mx-auto bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50">
+        <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 border-b border-slate-100 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-base shadow-sm">📊</span>
+            <div>
+              <h2 class="text-base font-black text-slate-900">各班提交進度總覽</h2>
+              <p id="lastSyncedText" class="text-xs text-slate-500">尚未同步雲端資料</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="syncProgressBtn" class="py-2 px-3.5 rounded-xl bg-white/90 hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold shadow-sm disabled:opacity-50 transition-all">
+              🔄 同步雲端最新份數
+            </button>
+            <button type="button" id="lockFromTeacherBtn" class="py-2 px-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs sm:text-sm font-bold transition-all">
+              🔒 鎖定教師權限
+            </button>
+          </div>
+        </div>
+        <div class="p-6">
+          <div id="classProgressGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 3：系統設定與備份（含作業編號雲端設定）                         -->
+    <!-- =================================================================== -->
+    <div id="settingsTab" class="tab-panel hidden flex-col gap-5">
+      <!-- 密碼鎖定畫面（統一漸層飾條與立體徽章風格） -->
+      <section id="settingsLockCard" class="max-w-xl w-full mx-auto bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50 text-center">
+        <div class="h-2 bg-gradient-to-r from-amber-500 via-violet-500 to-fuchsia-500"></div>
+        <div class="py-10 px-6">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white text-2xl flex items-center justify-center shadow-lg shadow-amber-200 mb-4">🔒</div>
+          <h2 class="text-lg font-black text-slate-900 mb-1.5">系統與作業編號設定已鎖定</h2>
+          <p class="text-sm text-slate-500 mb-6">請輸入教師密碼以設定作業編號、管理雲端密碼或備份資料</p>
+          <div class="max-w-xs mx-auto flex flex-col gap-3">
+            <input type="password" id="settingsPinInput" placeholder="請輸入教師密碼" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-slate-50/40 focus:bg-white text-sm focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all" />
+            <button type="button" id="unlockSettingsBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-700 hover:via-violet-700 hover:to-fuchsia-700 text-white font-bold text-sm shadow-md shadow-indigo-200 disabled:opacity-50 transition-all">
+              驗證並進入 →
+            </button>
+            <div id="settingsLockStatus" class="hidden p-3 rounded-xl text-sm font-medium text-left"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 解鎖後的設定內容（統一漸層標題條＋分類粉彩區塊風格） -->
+      <section id="settingsContentCard" class="hidden max-w-3xl w-full mx-auto bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-md shadow-slate-200/50">
+        <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border-b border-slate-100 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-base shadow-sm">⚙️</span>
+            <div>
+              <h2 class="text-base font-black text-slate-900">作業編號與系統設定</h2>
+              <p class="text-xs text-slate-500">管理雲端命名規則、Apps Script 連線與教師密碼</p>
+            </div>
+          </div>
+          <button type="button" id="lockFromSettingsBtn" class="py-2 px-3.5 rounded-xl bg-white/90 border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-bold shadow-sm transition-all">
+            🔒 鎖定教師權限
+          </button>
+        </div>
+
+        <div class="p-6 flex flex-col gap-4">
+          <!-- 區塊 1：教師預先設定作業編號（琥珀暖色系） -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/90">
+            <label for="assignmentCodeInput" class="block text-sm font-black text-amber-900 mb-2">
+              🏷️ 本次作業編號（儲存至 upload 資料夾「作業編號」試算表 A2）
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="assignmentCodeInput" value="Report" placeholder="例如：Report、HW01、Python_Lab1" class="flex-1 py-2.5 px-3.5 rounded-xl border border-amber-300 bg-white text-slate-900 text-sm font-bold focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all" />
+              <button type="button" id="saveAssignmentBtn" class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm shadow-sm disabled:opacity-50 transition-all shrink-0">
+                儲存作業編號至雲端
+              </button>
+            </div>
+            <p class="text-xs text-amber-800/90 mt-2">
+              學生上傳時將自動命名為：<strong id="teacherFilenameSample">F5A_01_Report_2026_11_30.pdf</strong>（學生端不可自行修改）
+            </p>
+          </div>
+
+          <!-- 區塊 2：GAS 連線網址（天空藍／靛藍色系） -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-50/70 to-indigo-50/70 border border-sky-200/80">
+            <label for="gasUrl" class="block text-sm font-black text-sky-900 mb-2">🔗 Google Apps Script 網路應用程式網址</label>
+            <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full py-2.5 px-3.5 rounded-xl border border-sky-200 bg-white text-sm focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all" />
+            <p class="text-xs text-sky-700/80 mt-1.5">留空時會自動套用程式碼中的 DEFAULT_GAS_URL 預設網址。</p>
+          </div>
+
+          <!-- 區塊 3：雲端教師密碼管理（紫羅蘭色系） -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-violet-50/70 to-fuchsia-50/70 border border-violet-200/80">
+            <label for="newTeacherPin" class="block text-sm font-black text-violet-900 mb-2">🔑 修改雲端教師密碼（直接更新「教師密碼設定」試算表）</label>
+            <input type="password" id="newTeacherPin" placeholder="輸入新密碼（至少 4 碼，留空則不修改）" class="w-full py-2.5 px-3.5 rounded-xl border border-violet-200 bg-white text-sm focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all" />
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" id="saveSettingsBtn" class="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-700 hover:via-violet-700 hover:to-fuchsia-700 text-white font-bold text-sm shadow-md shadow-indigo-200/80 disabled:opacity-50 transition-all">
+              手動儲存設定
+            </button>
+            <button type="button" id="exportBtn" class="py-3 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-bold text-sm transition-all">
+              📥 匯出紀錄備份
+            </button>
+            <button type="button" id="resetBtn" class="py-3 px-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 font-bold text-sm transition-all">
+              🗑️ 重置全部資料
+            </button>
+          </div>
+
+          <div id="settingsStatusBox" class="hidden p-3.5 rounded-xl text-sm font-medium"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast（供全螢幕切換異常或即時提示） -->
+  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg"></div>
+
+  <!-- 自訂確認對話框（統一漸層標題條風格，取代瀏覽器原生 confirm） -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-rose-50 via-red-50 to-orange-50 border-b border-rose-100 px-6 py-4 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center text-base shadow-sm">⚠️</span>
+        <h3 class="text-base font-black text-slate-900">確認重置本機資料？</h3>
+      </div>
+      <div class="p-6">
+        <p class="text-sm text-slate-500 mb-5">確定要清除所有本機上傳紀錄與自訂設定嗎？（Google Drive 雲端檔案、作業編號與試算表密碼不會受影響）</p>
+        <div class="flex gap-2.5">
+          <button type="button" id="cancelResetBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all">取消</button>
+          <button type="button" id="confirmResetBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-bold text-sm shadow-sm transition-all">確定重置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 【老師專用設定區】請將部署好的 Google Apps Script 網址貼在下方引號內
+    // =========================================================================
+    // [已更新 2026-11-29] 套用正式部署的 Google Apps Script 網路應用程式網址
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxKJCqy3XJmVhNEr2ivUF74I96WqAw3Xns2-2JuMcyuLdARS03ZxlXtYn3c1z7NrcxFzg/exec';
+    const ALLOWED_EXTENSIONS = [
+      '.pdf',
+      '.docx', '.doc',
+      '.xlsx', '.xls',
+      '.pptx', '.ppt',
+      '.jpg', '.jpeg', '.png',
+      '.zip'
+    ];
+    const MAX_FILE_SIZE_MB = 100;
+    const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+    const CHUNK_SIZE = 4 * 1024 * 1024; // 4MB（須為 256KB 的倍數，符合 Drive 分段上傳規範）
+
+    // 防擁擠自動重試設定
+    const MAX_RETRIES = 3;              // 單一步驟失敗最多自動重試次數
+    const RETRY_MIN_DELAY_MS = 1500;    // 隨機延遲下限（1.5 秒）
+    const RETRY_MAX_DELAY_MS = 4000;    // 隨機延遲上限（4.0 秒）
+    // =========================================================================
+
+    const STORAGE_KEY = 'class_gdrive_uploader_v4';
+    const CLIENT_ID_KEY = 'class_uploader_client_id';
+    const CLASS_LIST = ['F5A', 'F5B', 'F5C', 'F5D', 'F5E', 'F5F'];
+
+    function getValidDefaultGasUrl() {
+      const trimmed = (DEFAULT_GAS_URL || '').trim();
+      if (!trimmed || trimmed.includes('請替換為你的部署網址')) {
+        return '';
+      }
+      return trimmed;
+    }
+
+    function getActiveGasUrl() {
+      const customUrl = (appState.gasUrl || '').trim();
+      return customUrl || getValidDefaultGasUrl();
+    }
+
+    // 預設狀態（前端完全不儲存教師密碼）
+    let appState = {
+      gasUrl: getValidDefaultGasUrl(),
+      assignmentCode: 'Report', // 由雲端「作業編號」試算表 A2 同步
+      currentUser: null,        // { className, studentNo }
+      targets: { F5A: 8, F5B: 8, F5C: 8, F5D: 8, F5E: 8, F5F: 8 },
+      counts: { F5A: 0, F5B: 0, F5C: 0, F5D: 0, F5E: 0, F5F: 0 },
+      lastSyncedAt: '',
+      history: []
+    };
+
+    let selectedLoginClass = 'F5A';
+    let teacherToken = null; // 僅存於記憶體，重新整理即自動鎖定
+    let cachedClientKey = null;
+    let currentFile = null;
+    let isUploading = false; // 防重複點擊全域鎖定旗標
+    let isAdminPanelVisible = false; // 教師功能面板顯示狀態（預設隱藏，按 Ctrl+B 切換）
+
+    // DOM 元素
+    const mainNav = document.getElementById('mainNav');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fsEnterIcon = document.getElementById('fsEnterIcon');
+    const fsExitIcon = document.getElementById('fsExitIcon');
+    const fsBtnText = document.getElementById('fsBtnText');
+    const toastBox = document.getElementById('toastBox');
+
+    const infoCards = document.getElementById('infoCards');
+    const infoAssignmentCode = document.getElementById('infoAssignmentCode');
+    const loginAssignmentBadge = document.getElementById('loginAssignmentBadge');
+    const openTeacherAssignmentBtn = document.getElementById('openTeacherAssignmentBtn');
+    const loginCard = document.getElementById('loginCard');
+    const uploadWorkspace = document.getElementById('uploadWorkspace');
+    const localUploadCount = document.getElementById('localUploadCount');
+    const classPills = document.querySelectorAll('.class-pill');
+    const loginStudentNo = document.getElementById('loginStudentNo');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginStatusBox = document.getElementById('loginStatusBox');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const currentStudentBadge = document.getElementById('currentStudentBadge');
+
+    const lockedAssignmentCode = document.getElementById('lockedAssignmentCode');
+    const fileNamePreview = document.getElementById('fileNamePreview');
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const selectedFileSize = document.getElementById('selectedFileSize');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressText = document.getElementById('progressText');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
+    const queueBanner = document.getElementById('queueBanner');
+    const queueText = document.getElementById('queueText');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const statusBox = document.getElementById('statusBox');
+    const historyList = document.getElementById('historyList');
+
+    const teacherLockCard = document.getElementById('teacherLockCard');
+    const teacherContentCard = document.getElementById('teacherContentCard');
+    const teacherPinInput = document.getElementById('teacherPinInput');
+    const unlockTeacherBtn = document.getElementById('unlockTeacherBtn');
+    const teacherLockStatus = document.getElementById('teacherLockStatus');
+    const lockFromTeacherBtn = document.getElementById('lockFromTeacherBtn');
+
+    const settingsLockCard = document.getElementById('settingsLockCard');
+    const settingsContentCard = document.getElementById('settingsContentCard');
+    const settingsPinInput = document.getElementById('settingsPinInput');
+    const unlockSettingsBtn = document.getElementById('unlockSettingsBtn');
+    const settingsLockStatus = document.getElementById('settingsLockStatus');
+    const lockFromSettingsBtn = document.getElementById('lockFromSettingsBtn');
+
+    const syncProgressBtn = document.getElementById('syncProgressBtn');
+    const lastSyncedText = document.getElementById('lastSyncedText');
+    const classProgressGrid = document.getElementById('classProgressGrid');
+
+    const assignmentCodeInput = document.getElementById('assignmentCodeInput');
+    const saveAssignmentBtn = document.getElementById('saveAssignmentBtn');
+    const teacherFilenameSample = document.getElementById('teacherFilenameSample');
+    const gasUrlInput = document.getElementById('gasUrl');
+    const newTeacherPinInput = document.getElementById('newTeacherPin');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const settingsStatusBox = document.getElementById('settingsStatusBox');
+
+    const confirmModal = document.getElementById('confirmModal');
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+    // 初始化產生 01 ~ 40 學號下拉選項
+    function initStudentNoOptions() {
+      for (let i = 1; i <= 40; i++) {
+        const padded = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = padded;
+        opt.textContent = `${padded} 號`;
+        loginStudentNo.appendChild(opt);
+      }
+    }
+
+    // 班別按鈕切換樣式（統一漸層選中效果）
+    classPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        classPills.forEach(p => {
+          p.className = 'class-pill py-3 px-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-700 font-bold text-sm transition-all';
+        });
+        pill.className = 'class-pill py-3 px-2 rounded-xl border border-transparent bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all';
+        selectedLoginClass = pill.dataset.class;
+      });
+    });
+
+    // 狀態訊息顯示工具
+    function showStatus(el, message, type) {
+      el.textContent = message;
+      el.classList.remove(
+        'hidden',
+        'bg-indigo-50', 'text-indigo-700', 'border', 'border-indigo-200',
+        'bg-emerald-50', 'text-emerald-700', 'border-emerald-200',
+        'bg-red-50', 'text-red-600', 'border-red-200'
+      );
+      if (type === 'info') {
+        el.classList.add('bg-indigo-50', 'text-indigo-700', 'border', 'border-indigo-200');
+      } else if (type === 'success') {
+        el.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+      } else if (type === 'error') {
+        el.classList.add('bg-red-50', 'text-red-600', 'border', 'border-red-200');
+      }
+    }
+
+    function hideStatus(el) {
+      el.classList.add('hidden');
+    }
+
+    // 檔名用日期格式：YYYY_MM_DD（例如 2026_11_30）
+    function getTodayDateForFileName() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}_${m}_${d}`;
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function setProgress(percent, text) {
+      progressWrap.classList.remove('hidden');
+      progressBar.style.width = percent + '%';
+      progressPercent.textContent = percent + '%';
+      progressText.textContent = text;
+    }
+
+    function showQueueBanner(message) {
+      queueText.textContent = message;
+      queueBanner.classList.remove('hidden');
+      queueBanner.classList.add('flex');
+    }
+
+    function hideQueueBanner() {
+      queueBanner.classList.add('hidden');
+      queueBanner.classList.remove('flex');
+    }
+
+    // 底部輕量提示
+    let toastTimer = null;
+    function showToast(message) {
+      toastBox.textContent = message;
+      toastBox.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.add('hidden');
+      }, 3000);
+    }
+
+    // 瀏覽器全螢幕切換與狀態同步
+    function updateFullscreenUI() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fsEnterIcon.classList.toggle('hidden', isFs);
+      fsExitIcon.classList.toggle('hidden', !isFs);
+      fsBtnText.textContent = isFs ? '退出全螢幕' : '全螢幕顯示';
+    }
+
+    async function toggleFullscreen() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          } else {
+            showToast('此瀏覽器不支援全螢幕切換。');
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        showToast('目前預覽環境限制全螢幕，下載 HTML 開啟即可完整使用。');
+      }
+    }
+
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+    // 快捷鍵 Ctrl + B 切換顯示／隱藏教師功能面板（各班進度、系統設定與老師設定按鈕）
+    function toggleAdminPanel() {
+      isAdminPanelVisible = !isAdminPanelVisible;
+
+      if (isAdminPanelVisible) {
+        mainNav.classList.remove('hidden');
+        mainNav.classList.add('grid');
+        openTeacherAssignmentBtn.classList.remove('hidden');
+        openTeacherAssignmentBtn.classList.add('inline-flex');
+        showToast('已顯示教師功能面板（再按 Ctrl + B 可隱藏）');
+      } else {
+        mainNav.classList.add('hidden');
+        mainNav.classList.remove('grid');
+        openTeacherAssignmentBtn.classList.add('hidden');
+        openTeacherAssignmentBtn.classList.remove('inline-flex');
+        switchToTab('studentTab');
+        showToast('已隱藏教師功能面板');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleAdminPanel();
+      }
+    });
+
+    // 切換分頁公用函式
+    function switchToTab(tabId) {
+      tabBtns.forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = 'tab-btn py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-sm';
+        } else {
+          b.className = 'tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-800';
+        }
+      });
+
+      tabPanels.forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('flex');
+      });
+      const activePanel = document.getElementById(tabId);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('flex');
+      }
+
+      if (tabId === 'teacherTab' && teacherToken && getActiveGasUrl()) {
+        syncCloudProgress();
+      }
+    }
+
+    // 登入頁面上的「老師設定作業編號」快捷按鈕
+    openTeacherAssignmentBtn.addEventListener('click', () => {
+      switchToTab('settingsTab');
+      if (teacherToken) {
+        assignmentCodeInput.focus();
+      } else {
+        settingsPinInput.focus();
+      }
+    });
+
+    // 更新所有顯示作業編號與標準檔名的介面元素
+    function renderAssignmentCodeUI() {
+      const code = (appState.assignmentCode || 'Report').trim();
+      infoAssignmentCode.textContent = code;
+      loginAssignmentBadge.textContent = code;
+      lockedAssignmentCode.textContent = code;
+      assignmentCodeInput.value = code;
+      teacherFilenameSample.textContent = `F5A_01_${code}_${getTodayDateForFileName()}.pdf`;
+      updateFileNamePreview();
+    }
+
+    // 老師輸入新作業編號時即時預覽範例檔名
+    assignmentCodeInput.addEventListener('input', () => {
+      const cleaned = (assignmentCodeInput.value.trim() || 'Report').replace(/[\\/:*?"<>|\s]+/g, '_');
+      teacherFilenameSample.textContent = `F5A_01_${cleaned}_${getTodayDateForFileName()}.pdf`;
+    });
+
+    // 從雲端同步最新作業編號（upload/作業編號 試算表 A2）
+    async function syncAssignmentCodeFromCloud() {
+      if (!getActiveGasUrl()) return;
+      try {
+        const res = await postToGas({ action: 'getAssignmentCode' });
+        if (res && res.status === 'ok' && res.assignmentCode) {
+          appState.assignmentCode = res.assignmentCode;
+          saveState();
+          renderAssignmentCodeUI();
+        }
+      } catch (e) {
+        // 離線或尚在初始化時維持上次快取的作業編號
+      }
+    }
+
+    // 鎖定 / 解除上傳介面控制項（防重複點擊與誤操作）
+    function setUploadLock(locked) {
+      isUploading = locked;
+      uploadBtn.disabled = locked || !currentFile;
+      uploadBtn.textContent = locked ? '上傳處理中，請勿重複點擊...' : '開始上傳至雲端 →';
+      logoutBtn.disabled = locked;
+      if (locked) {
+        dropZone.classList.add('opacity-50', 'pointer-events-none');
+      } else {
+        dropZone.classList.remove('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    // 帶即時倒數提示的隨機延遲等候
+    function waitWithQueueCountdown(delayMs, attempt, maxRetries, stageLabel) {
+      return new Promise((resolve) => {
+        const endTime = Date.now() + delayMs;
+        const updateMsg = () => {
+          const remainSec = Math.max(0.1, (endTime - Date.now()) / 1000).toFixed(1);
+          showQueueBanner(
+            `目前同時上傳人數較多（${stageLabel}），系統正自動排隊重試中（第 ${attempt} / ${maxRetries} 次），約 ${remainSec} 秒後繼續，請勿關閉或重新整理網頁...`
+          );
+        };
+        updateMsg();
+        const timer = setInterval(() => {
+          if (Date.now() >= endTime) {
+            clearInterval(timer);
+            resolve();
+          } else {
+            updateMsg();
+          }
+        }, 200);
+      });
+    }
+
+    function saveState() {
+      const inputVal = gasUrlInput.value.trim();
+      appState.gasUrl = inputVal || getValidDefaultGasUrl();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            gasUrl: (parsed.gasUrl || '').trim() || getValidDefaultGasUrl(),
+            assignmentCode: (parsed.assignmentCode || '').trim() || 'Report',
+            targets: { ...appState.targets, ...(parsed.targets || {}) },
+            counts: { ...appState.counts, ...(parsed.counts || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('讀取本機資料失敗', e);
+      }
+
+      gasUrlInput.value = getActiveGasUrl();
+      renderAssignmentCodeUI();
+      renderAuthView();
+      renderTeacherLockState();
+      renderHistory();
+      renderClassProgress();
+      syncAssignmentCodeFromCloud();
+    }
+
+    // 取得來源識別鍵（優先取公網 IP，失敗則退回本機隨機 ID）
+    async function getClientKey() {
+      if (cachedClientKey) return cachedClientKey;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2000);
+        const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+        clearTimeout(timer);
+        const data = await res.json();
+        if (data && data.ip) {
+          cachedClientKey = 'ip_' + data.ip;
+          return cachedClientKey;
+        }
+      } catch (e) {
+        // 離線或遭阻擋時改用本機裝置識別碼
+      }
+      let localId = localStorage.getItem(CLIENT_ID_KEY);
+      if (!localId) {
+        localId = 'dev_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+        localStorage.setItem(CLIENT_ID_KEY, localId);
+      }
+      cachedClientKey = localId;
+      return cachedClientKey;
+    }
+
+    // 基礎 POST 呼叫後端 GAS
+    async function postToGas(payload) {
+      const url = getActiveGasUrl();
+      if (!url) {
+        throw new Error('尚未設定 GAS 網址，請確認程式碼中的 DEFAULT_GAS_URL。');
+      }
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error(`伺服器忙碌中 (HTTP ${response.status})`);
+      }
+      return await response.json();
+    }
+
+    // 具自動隨機延遲重試（最多 3 次）的 POST 請求封裝
+    async function postToGasWithRetry(payload, stageLabel) {
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        try {
+          const result = await postToGas(payload);
+          if (result && result.status === 'error') {
+            throw new Error(result.message || '伺服器處理失敗');
+          }
+          hideQueueBanner();
+          return result;
+        } catch (err) {
+          lastError = err;
+          const isPermanentError = err.message && (
+            err.message.includes('無效的班別') ||
+            err.message.includes('超過 100MB') ||
+            err.message.includes('尚未設定 GAS 網址')
+          );
+
+          if (isPermanentError || attempt >= MAX_RETRIES) {
+            hideQueueBanner();
+            throw lastError;
+          }
+
+          const delayMs = Math.floor(
+            RETRY_MIN_DELAY_MS + Math.random() * (RETRY_MAX_DELAY_MS - RETRY_MIN_DELAY_MS)
+          );
+          await waitWithQueueCountdown(delayMs, attempt + 1, MAX_RETRIES, stageLabel);
+        }
+      }
+
+      hideQueueBanner();
+      throw lastError || new Error('連線逾時，請稍後再試');
+    }
+
+    // 教師密碼鎖控制（後端驗證）
+    function renderTeacherLockState() {
+      const unlocked = Boolean(teacherToken);
+      teacherLockCard.classList.toggle('hidden', unlocked);
+      teacherContentCard.classList.toggle('hidden', !unlocked);
+      settingsLockCard.classList.toggle('hidden', unlocked);
+      settingsContentCard.classList.toggle('hidden', !unlocked);
+    }
+
+    async function attemptUnlock(inputEl, btnEl, statusEl, shouldSync) {
+      if (btnEl.disabled) return;
+      const pin = inputEl.value.trim();
+      if (!pin) {
+        showStatus(statusEl, '請先輸入教師密碼。', 'error');
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = '雲端驗證中...';
+      showStatus(statusEl, '正在連線至後端驗證密碼...', 'info');
+
+      try {
+        const clientKey = await getClientKey();
+        const result = await postToGas({
+          action: 'verifyPin',
+          pin: pin,
+          clientKey: clientKey
+        });
+
+        if (result.status === 'success' && result.token) {
+          teacherToken = result.token;
+          if (result.assignmentCode) {
+            appState.assignmentCode = result.assignmentCode;
+            saveState();
+            renderAssignmentCodeUI();
+          }
+          teacherPinInput.value = '';
+          settingsPinInput.value = '';
+          hideStatus(teacherLockStatus);
+          hideStatus(settingsLockStatus);
+          renderTeacherLockState();
+          if (shouldSync) {
+            syncCloudProgress();
+          }
+        } else {
+          showStatus(statusEl, result.message || '驗證失敗，請重試。', 'error');
+          inputEl.select();
+        }
+      } catch (err) {
+        showStatus(statusEl, '連線失敗：' + err.message, 'error');
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = '驗證並進入 →';
+      }
+    }
+
+    function lockTeacherPages(reasonMsg) {
+      teacherToken = null;
+      renderTeacherLockState();
+      if (reasonMsg) {
+        showStatus(teacherLockStatus, reasonMsg, 'info');
+        showStatus(settingsLockStatus, reasonMsg, 'info');
+      }
+    }
+
+    unlockTeacherBtn.addEventListener('click', () => attemptUnlock(teacherPinInput, unlockTeacherBtn, teacherLockStatus, true));
+    unlockSettingsBtn.addEventListener('click', () => attemptUnlock(settingsPinInput, unlockSettingsBtn, settingsLockStatus, false));
+    teacherPinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptUnlock(teacherPinInput, unlockTeacherBtn, teacherLockStatus, true);
+    });
+    settingsPinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptUnlock(settingsPinInput, unlockSettingsBtn, settingsLockStatus, false);
+    });
+    lockFromTeacherBtn.addEventListener('click', () => lockTeacherPages());
+    lockFromSettingsBtn.addEventListener('click', () => lockTeacherPages());
+
+    // 頂部導覽分頁切換
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
+    });
+
+    // 教師儲存作業編號至雲端「作業編號」試算表 A2
+    saveAssignmentBtn.addEventListener('click', async () => {
+      if (saveAssignmentBtn.disabled) return;
+      const rawCode = assignmentCodeInput.value.trim();
+      if (!rawCode) {
+        showStatus(settingsStatusBox, '請輸入作業編號（例如 Report 或 HW01）。', 'error');
+        return;
+      }
+
+      saveAssignmentBtn.disabled = true;
+      saveAssignmentBtn.textContent = '儲存中...';
+      showStatus(settingsStatusBox, '正在更新雲端「作業編號」試算表 A2 儲存格...', 'info');
+
+      try {
+        const res = await postToGas({
+          action: 'setAssignmentCode',
+          token: teacherToken,
+          assignmentCode: rawCode
+        });
+
+        if (res.status === 'success') {
+          appState.assignmentCode = res.assignmentCode;
+          saveState();
+          renderAssignmentCodeUI();
+          showStatus(settingsStatusBox, res.message, 'success');
+        } else if (res.status === 'unauthorized') {
+          lockTeacherPages(res.message);
+        } else {
+          showStatus(settingsStatusBox, '儲存作業編號失敗：' + (res.message || '未知錯誤'), 'error');
+        }
+      } catch (err) {
+        showStatus(settingsStatusBox, '連線失敗：' + err.message, 'error');
+      } finally {
+        saveAssignmentBtn.disabled = false;
+        saveAssignmentBtn.textContent = '儲存作業編號至雲端';
+      }
+    });
+
+    // 學生登入狀態畫面
+    function renderAuthView() {
+      if (appState.currentUser) {
+        infoCards.classList.add('hidden');
+        loginCard.classList.add('hidden');
+        uploadWorkspace.classList.remove('hidden');
+        uploadWorkspace.classList.add('flex');
+        currentStudentBadge.textContent = `已登入：${appState.currentUser.className} - ${appState.currentUser.studentNo}號`;
+        updateFileNamePreview();
+      } else {
+        infoCards.classList.remove('hidden');
+        loginCard.classList.remove('hidden');
+        uploadWorkspace.classList.add('hidden');
+        uploadWorkspace.classList.remove('flex');
+      }
+    }
+
+    // 依標準格式預覽存檔名稱：班別_學號_作業編號_YYYY_MM_DD + 原副檔名（學生不可修改）
+    function updateFileNamePreview() {
+      if (!appState.currentUser) return;
+      const cls = appState.currentUser.className;
+      const no = appState.currentUser.studentNo;
+      const code = (appState.assignmentCode || 'Report').replace(/[\\/:*?"<>|\s]+/g, '_');
+      let ext = '';
+      if (currentFile && currentFile.name.includes('.')) {
+        ext = currentFile.name.substring(currentFile.name.lastIndexOf('.'));
+      }
+      fileNamePreview.textContent = `${cls}_${no}_${code}_${getTodayDateForFileName()}${ext}`;
+    }
+
+    loginBtn.addEventListener('click', () => {
+      const selectedNo = loginStudentNo.value;
+      if (!selectedNo) {
+        showStatus(loginStatusBox, '請先選擇你的學號再登入！', 'error');
+        loginStudentNo.focus();
+        return;
+      }
+      hideStatus(loginStatusBox);
+      appState.currentUser = { className: selectedLoginClass, studentNo: selectedNo };
+      saveState();
+      renderAuthView();
+      // 登入當下再次背景同步最新作業編號，確保預覽與雲端 A2 一致
+      syncAssignmentCodeFromCloud();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      if (isUploading) return;
+      appState.currentUser = null;
+      currentFile = null;
+      fileInput.value = '';
+      fileInfo.classList.add('hidden');
+      fileInfo.classList.remove('flex');
+      progressWrap.classList.add('hidden');
+      hideQueueBanner();
+      hideStatus(statusBox);
+      uploadBtn.disabled = true;
+      saveState();
+      renderAuthView();
+    });
+
+    // 檔案格式與 100MB 大小驗證
+    function validateFile(file) {
+      if (file.size === 0) {
+        return '檔案內容為空（0 B），無法上傳。';
+      }
+      const lowerName = file.name.toLowerCase();
+      const isAllowedExt = ALLOWED_EXTENSIONS.some(ext => lowerName.endsWith(ext));
+      if (!isAllowedExt) {
+        return '檔案格式不符！僅限上傳 PDF、Word (DOC/DOCX)、Excel (XLS/XLSX)、PPT (PPT/PPTX)、JPG、PNG 或 ZIP 檔案。';
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        return `檔案過大（${formatBytes(file.size)}）！單檔大小不可超過 ${MAX_FILE_SIZE_MB}MB。`;
+      }
+      return null;
+    }
+
+    function handleFileSelect(file) {
+      if (!file || isUploading) return;
+      progressWrap.classList.add('hidden');
+      hideQueueBanner();
+
+      const errorMsg = validateFile(file);
+      if (errorMsg) {
+        currentFile = null;
+        fileInput.value = '';
+        fileInfo.classList.add('hidden');
+        fileInfo.classList.remove('flex');
+        uploadBtn.disabled = true;
+        updateFileNamePreview();
+        showStatus(statusBox, errorMsg, 'error');
+        return;
+      }
+
+      currentFile = file;
+      selectedFileName.textContent = file.name;
+      selectedFileSize.textContent = formatBytes(file.size);
+      fileInfo.classList.remove('hidden');
+      fileInfo.classList.add('flex');
+      uploadBtn.disabled = false;
+      hideStatus(statusBox);
+      updateFileNamePreview();
+    }
+
+    dropZone.addEventListener('click', () => {
+      if (!isUploading) fileInput.click();
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleFileSelect(e.target.files[0]);
+    });
+    dropZone.addEventListener('dragover', (e) => {
+      if (isUploading) return;
+      e.preventDefault();
+      dropZone.classList.add('border-violet-600', 'bg-indigo-100/70');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-violet-600', 'bg-indigo-100/70');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      if (isUploading) return;
+      e.preventDefault();
+      dropZone.classList.remove('border-violet-600', 'bg-indigo-100/70');
+      if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]);
+    });
+
+    // 將 Blob 切片轉為 Base64
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = () => reject(new Error('讀取檔案分段失敗'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // 100MB 分段上傳主流程（檔名由後端依「作業編號」試算表 A2 強制產生）
+    uploadBtn.addEventListener('click', async () => {
+      if (isUploading) return;
+
+      if (!getActiveGasUrl()) {
+        showStatus(statusBox, '尚未設定雲端網址，請通知老師設定 GAS 網址。', 'error');
+        return;
+      }
+      if (!appState.currentUser || !currentFile) return;
+
+      const errorMsg = validateFile(currentFile);
+      if (errorMsg) {
+        showStatus(statusBox, errorMsg, 'error');
+        return;
+      }
+
+      setUploadLock(true);
+      hideStatus(statusBox);
+      hideQueueBanner();
+      setProgress(2, '正在建立雲端上傳通道...');
+
+      try {
+        const mimeType = currentFile.type || 'application/octet-stream';
+        const totalBytes = currentFile.size;
+        const totalChunks = Math.ceil(totalBytes / CHUNK_SIZE);
+
+        const initRes = await postToGasWithRetry(
+          {
+            action: 'initUpload',
+            className: appState.currentUser.className,
+            studentNo: appState.currentUser.studentNo,
+            originalFileName: currentFile.name,
+            mimeType: mimeType,
+            fileSize: totalBytes
+          },
+          '建立上傳通道'
+        );
+
+        if (initRes.status !== 'success') {
+          throw new Error(initRes.message || '初始化上傳失敗');
+        }
+
+        // 若老師剛更新雲端 A2，立即同步最新作業編號顯示
+        if (initRes.assignmentCode) {
+          appState.assignmentCode = initRes.assignmentCode;
+          renderAssignmentCodeUI();
+        }
+
+        const uploadUrl = initRes.uploadUrl;
+        let finalResult = null;
+
+        for (let i = 0; i < totalChunks; i++) {
+          const startByte = i * CHUNK_SIZE;
+          const endByte = Math.min(startByte + CHUNK_SIZE, totalBytes) - 1;
+          const chunkBlob = currentFile.slice(startByte, endByte + 1);
+          const chunkBase64 = await blobToBase64(chunkBlob);
+
+          const pctBefore = Math.min(98, Math.round(((i + 0.5) / totalChunks) * 100));
+          setProgress(pctBefore, `正在上傳第 ${i + 1} / ${totalChunks} 段（${formatBytes(endByte + 1)} / ${formatBytes(totalBytes)}）...`);
+
+          const chunkRes = await postToGasWithRetry(
+            {
+              action: 'uploadChunk',
+              uploadUrl: uploadUrl,
+              chunkData: chunkBase64,
+              startByte: startByte,
+              endByte: endByte,
+              totalBytes: totalBytes,
+              mimeType: mimeType,
+              className: appState.currentUser.className
+            },
+            `第 ${i + 1}/${totalChunks} 段`
+          );
+
+          if (chunkRes.status === 'continue') {
+            const pctDone = Math.min(99, Math.round(((i + 1) / totalChunks) * 100));
+            setProgress(pctDone, `已完成第 ${i + 1} / ${totalChunks} 段...`);
+          } else if (chunkRes.status === 'success') {
+            finalResult = chunkRes;
+            break;
+          } else {
+            throw new Error(chunkRes.message || '分段傳輸失敗');
+          }
+        }
+
+        if (!finalResult) {
+          throw new Error('上傳未收到雲端完成確認，請重試。');
+        }
+
+        setProgress(100, `上傳完成！（時間：${finalResult.uploadTime}）`);
+        showStatus(
+          statusBox,
+          `上傳成功！已存入 upload/${finalResult.className}，檔名：${finalResult.fileName}（上傳時間：${finalResult.uploadTime}）`,
+          'success'
+        );
+
+        appState.history.unshift({
+          fileName: finalResult.fileName,
+          fileUrl: finalResult.fileUrl,
+          className: finalResult.className,
+          time: finalResult.uploadTime
+        });
+        appState.counts[finalResult.className] = (appState.counts[finalResult.className] || 0) + 1;
+        saveState();
+        renderHistory();
+        renderClassProgress();
+
+        currentFile = null;
+        fileInput.value = '';
+        fileInfo.classList.add('hidden');
+        fileInfo.classList.remove('flex');
+        updateFileNamePreview();
+      } catch (err) {
+        setProgress(0, '上傳中斷');
+        showStatus(
+          statusBox,
+          `上傳失敗（已自動重試 ${MAX_RETRIES} 次仍未成功）：${err.message}。請稍待片刻再重新點擊上傳。`,
+          'error'
+        );
+      } finally {
+        hideQueueBanner();
+        setUploadLock(false);
+      }
+    });
+
+    // 渲染本機上傳紀錄
+    function renderHistory() {
+      historyList.innerHTML = '';
+      const count = appState.history ? appState.history.length : 0;
+      if (localUploadCount) {
+        localUploadCount.textContent = count;
+      }
+
+      if (count === 0) {
+        historyList.innerHTML = `
+          <li class="py-10 text-center flex flex-col items-center gap-2 text-slate-400">
+            <span class="text-2xl opacity-70">🗂️</span>
+            <span class="text-sm font-medium">尚無上傳紀錄，請從左側選擇檔案上傳</span>
+          </li>`;
+        return;
+      }
+
+      appState.history.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'p-3.5 rounded-2xl border border-slate-200/90 bg-gradient-to-r from-white to-slate-50 hover:border-teal-300 flex justify-between items-center gap-3 text-sm transition-all';
+        li.innerHTML = `
+          <div class="flex flex-col overflow-hidden">
+            <div class="flex items-center gap-2">
+              <span class="shrink-0 px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[11px] font-black">${item.className}</span>
+              <span class="font-bold text-slate-800 truncate" title="${item.fileName}">${item.fileName}</span>
+            </div>
+            <span class="text-xs text-slate-500 mt-1">上傳時間：${item.time}</span>
+          </div>
+          <a class="shrink-0 py-1.5 px-3 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 font-bold text-xs transition-all" href="${item.fileUrl}" target="_blank" rel="noopener">開啟檔案</a>
+        `;
+        historyList.appendChild(li);
+      });
+    }
+
+    // 渲染教師檢視：各班提交進度
+    function renderClassProgress() {
+      classProgressGrid.innerHTML = '';
+      if (appState.lastSyncedAt) {
+        lastSyncedText.textContent = `最後雲端同步時間：${appState.lastSyncedAt}`;
+      }
+
+      CLASS_LIST.forEach(cls => {
+        const submitted = appState.counts[cls] || 0;
+        const target = appState.targets[cls] || 8;
+        const isComplete = submitted >= target;
+        const pct = Math.min(100, Math.round((submitted / target) * 100));
+
+        const card = document.createElement('div');
+        card.className = `border rounded-2xl overflow-hidden shadow-sm transition-all flex flex-col ${isComplete ? 'border-emerald-200/90 bg-gradient-to-br from-white to-emerald-50/40' : 'border-amber-200/90 bg-gradient-to-br from-white to-amber-50/40'}`;
+        card.innerHTML = `
+          <div class="px-4 py-3 border-b ${isComplete ? 'bg-gradient-to-r from-emerald-50 to-teal-50/70 border-emerald-100' : 'bg-gradient-to-r from-amber-50 to-orange-50/70 border-amber-100'} flex justify-between items-center">
+            <span class="text-base font-black text-slate-900">${cls}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${isComplete ? 'bg-white text-emerald-700 border-emerald-200' : 'bg-white text-amber-700 border-amber-200'}">
+              ${isComplete ? '✓ 已齊' : `欠 ${target - submitted} 份`}
+            </span>
+          </div>
+          <div class="p-4 flex flex-col gap-3">
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+              <div class="h-full rounded-full transition-all duration-300 ${isComplete ? 'bg-gradient-to-r from-emerald-500 to-teal-500' : 'bg-gradient-to-r from-amber-400 to-orange-500'}" style="width: ${pct}%;"></div>
+            </div>
+            <div class="flex justify-between items-center text-sm text-slate-500">
+              <span>已交 <strong class="text-slate-900">${submitted}</strong> / 應交 <strong class="text-slate-900">${target}</strong> 份</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="target-btn w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 text-indigo-700 font-black flex items-center justify-center transition-all" data-cls="${cls}" data-delta="-1" title="減少應交份數">-</button>
+                <button type="button" class="target-btn w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 text-indigo-700 font-black flex items-center justify-center transition-all" data-cls="${cls}" data-delta="1" title="增加應交份數">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+        classProgressGrid.appendChild(card);
+      });
+
+      classProgressGrid.querySelectorAll('.target-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cls = btn.dataset.cls;
+          const delta = parseInt(btn.dataset.delta, 10);
+          const nextVal = Math.max(1, (appState.targets[cls] || 8) + delta);
+          appState.targets[cls] = nextVal;
+          saveState();
+          renderClassProgress();
+        });
+      });
+    }
+
+    // 從 GAS 同步各班真實雲端份數（需帶入有效 Token）
+    async function syncCloudProgress() {
+      if (!teacherToken || syncProgressBtn.disabled) return;
+      syncProgressBtn.disabled = true;
+      syncProgressBtn.textContent = '同步中...';
+
+      try {
+        const data = await postToGas({ action: 'getProgress', token: teacherToken });
+        if (data.status === 'ok') {
+          appState.counts = data.counts;
+          appState.lastSyncedAt = data.syncedAt;
+          saveState();
+          renderClassProgress();
+        } else if (data.status === 'unauthorized') {
+          lockTeacherPages(data.message);
+        } else {
+          lastSyncedText.textContent = '同步失敗：' + data.message;
+        }
+      } catch (e) {
+        lastSyncedText.textContent = '連線失敗，請確認 GAS 已重新部署為最新版本。';
+      } finally {
+        syncProgressBtn.disabled = false;
+        syncProgressBtn.textContent = '同步雲端最新份數';
+      }
+    }
+
+    syncProgressBtn.addEventListener('click', syncCloudProgress);
+
+    // 系統設定按鈕
+    saveSettingsBtn.addEventListener('click', async () => {
+      if (saveSettingsBtn.disabled) return;
+      saveState();
+      gasUrlInput.value = getActiveGasUrl();
+
+      const newPin = newTeacherPinInput.value.trim();
+      if (!newPin) {
+        showStatus(settingsStatusBox, '本機連線設定已手動儲存。', 'success');
+        return;
+      }
+
+      saveSettingsBtn.disabled = true;
+      showStatus(settingsStatusBox, '正在更新雲端「教師密碼設定」試算表...', 'info');
+      try {
+        const res = await postToGas({
+          action: 'changePin',
+          token: teacherToken,
+          newPin: newPin
+        });
+
+        if (res.status === 'success') {
+          newTeacherPinInput.value = '';
+          showStatus(settingsStatusBox, res.message, 'success');
+        } else if (res.status === 'unauthorized') {
+          lockTeacherPages(res.message);
+        } else {
+          showStatus(settingsStatusBox, '更新密碼失敗：' + res.message, 'error');
+        }
+      } catch (err) {
+        showStatus(settingsStatusBox, '更新密碼連線失敗：' + err.message, 'error');
+      } finally {
+        saveSettingsBtn.disabled = false;
+      }
+    });
+
+    exportBtn.addEventListener('click', () => {
+      saveState();
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `class_upload_backup_${getTodayDateForFileName()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // 自訂重置確認對話框
+    resetBtn.addEventListener('click', () => {
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    });
+
+    cancelResetBtn.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+    });
+
+    confirmResetBtn.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        gasUrl: getValidDefaultGasUrl(),
+        assignmentCode: 'Report',
+        currentUser: null,
+        targets: { F5A: 8, F5B: 8, F5C: 8, F5D: 8, F5E: 8, F5F: 8 },
+        counts: { F5A: 0, F5B: 0, F5C: 0, F5D: 0, F5E: 0, F5F: 0 },
+        lastSyncedAt: '',
+        history: []
+      };
+      gasUrlInput.value = getActiveGasUrl();
+      newTeacherPinInput.value = '';
+      renderAssignmentCodeUI();
+      renderAuthView();
+      renderHistory();
+      renderClassProgress();
+      syncAssignmentCodeFromCloud();
+      showStatus(settingsStatusBox, '已重置全部本機資料（雲端密碼與作業編號維持不變）。', 'info');
+    });
+
+    initStudentNoOptions();
+    loadState();
+  </script>
+</body>
+</html>
