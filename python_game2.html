@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>方塊島救援｜群島遠征 Python 闖關</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Retro Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           主題配色與基礎樣式 (參考群島遠征視覺風格)
+           ========================================= */
+        :root {
+            --teal-dark: #1B434B;
+            --teal-mid: #23535D;
+            --teal-light: #2D6A76;
+            --gold-accent: #E2B35A;
+            --gold-hover: #D4A143;
+            --bg-cream: #F3EFE4;
+            --card-bg: #FCFBF7;
+            --editor-bg: #163238;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#D5CEBE 1px, transparent 1px);
+            background-size: 16px 16px;
+            color: #1F363B;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* 頂部金色細線 */
+        .nav-gold-border {
+            border-bottom: 3px solid var(--gold-accent);
+        }
+
+        /* 像素風格 Canvas 渲染 */
+        canvas.pixelated {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* 程式碼編輯器區域 */
+        .editor-wrapper {
+            position: relative;
+            background-color: var(--editor-bg);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 2px solid #234D56;
+        }
+
+        .line-numbers {
+            width: 44px;
+            padding: 14px 8px 14px 0;
+            text-align: right;
+            color: #6B949E;
+            background-color: #11282D;
+            user-select: none;
+            font-size: 14px;
+            line-height: 24px;
+            border-right: 1px solid #234D56;
+            overflow: hidden;
+        }
+
+        .code-textarea {
+            width: 100%;
+            height: 100%;
+            padding: 14px 16px;
+            background: transparent;
+            color: #E8F4F6;
+            font-size: 14px;
+            line-height: 24px;
+            resize: none;
+            outline: none;
+            border: none;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .code-textarea::placeholder {
+            color: #547B84;
+        }
+
+        /* 執行中行號高亮條 */
+        .active-line-highlight {
+            position: absolute;
+            left: 44px;
+            right: 0;
+            height: 24px;
+            background-color: rgba(226, 179, 90, 0.25);
+            border-left: 3px solid var(--gold-accent);
+            pointer-events: none;
+            z-index: 1;
+            transition: top 0.12s ease;
+            display: none;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(27, 67, 75, 0.08);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(27, 67, 75, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(27, 67, 75, 0.5);
+        }
+
+        /* 按鈕微互動 */
+        .btn-gold {
+            background: linear-gradient(180deg, #F6CE7E 0%, #E6B55C 100%);
+            color: #1B434B;
+            border: 1px solid #CFA047;
+            box-shadow: 0 2px 0 #B88B35;
+            transition: all 0.12s ease;
+        }
+        .btn-gold:hover {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+        }
+        .btn-gold:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #B88B35;
+        }
+
+        .btn-teal {
+            background: linear-gradient(180deg, #255A65 0%, #1B434B 100%);
+            color: #FCFBF7;
+            border: 1px solid #133138;
+            box-shadow: 0 2px 0 #0F272D;
+            transition: all 0.12s ease;
+        }
+        .btn-teal:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-teal:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #0F272D;
+        }
+
+        /* 語法指令晶片 */
+        .cmd-chip {
+            transition: all 0.12s ease;
+        }
+        .cmd-chip:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(27, 67, 75, 0.15);
+        }
+        .cmd-chip:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- =========================================
+         頂部導覽列 (Header)
+         ========================================= -->
+    <header class="bg-[#1B434B] text-[#FCFBF7] nav-gold-border sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <!-- 左側 Logo 與標題 -->
+            <div class="flex items-center gap-3">
+                <div class="w-7 h-7 flex items-center justify-center">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-[#E2B35A]" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+                        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                    </svg>
+                </div>
+                <div class="flex items-baseline gap-2.5">
+                    <span class="font-bold text-lg tracking-wide">方塊島救援</span>
+                    <span class="text-xs sm:text-sm text-[#9BC2CA] hidden sm:inline">群島遠征・Python 邏輯特訓</span>
+                </div>
+            </div>
+
+            <!-- 右側狀態列 (登入後顯示) -->
+            <div id="header-user-area" class="hidden items-center gap-2 sm:gap-3">
+                <!-- 音效開關 -->
+                <button id="btn-sound-toggle" onclick="toggleSound()" title="切換音效"
+                    class="p-2 rounded-lg bg-[#25555F] hover:bg-[#2E6773] text-[#E2B35A] transition text-xs flex items-center gap-1">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <!-- 證書進度按鈕 -->
+                <button id="btn-open-cert" onclick="openCertificateModal()"
+                    class="px-3 py-1.5 rounded-lg bg-[#25555F] hover:bg-[#2F6A76] border border-[#3B7C8A] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                    <span>🏆</span>
+                    <span id="header-progress-text">證書 (基礎 0/10 · 進階 0/2)</span>
+                </button>
+
+                <!-- 學生資訊 -->
+                <div class="hidden md:flex items-center gap-2 text-sm text-[#D6E8EC] bg-[#143339] px-3 py-1.5 rounded-lg border border-[#265660]">
+                    <span id="header-student-id" class="font-mono-code font-semibold text-[#E2B35A]">F5A-01</span>
+                    <span class="text-[#4B7982]">|</span>
+                    <span id="header-char-name">潮汐斥侯</span>
+                </div>
+
+                <!-- 重設進度按鈕 -->
+                <button onclick="openResetProgressModal()" title="清除紀錄並從第 1 關重新開始"
+                    class="px-3 py-1.5 rounded-lg bg-[#25555F] hover:bg-rose-700 text-[#FCFBF7] border border-[#3B7C8A] hover:border-rose-500 font-bold text-xs sm:text-sm transition shadow-sm cursor-pointer">
+                    ↺ 重設進度
+                </button>
+
+                <!-- 換人按鈕 -->
+                <button onclick="switchPlayer()"
+                    class="px-3.5 py-1.5 rounded-lg bg-[#FCFBF7] hover:bg-[#EDE7D9] text-[#1B434B] font-bold text-xs sm:text-sm transition shadow-sm">
+                    換人
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================
+         頁面一：登入與角色報到介面 (Login View)
+         ========================================= -->
+    <main id="login-view" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8">
+        <div class="w-full max-w-5xl bg-[#FCFBF7] rounded-2xl shadow-xl border border-[#DFD8C8] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            
+            <!-- 左側：群島遠征標題與像素動態海島畫布 -->
+            <div class="lg:col-span-7 bg-[#1B434B] flex flex-col justify-between">
+                <div class="p-6 sm:p-8 pb-5">
+                    <p class="font-mono-code text-xs tracking-widest text-[#E2B35A] font-semibold mb-2">
+                        ISLAND EXPEDITION / 12 PYTHON MISSIONS
+                    </p>
+                    <h1 class="text-4xl sm:text-5xl font-black text-[#FCFBF7] tracking-wider mb-3">
+                        群島遠征
+                    </h1>
+                    <p class="text-[#B8D8DE] text-sm sm:text-base leading-relaxed">
+                        用真正的 Python 程式指揮探險員！觀察前方、挖礦鋪橋，再闖入寒霜冰灣挑戰晶甲王。
+                    </p>
+                </div>
+                <!-- 像素海島風景畫布 -->
+                <div class="w-full aspect-[16/9] bg-[#3B8FA3] relative overflow-hidden border-t border-[#295E68]">
+                    <canvas id="login-scene-canvas" class="w-full h-full block pixelated"></canvas>
+                </div>
+            </div>
+
+            <!-- 右側：探險隊報到表單 -->
+            <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-center bg-[#FCFBF7]">
+                <h2 class="text-2xl font-bold text-[#1B434B] mb-6 flex items-center gap-2">
+                    探險隊報到
+                </h2>
+
+                <!-- 班別與學號 -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label for="select-class" class="block text-sm font-medium text-[#3D595F] mb-1.5">班別</label>
+                        <select id="select-class"
+                            class="w-full rounded-xl border border-[#C9C1B0] bg-white px-3.5 py-2.5 text-[#1B434B] font-medium focus:outline-none focus:ring-2 focus:ring-[#E2B35A] focus:border-[#E2B35A]">
+                            <option value="">請選班別</option>
+                            <option value="F5A">F5A</option>
+                            <option value="F5B">F5B</option>
+                            <option value="F5C">F5C</option>
+                            <option value="F5D">F5D</option>
+                            <option value="F5E">F5E</option>
+                            <option value="F5F">F5F</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="select-number" class="block text-sm font-medium text-[#3D595F] mb-1.5">學號</label>
+                        <select id="select-number"
+                            class="w-full rounded-xl border border-[#C9C1B0] bg-white px-3.5 py-2.5 text-[#1B434B] font-medium focus:outline-none focus:ring-2 focus:ring-[#E2B35A] focus:border-[#E2B35A]">
+                            <option value="">請選學號</option>
+                            <!-- JS 動態生成 01 - 40 -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 選擇探險員 -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-[#3D595F] mb-2">選擇探險員</label>
+                    <div class="grid grid-cols-3 gap-3" id="character-grid">
+                        <!-- 角色卡片由 JS 渲染 -->
+                    </div>
+                </div>
+
+                <!-- 錯誤提示框 -->
+                <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                </div>
+
+                <!-- 進入群島按鈕 -->
+                <button onclick="handleLogin()"
+                    class="w-full py-3.5 rounded-xl btn-gold font-bold text-base tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+                    <span>進入群島</span>
+                    <span>→</span>
+                </button>
+
+                <p class="mt-4 text-xs text-[#6B7E82] leading-relaxed">
+                    每次重新開啟網頁將重設進度並從第 1 關開始。完成 1–10 關基礎題可下載基礎證書與答題卡；完成 11–12 關進階題可下載進階證書與答題卡。
+                </p>
+            </div>
+        </div>
+
+        <!-- 底部資訊摺疊 -->
+        <div class="w-full max-w-5xl mt-4 px-1">
+            <details class="text-xs text-[#6B7E82]">
+                <summary class="cursor-pointer hover:text-[#1B434B] select-none">學習目標與操作說明</summary>
+                <div class="mt-2 p-3 bg-[#FCFBF7] rounded-xl border border-[#DFD8C8] leading-relaxed">
+                    本遊戲採純 Python 語法實作，涵蓋「順序執行」、「條件判斷 (if/elif/else)」、「計次迴圈 (for)」、「條件迴圈 (while)」與「自訂函式 (def)」。右側提供語法範例卡與一鍵插入指令，幫助學生專注於演算法與邏輯推演。
+                </div>
+            </details>
+        </div>
+    </main>
+
+    <!-- =========================================
+         頁面二：遊戲主介面 (Game View)
+         ========================================= -->
+    <main id="game-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
+        
+        <!-- 關卡導覽條 (01 - 12) -->
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div id="level-selector" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- JS 動態生成 01..12 -->
+            </div>
+            <div class="text-xs text-[#557075] font-medium hidden sm:flex items-center gap-3">
+                <span>⏱️ 已遊玩：<strong id="playtime-display" class="font-mono-code text-[#1B434B]">00:00</strong></span>
+            </div>
+        </div>
+
+        <!-- 主雙欄佈局：左側地圖與任務 / 右側 Python 編輯器與語法範例 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- ==================== 左欄：關卡資訊與地圖 ==================== -->
+            <section class="lg:col-span-5 bg-[#FCFBF7] rounded-2xl border border-[#DFD8C8] shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+                <!-- 關卡標題 -->
+                <div>
+                    <div class="flex items-center justify-between">
+                        <p id="mission-zone" class="font-mono-code text-xs font-semibold text-[#5E7C82] tracking-wider">
+                            晨霧群島 / MISSION 01
+                        </p>
+                        <span id="mission-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            ✓ 已通關
+                        </span>
+                    </div>
+                    <h2 id="mission-title" class="text-2xl font-black text-[#1B434B] mt-0.5">礦工第一班</h2>
+                    <p id="mission-desc" class="text-sm text-[#435D63] mt-1 leading-relaxed">
+                        採集入口的晶石，沿石徑往東走到旗幟。
+                    </p>
+                </div>
+
+                <!-- 地圖容器 -->
+                <div class="rounded-xl overflow-hidden border border-[#234D56] shadow-inner bg-[#276B7C]">
+                    <!-- 地圖頂部狀態列 -->
+                    <div class="bg-[#1B434B] text-[#E6F1F3] px-3.5 py-2 text-xs font-medium flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span id="status-facing">面向 東 →</span>
+                            <span class="text-[#56818A]">|</span>
+                            <span id="status-crystals" class="text-[#E6B8FF] font-semibold">💎 晶石：0</span>
+                        </div>
+                        <span id="status-boss-hp" class="hidden text-rose-300 font-bold">🪲 晶甲王 HP：3</span>
+                    </div>
+
+                    <!-- 遊戲像素畫布 -->
+                    <div class="w-full aspect-[16/10] relative flex items-center justify-center bg-[#2D7A8C]">
+                        <canvas id="game-canvas" class="w-full h-full block pixelated"></canvas>
+                    </div>
+                </div>
+
+                <!-- 圖例 Legend -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#546E74] px-1">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#DFD0A8] border border-[#B7A67E] inline-block"></span>石徑</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#2D7A8C] border border-[#1E5663] inline-block"></span>水格</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#B366FF] border border-[#7E37C7] inline-block"></span>晶石</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#C68642] border border-[#8E5B24] inline-block"></span>木橋</span>
+                    <span class="flex items-center gap-1.5">🚩 終點</span>
+                </div>
+
+                <!-- 執行回饋訊息盒 -->
+                <div id="feedback-box" class="p-3.5 rounded-xl bg-[#EAF2EC] border border-[#C6DEC9] text-[#214E34] text-sm font-medium leading-relaxed">
+                    準備就緒！在右側寫下 Python 程式並點擊「執行程式」。
+                </div>
+
+                <!-- 關卡提示盒 -->
+                <div class="p-3.5 rounded-xl bg-[#FEF7E0] border border-[#F3DC9B] text-[#7A5714] text-sm leading-relaxed flex flex-col gap-2.5">
+                    <div class="flex gap-2.5 items-start">
+                        <span class="font-bold shrink-0 px-1.5 py-0.5 rounded bg-[#F5DE9E] text-xs mt-0.5">提示</span>
+                        <span id="mission-hint">先用 if crystal_ahead(): 判斷並採集晶石，再向前走。</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-[#F3DC9B]/80">
+                        <span class="text-xs text-[#8C6A22]">卡關了嗎？每題挑戰滿 3 分鐘可查看參考答案</span>
+                        <button id="btn-timed-answer" type="button" onclick="openTimedAnswer()" disabled
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-[#EBD9A7] text-[#8C6A22] cursor-not-allowed">
+                            <span>🔒</span>
+                            <span id="timed-answer-text">查看答案 (03:00)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 可展開的文字地圖 (方便核對座標) -->
+                <details class="text-xs text-[#546E74]">
+                    <summary class="cursor-pointer font-semibold hover:text-[#1B434B] select-none">文字地圖與目標檢查</summary>
+                    <pre id="text-map-display" class="mt-2 p-3 rounded-xl bg-[#163238] text-[#B8D8DE] font-mono-code text-xs overflow-x-auto leading-relaxed"></pre>
+                </details>
+            </section>
+
+            <!-- ==================== 右欄：Python 編輯器與語法範例 ==================== -->
+            <section class="lg:col-span-7 bg-[#FCFBF7] rounded-2xl border border-[#DFD8C8] shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+                
+                <!-- 標題列與執行按鈕 -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1B434B] flex items-center gap-2">
+                            <span>Python 程式編輯器</span>
+                            <span class="text-xs font-mono-code font-normal px-2 py-0.5 rounded-md bg-[#EBF1F2] text-[#2B5A64]">純代碼模式</span>
+                        </h3>
+                        <p class="text-xs text-[#607A80] mt-0.5">點擊下方指令即可快速插入，專注設計解題邏輯！</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleSyntaxModal()"
+                            class="px-3 py-1.5 rounded-xl border-2 border-[#E2B35A] bg-[#FFFBF0] hover:bg-[#FDF3D7] text-[#1B434B] text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                            <span>📖</span>
+                            <span id="syntax-toggle-label">收起語法範例</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 語法範例與學習卡片 (預設展開，可收合) -->
+                <div id="syntax-guide-panel" class="rounded-xl bg-[#F4F1E8] border border-[#DED6C3] p-3.5">
+                    <!-- 分頁標籤 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="flex flex-wrap gap-1.5" id="syntax-tabs">
+                            <button onclick="switchSyntaxTab('commands')" data-tab="commands" class="syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1B434B] text-white transition">本關指令</button>
+                            <button onclick="switchSyntaxTab('if')" data-tab="if" class="syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#3B5960] hover:bg-[#E7E2D4] transition">if 判斷範例</button>
+                            <button onclick="switchSyntaxTab('for')" data-tab="for" class="syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#3B5960] hover:bg-[#E7E2D4] transition">for 迴圈範例</button>
+                            <button onclick="switchSyntaxTab('while')" data-tab="while" class="syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#3B5960] hover:bg-[#E7E2D4] transition">while 迴圈範例</button>
+                            <button onclick="switchSyntaxTab('def')" data-tab="def" class="syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#3B5960] hover:bg-[#E7E2D4] transition">def 函式範例</button>
+                        </div>
+                        <span class="text-[11px] text-[#6B7E82]">點擊藍色標籤可插入代碼</span>
+                    </div>
+
+                    <!-- 分頁內容區 -->
+                    <div id="syntax-tab-content">
+                        <!-- JS 動態渲染 -->
+                    </div>
+                </div>
+
+                <!-- 程式碼編輯器本體 -->
+                <div class="editor-wrapper flex h-72 sm:h-80 shadow-inner">
+                    <div id="line-numbers" class="line-numbers font-mono-code">1</div>
+                    <div id="active-line-highlight" class="active-line-highlight"></div>
+                    <textarea id="code-editor"
+                        class="code-textarea font-mono-code"
+                        spellcheck="false"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        placeholder="# 在這裡輸入 Python 程式碼...&#10;move_forward()"></textarea>
+                </div>
+
+                <!-- 編輯器底部控制列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-run" onclick="runCode(false)"
+                            class="px-5 py-2.5 rounded-xl btn-gold font-bold text-sm flex items-center gap-2 cursor-pointer">
+                            <span>▶</span>
+                            <span>執行程式</span>
+                        </button>
+                        <button id="btn-step" onclick="runStep()"
+                            class="px-3.5 py-2.5 rounded-xl btn-teal font-bold text-sm flex items-center gap-1.5 cursor-pointer">
+                            <span>⏭</span>
+                            <span>單步</span>
+                        </button>
+                        <button id="btn-reset-map" onclick="resetLevelState()"
+                            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#EFEAE0] border border-[#CFC7B6] text-[#1B434B] font-bold text-sm transition cursor-pointer">
+                            ↺ 回到起點
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- 執行速度選擇 -->
+                        <select id="speed-select" class="text-xs rounded-lg border border-[#CFC7B6] bg-white px-2.5 py-2 text-[#1B434B] font-medium focus:outline-none">
+                            <option value="320">正常速度</option>
+                            <option value="140">快速執行</option>
+                            <option value="550">慢速觀察</option>
+                        </select>
+                        <button onclick="resetStarterCode()" title="恢復本關預設起始代碼"
+                            class="px-3 py-2 rounded-lg text-xs font-medium text-[#6B7E82] hover:text-[#1B434B] hover:bg-[#EFEAE0] transition">
+                            重設代碼
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- =========================================
+         過關慶祝 Modal (Victory Modal)
+         ========================================= -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#FCFBF7] rounded-2xl max-w-md w-full border-2 border-[#E2B35A] shadow-2xl overflow-hidden">
+            <div class="bg-[#1B434B] px-6 py-5 text-center border-b-2 border-[#E2B35A]">
+                <div class="text-4xl mb-1">🎉</div>
+                <h3 id="victory-title" class="text-2xl font-black text-[#FCFBF7]">任務完成！</h3>
+                <p id="victory-subtitle" class="text-xs text-[#A8CFD7] mt-1 font-mono-code">MISSION 01 CLEARED</p>
+            </div>
+            <div class="p-6 text-center">
+                <p id="victory-msg" class="text-[#2D474D] text-sm leading-relaxed mb-5">
+                    太棒了！你成功用 Python 邏輯完成了這座島嶼的挑戰。
+                </p>
+                <div class="bg-[#F3EFE4] rounded-xl p-3 mb-5 flex justify-around text-xs border border-[#DFD8C8]">
+                    <div>
+                        <div class="text-[#6B7E82]">使用行數</div>
+                        <div id="victory-lines" class="font-mono-code font-bold text-lg text-[#1B434B]">5 行</div>
+                    </div>
+                    <div class="w-px bg-[#D7CEBC]"></div>
+                    <div>
+                        <div class="text-[#6B7E82]">通關進度</div>
+                        <div id="victory-progress" class="font-mono-code font-bold text-lg text-emerald-700">1 / 12</div>
+                    </div>
+                </div>
+                <div class="flex gap-3 justify-center">
+                    <button onclick="closeVictoryModal()"
+                        class="px-4 py-2.5 rounded-xl bg-white border border-[#CFC7B6] text-[#1B434B] font-bold text-sm hover:bg-[#F3EFE4] transition">
+                        留在此關
+                    </button>
+                    <button id="btn-next-mission" onclick="goToNextMission()"
+                        class="px-6 py-2.5 rounded-xl btn-gold font-bold text-sm">
+                        下一關 →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         攻略證書 Modal (Certificate Modal)
+         ========================================= -->
+    <div id="cert-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#FCFBF7] rounded-2xl max-w-3xl w-full border-2 border-[#E2B35A] shadow-2xl overflow-hidden my-auto">
+            <div class="bg-[#1B434B] px-6 py-4 flex items-center justify-between border-b-2 border-[#E2B35A]">
+                <div class="flex items-center gap-2 text-[#FCFBF7]">
+                    <span class="text-xl">🏆</span>
+                    <h3 class="text-lg font-bold">群島遠征・答題卡與攻略證書</h3>
+                </div>
+                <button onclick="closeCertificateModal()" class="text-[#9BC2CA] hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <!-- 證書類型切換頁籤 (基礎 1-10 / 進階 11-12) -->
+                <div class="grid grid-cols-2 gap-2.5 mb-5">
+                    <button id="cert-tab-basic" type="button" onclick="switchCertTab('basic')"
+                        class="py-2.5 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#1B434B] text-[#FCFBF7] border-[#E2B35A]">
+                        <span>🏅</span>
+                        <span>基礎證書・答題卡 (1–10關)</span>
+                    </button>
+                    <button id="cert-tab-advanced" type="button" onclick="switchCertTab('advanced')"
+                        class="py-2.5 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-[#3B5960] border-[#DFD8C8] hover:bg-[#F3EFE4]">
+                        <span>👑</span>
+                        <span>進階證書・答題卡 (11–12關)</span>
+                    </button>
+                </div>
+
+                <!-- 尚未完成的狀態 -->
+                <div id="cert-locked-view" class="text-center py-6">
+                    <div class="text-5xl mb-3">🗺️</div>
+                    <h4 id="cert-locked-title" class="text-xl font-bold text-[#1B434B] mb-2">尚差一步就能領取基礎證書！</h4>
+                    <p id="cert-locked-desc" class="text-sm text-[#546E74] mb-4">
+                        目前已完成 <strong id="cert-progress-count" class="text-[#1B434B] font-mono-code text-base">0 / 10</strong> 個關卡。完成全部指定關卡後，即可解鎖並下載專屬答題卡與證書圖片。
+                    </p>
+                    <div class="w-full max-w-md mx-auto bg-[#E8E2D4] rounded-full h-3 overflow-hidden mb-5">
+                        <div id="cert-progress-bar" class="bg-[#1B434B] h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <button onclick="closeCertificateModal()" class="px-6 py-2.5 rounded-xl btn-teal font-bold text-sm">
+                        繼續闖關
+                    </button>
+                </div>
+
+                <!-- 已完成：證書與答題卡預覽與下載 -->
+                <div id="cert-unlocked-view" class="hidden flex flex-col items-center">
+                    <div class="w-full rounded-xl overflow-hidden border-2 border-[#DFD8C8] shadow-md mb-4 bg-white">
+                        <canvas id="cert-canvas" width="1200" height="840" class="w-full h-auto block"></canvas>
+                    </div>
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <button onclick="downloadCertificate()"
+                            class="px-6 py-2.5 rounded-xl btn-gold font-bold text-sm flex items-center gap-2 cursor-pointer">
+                            <span>⬇️</span>
+                            <span id="cert-download-label">下載基礎證書與答題卡 (PNG)</span>
+                        </button>
+                        <button onclick="closeCertificateModal()"
+                            class="px-5 py-2.5 rounded-xl bg-white border border-[#CFC7B6] text-[#1B434B] font-bold text-sm hover:bg-[#F3EFE4] transition">
+                            關閉視窗
+                        </button>
+                    </div>
+                    <p id="cert-filename-hint" class="mt-3 text-xs text-[#6B7E82]">下載檔案名稱：F5A_01_game1.png（若未自動下載，可於圖片上按右鍵另存圖片）</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         關卡提示答案 Modal (Ctrl + B 切換)
+         ========================================= -->
+    <div id="answer-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#FCFBF7] rounded-2xl max-w-lg w-full border-2 border-[#E2B35A] shadow-2xl overflow-hidden">
+            <div class="bg-[#1B434B] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#E2B35A]">
+                <div class="flex items-center gap-2 text-[#FCFBF7]">
+                    <span>💡</span>
+                    <h3 id="answer-modal-title" class="text-base font-bold">關卡參考答案</h3>
+                </div>
+                <span class="text-xs font-mono-code text-[#9BC2CA] bg-[#143339] px-2 py-0.5 rounded border border-[#2C5F6A]">Ctrl + B 關閉</span>
+            </div>
+            <div class="p-5">
+                <p class="text-xs text-[#546E74] mb-2.5">以下是本關的 Python 參考解答（可參考邏輯後自行撰寫，或點擊下方套用）：</p>
+                <pre id="answer-code-display" class="p-4 rounded-xl bg-[#163238] text-[#B8E6EE] font-mono-code text-sm overflow-x-auto leading-relaxed border border-[#234D56]"></pre>
+                <div class="mt-4 flex justify-end gap-2.5">
+                    <button onclick="applyAnswerToEditor()"
+                        class="px-4 py-2 rounded-xl btn-gold font-bold text-xs sm:text-sm cursor-pointer">
+                        套用到編輯器
+                    </button>
+                    <button onclick="closeAnswerModal()"
+                        class="px-4 py-2 rounded-xl bg-white border border-[#CFC7B6] text-[#1B434B] font-bold text-xs sm:text-sm hover:bg-[#F3EFE4] transition cursor-pointer">
+                        關閉
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         重設進度確認 Modal (Reset Progress Modal)
+         ========================================= -->
+    <div id="reset-progress-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#FCFBF7] rounded-2xl max-w-md w-full border-2 border-[#E2B35A] shadow-2xl overflow-hidden">
+            <div class="bg-[#1B434B] px-5 py-4 flex items-center justify-between border-b-2 border-[#E2B35A]">
+                <div class="flex items-center gap-2 text-[#FCFBF7]">
+                    <span>↺</span>
+                    <h3 class="text-base font-bold">重設闖關進度</h3>
+                </div>
+                <button onclick="closeResetProgressModal()" class="text-[#9BC2CA] hover:text-white text-lg font-bold px-1.5 cursor-pointer">✕</button>
+            </div>
+            <div class="p-5">
+                <p class="text-sm text-[#2D474D] leading-relaxed mb-4">
+                    確定要清除目前帳號（<strong id="reset-student-label" class="font-mono-code text-[#1B434B]">F5A-01</strong>）的所有通關紀錄、已存程式碼與計時，並從<strong>第 01 關</strong>重新開始嗎？
+                </p>
+                <div class="flex justify-end gap-2.5">
+                    <button onclick="closeResetProgressModal()"
+                        class="px-4 py-2 rounded-xl bg-white border border-[#CFC7B6] text-[#1B434B] font-bold text-xs sm:text-sm hover:bg-[#F3EFE4] transition cursor-pointer">
+                        取消
+                    </button>
+                    <button onclick="confirmResetProgress()"
+                        class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition shadow-sm cursor-pointer">
+                        確定重設，從第 1 關開始
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         核心 JavaScript 邏輯
+         ========================================= -->
+    <script>
+        /* =========================================================
+           1. 遊戲設定、角色資料與音效引擎
+           ========================================================= */
+        const CHARACTERS = [
+            {
+                id: 'tide',
+                name: '潮汐斥侯',
+                title: 'Tide Scout',
+                helmet: '#62A8C9',
+                helmetDark: '#3A7491',
+                visor: '#182C34',
+                body: '#478AA8',
+                accent: '#E0F2F7'
+            },
+            {
+                id: 'forest',
+                name: '林地嚮導',
+                title: 'Forest Guide',
+                helmet: '#4E9A54',
+                helmetDark: '#2F6A34',
+                visor: '#1E3520',
+                body: '#3C7E41',
+                accent: '#D8F59F'
+            },
+            {
+                id: 'amber',
+                name: '琥珀騎士',
+                title: 'Amber Knight',
+                helmet: '#E6A73C',
+                helmetDark: '#B3781B',
+                visor: '#3D230A',
+                body: '#C94B38',
+                accent: '#FFF2C2'
+            }
+        ];
+
+        // 方向定義: 0=北, 1=東, 2=南, 3=西
+        const DIRS = [
+            { dx: 0, dy: -1, name: '北 ↑' },
+            { dx: 1, dy: 0,  name: '東 →' },
+            { dx: 0, dy: 1,  name: '南 ↓' },
+            { dx: -1, dy: 0, name: '西 ←' }
+        ];
+
+        let soundEnabled = true;
+        let synth = null;
+
+        function initSound() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.15 }
+                }).toDestination();
+                synth.volume.value = -12;
+            }
+        }
+
+        function playSfx(type) {
+            if (!soundEnabled) return;
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                initSound();
+                if (!synth) return;
+                const now = Tone.now();
+                if (type === 'step') synth.triggerAttackRelease('C4', '32n', now);
+                else if (type === 'turn') synth.triggerAttackRelease('E4', '32n', now);
+                else if (type === 'crystal') {
+                    synth.triggerAttackRelease('A5', '16n', now);
+                    synth.triggerAttackRelease('E6', '16n', now + 0.07);
+                } else if (type === 'bridge') {
+                    synth.triggerAttackRelease('G3', '16n', now);
+                    synth.triggerAttackRelease('D4', '16n', now + 0.06);
+                } else if (type === 'attack') {
+                    synth.triggerAttackRelease('D3', '16n', now);
+                    synth.triggerAttackRelease('F#3', '16n', now + 0.05);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease('C3', '8n', now);
+                    synth.triggerAttackRelease('B2', '8n', now + 0.1);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                    synth.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.16);
+                }
+            } catch (e) {
+                // 忽略瀏覽器音效權限限制
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* =========================================================
+           2. 十二關卡設計 (Missions 01 - 12)
+           地圖字元說明:
+           '~' 深海    'G' 島嶼草地/障礙(樹/石)
+           'P' 石徑    'C' 晶石(在石徑上)
+           'W' 水格(可搭橋)  'B' 已鋪木橋
+           'F' 終點旗幟  'K' 晶甲王 (3 HP)
+           ========================================================= */
+        const MISSIONS = [
+            {
+                id: 1,
+                zone: '晨霧群島',
+                title: '礦工第一班',
+                desc: '採集入口的晶石，沿石徑往東走到旗幟。',
+                hint: '先用 if crystal_ahead(): 判斷並採集晶石，再連續呼叫三次 move_forward()。',
+                start: { x: 2, y: 2, dir: 1 },
+                availableCmds: ['move_forward()', 'if crystal_ahead():', 'collect_crystal()'],
+                starterCode: `# 先檢查前方是否有晶石\nif crystal_ahead():\n    collect_crystal()\n\n# 接著往前走到旗幟\n`,
+                solution: `if crystal_ahead():\n    collect_crystal()\nmove_forward()\nmove_forward()\nmove_forward()`,
+                grid: [
+                    '~~~~~~~~',
+                    '~~GGGG~~',
+                    '~GPCPF~~',
+                    '~~GGGG~~',
+                    '~~~~~~~~'
+                ]
+            },
+            {
+                id: 2,
+                zone: '晨霧群島',
+                title: '轉角遇見晶石',
+                desc: '先沿石徑向東走兩步，右轉向南採集晶石並抵達旗幟。',
+                hint: '走到轉角後使用 turn_right() 面向南方，再用 collect_crystal() 採集晶石。',
+                start: { x: 2, y: 1, dir: 1 },
+                availableCmds: ['move_forward()', 'turn_right()', 'if crystal_ahead():', 'collect_crystal()'],
+                starterCode: `# 向東走 2 步後右轉\nmove_forward()\nmove_forward()\nturn_right()\n`,
+                solution: `move_forward()\nmove_forward()\nturn_right()\nif crystal_ahead():\n    collect_crystal()\nmove_forward()\nmove_forward()`,
+                grid: [
+                    '~GGGGG~~',
+                    '~GPPPG~~',
+                    '~GGGCP~~',
+                    '~GGGPF~~',
+                    '~~~~~~~~'
+                ].map((r, idx) => idx === 2 ? '~GGGCG~~' : (idx === 3 ? '~GGGFG~~' : r))
+            },
+            {
+                id: 3,
+                zone: '晨霧群島',
+                title: '斷橋危機',
+                desc: '石徑中間出現了水格！先採集晶石，再用晶石在前方鋪設木橋。',
+                hint: '採集晶石後往前走一步，遇到水格時用 if water_ahead(): 與 build_bridge() 搭橋。',
+                start: { x: 1, y: 2, dir: 1 },
+                availableCmds: ['move_forward()', 'collect_crystal()', 'if water_ahead():', 'build_bridge()'],
+                starterCode: `# 採集晶石並往前一步\ncollect_crystal()\nmove_forward()\n\n# 如果前方是水格，就搭橋\n`,
+                solution: `collect_crystal()\nmove_forward()\nif water_ahead():\n    build_bridge()\nmove_forward()\nmove_forward()`,
+                grid: [
+                    '~~~~~~~~',
+                    '~GG~GG~~',
+                    '~PCWFG~~',
+                    '~GG~GG~~',
+                    '~~~~~~~~'
+                ].map((r, i) => i === 2 ? '~PCWFGG~' : r)
+            },
+            {
+                id: 4,
+                zone: '晨霧群島',
+                title: '迴圈加速術',
+                desc: '前方有長長的一條石徑與多顆晶石，用 for 迴圈讓程式更精簡！',
+                hint: '使用 for i in range(6): 重複執行「檢查晶石並採集」與「前進一格」。',
+                start: { x: 1, y: 2, dir: 1 },
+                availableCmds: ['for i in range(6):', 'if crystal_ahead():', 'collect_crystal()', 'move_forward()'],
+                starterCode: `# 使用 for 迴圈重複 6 次\nfor i in range(6):\n    if crystal_ahead():\n        collect_crystal()\n    `,
+                solution: `for i in range(6):\n    if crystal_ahead():\n        collect_crystal()\n    move_forward()`,
+                grid: [
+                    '~~~~~~~~~',
+                    '~GGGGGGG~',
+                    '~PCPCPCF~',
+                    '~GGGGGGG~',
+                    '~~~~~~~~~'
+                ]
+            },
+            {
+                id: 5,
+                zone: '珊瑚水道',
+                title: '雙橋渡海',
+                desc: '水道上有兩處斷口，每次前進前先檢查是否要採礦或搭橋。',
+                hint: '在 for i in range(6): 裡面同時放入 if crystal_ahead(): 與 if water_ahead():。',
+                start: { x: 1, y: 2, dir: 1 },
+                availableCmds: ['for i in range(6):', 'if crystal_ahead():', 'collect_crystal()', 'if water_ahead():', 'build_bridge()', 'move_forward()'],
+                starterCode: `for i in range(6):\n    # 寫下採集與搭橋的判斷\n    \n    move_forward()\n`,
+                solution: `for i in range(6):\n    if crystal_ahead():\n        collect_crystal()\n    if water_ahead():\n        build_bridge()\n    move_forward()`,
+                grid: [
+                    '~~~~~~~~~',
+                    '~GG~GG~G~',
+                    '~PCWPCWF~',
+                    '~GG~GG~G~',
+                    '~~~~~~~~~'
+                ]
+            },
+            {
+                id: 6,
+                zone: '珊瑚水道',
+                title: '階梯石徑',
+                desc: '這座珊瑚島的石徑呈現階梯狀，找出重複的規律走上終點！',
+                hint: '每一階都是「檢查晶石 → 前進 → 右轉 → 前進 → 左轉」，重複 3 次即可。',
+                start: { x: 1, y: 1, dir: 1 },
+                availableCmds: ['for i in range(3):', 'if crystal_ahead():', 'collect_crystal()', 'move_forward()', 'turn_right()', 'turn_left()'],
+                starterCode: `for i in range(3):\n    if crystal_ahead():\n        collect_crystal()\n    move_forward()\n    `,
+                solution: `for i in range(3):\n    if crystal_ahead():\n        collect_crystal()\n    move_forward()\n    turn_right()\n    move_forward()\n    turn_left()`,
+                grid: [
+                    '~GGGG~~~',
+                    '~PPGG~~~',
+                    '~GPCGG~~',
+                    '~~GPCGG~',
+                    '~~~GFG~~'
+                ]
+            },
+            {
+                id: 7,
+                zone: '珊瑚水道',
+                title: '迷霧探索',
+                desc: '不數格子也能到達終點！使用 while 迴圈一直前進直到踏上旗幟。',
+                hint: '使用 while not at_goal(): 只要還沒到終點，就持續檢查晶石、水格並前進。',
+                start: { x: 1, y: 2, dir: 1 },
+                availableCmds: ['while not at_goal():', 'if crystal_ahead():', 'collect_crystal()', 'if water_ahead():', 'build_bridge()', 'move_forward()'],
+                starterCode: `while not at_goal():\n    # 還沒到達終點前，不斷重複這裡的動作\n    `,
+                solution: `while not at_goal():\n    if crystal_ahead():\n        collect_crystal()\n    if water_ahead():\n        build_bridge()\n    move_forward()`,
+                grid: [
+                    '~~~~~~~~~',
+                    '~GGG~GGG~',
+                    '~PCPWPCF~',
+                    '~GGG~GGG~',
+                    '~~~~~~~~~'
+                ]
+            },
+            {
+                id: 8,
+                zone: '珊瑚水道',
+                title: '島嶼巡邏',
+                desc: '沿著島嶼邊緣前進，當前方無路可走時就向右轉！',
+                hint: '在 while not at_goal(): 中使用 if path_ahead(): 前進，else: 右轉。',
+                start: { x: 1, y: 1, dir: 1 },
+                availableCmds: ['while not at_goal():', 'if path_ahead():', 'else:', 'move_forward()', 'turn_right()'],
+                starterCode: `while not at_goal():\n    if path_ahead():\n        move_forward()\n    else:\n        `,
+                solution: `while not at_goal():\n    if path_ahead():\n        move_forward()\n    else:\n        turn_right()`,
+                grid: [
+                    'GGGGGG',
+                    'GPPPPG',
+                    'GGRGPG'.replace('R', 'G'),
+                    'GGPGPG'.replace('P', 'G'),
+                    'GFPPPG',
+                    'GGGGGG'
+                ]
+            },
+            {
+                id: 9,
+                zone: '寒霜冰灣',
+                title: '冰灣搭橋手',
+                desc: '綜合運用 while 與 if / elif / else，自動採礦、搭橋並在轉角右轉！',
+                hint: '依序判斷 crystal_ahead()、water_ahead()、path_ahead()，其餘情況就 turn_right()。',
+                start: { x: 1, y: 1, dir: 1 },
+                availableCmds: ['while not at_goal():', 'if crystal_ahead():', 'elif water_ahead():', 'elif path_ahead():', 'else:', 'collect_crystal()', 'build_bridge()', 'move_forward()', 'turn_right()'],
+                starterCode: `while not at_goal():\n    if crystal_ahead():\n        collect_crystal()\n        move_forward()\n    elif water_ahead():\n        build_bridge()\n        move_forward()\n    `,
+                solution: `while not at_goal():\n    if crystal_ahead():\n        collect_crystal()\n        move_forward()\n    elif water_ahead():\n        build_bridge()\n        move_forward()\n    elif path_ahead():\n        move_forward()\n    else:\n        turn_right()`,
+                grid: [
+                    'GG~GGG',
+                    'GPCWP G'.replace(' ', ''),
+                    'GGGGCG',
+                    'GGG~WG',
+                    'GGFPPG',
+                    'GGGGGG'
+                ]
+            },
+            {
+                id: 10,
+                zone: '寒霜冰灣',
+                title: '自訂指令',
+                desc: '兩段地形完全相同！定義一個 def cross_gap(): 函式來重複呼叫吧。',
+                hint: '在 def cross_gap(): 裡寫下「採集 → 前進 → 搭橋 → 前進 → 前進」，再呼叫兩次（中間右轉）。',
+                start: { x: 1, y: 1, dir: 1 },
+                availableCmds: ['def cross_gap():', 'cross_gap()', 'collect_crystal()', 'build_bridge()', 'move_forward()', 'turn_right()'],
+                starterCode: `def cross_gap():\n    collect_crystal()\n    move_forward()\n    build_bridge()\n    move_forward()\n    move_forward()\n\n# 在下方呼叫函式並右轉\n`,
+                solution: `def cross_gap():\n    collect_crystal()\n    move_forward()\n    build_bridge()\n    move_forward()\n    move_forward()\n\ncross_gap()\nturn_right()\ncross_gap()`,
+                grid: [
+                    'GG~GGG',
+                    'GPCWP G'.replace(' ', ''),
+                    'GGGGCG',
+                    'GGG~WG',
+                    'GGGGFG',
+                    'GGGGGG'
+                ]
+            },
+            {
+                id: 11,
+                zone: '寒霜冰灣',
+                title: '寒霜迷宮',
+                desc: '這條冰灣路線同時包含左轉與右轉，規劃好每段步數或條件來突圍！',
+                hint: '先向東走 2 格（採晶石）→ 左轉向北走 3 格（搭橋）→ 右轉向東走 3 格（採晶石並搭橋）。',
+                start: { x: 2, y: 4, dir: 1 },
+                availableCmds: ['for i in range(3):', 'if crystal_ahead():', 'if water_ahead():', 'collect_crystal()', 'build_bridge()', 'move_forward()', 'turn_left()', 'turn_right()'],
+                starterCode: `# 第一段：向東 2 步\nfor i in range(2):\n    if crystal_ahead():\n        collect_crystal()\n    move_forward()\n\nturn_left()\n# 繼續完成向北與向東的路段\n`,
+                solution: `for i in range(2):\n    if crystal_ahead():\n        collect_crystal()\n    move_forward()\n\nturn_left()\nfor i in range(3):\n    if water_ahead():\n        build_bridge()\n    move_forward()\n\nturn_right()\nfor i in range(3):\n    if crystal_ahead():\n        collect_crystal()\n    if water_ahead():\n        build_bridge()\n    move_forward()`,
+                grid: [
+                    '~~~GGGGGG',
+                    '~~~GPCWF~',
+                    '~~~GPGGG~',
+                    '~~~GW~~~~',
+                    '~GPCPG~~~',
+                    '~GGGGG~~~'
+                ]
+            },
+            {
+                id: 12,
+                zone: '寒霜冰灣・最終戰',
+                title: '決戰晶甲王',
+                desc: '晶甲王（3 點生命）擋在終點前！先採礦搭橋接近牠，再用 attack() 擊敗牠奪下旗幟！',
+                hint: '在 while not at_goal(): 內依序判斷 crystal_ahead()、water_ahead()、boss_ahead()，否則前進。',
+                start: { x: 1, y: 2, dir: 1 },
+                availableCmds: ['while not at_goal():', 'if crystal_ahead():', 'elif water_ahead():', 'elif boss_ahead():', 'else:', 'collect_crystal()', 'build_bridge()', 'attack()', 'move_forward()'],
+                starterCode: `while not at_goal():\n    if crystal_ahead():\n        collect_crystal()\n#請填寫後續\n`,
+                solution: `while not at_goal():\n    if crystal_ahead():\n        collect_crystal()\n    elif water_ahead():\n        build_bridge()\n    elif boss_ahead():\n        attack()\n    else:\n        move_forward()`,
+                grid: [
+                    '~~~~~~~~~',
+                    '~GG~GGGG~',
+                    '~PCWPKFG~',
+                    '~GG~GGGG~',
+                    '~~~~~~~~~'
+                ]
+            }
+        ];
+
+        // 修正 Mission 02 與 08, 09, 10 的精準地圖字串（確保每一列長度一致）
+        MISSIONS[1].grid = [
+            '~GGGGG~',
+            '~GPPPG~',
+            '~GGGCG~',
+            '~GGGFG~',
+            '~GGGGG~'
+        ];
+        MISSIONS[7].grid = [
+            'GGGGGG',
+            'GPPPPG',
+            'GGGGPG',
+            'GGGGPG',
+            'GFPPPG',
+            'GGGGGG'
+        ];
+        MISSIONS[8].grid = [
+            'GG~GGG',
+            'GPCWP G'.replace(' ', ''),
+            'GGGGCG',
+            'GGG~WG',
+            'GGFPPG',
+            'GGGGGG'
+        ];
+        MISSIONS[9].grid = [
+            'GG~GGG',
+            'GPCWP G'.replace(' ', ''),
+            'GGGGCG',
+            'GGG~WG',
+            'GGGGFG',
+            'GGGGGG'
+        ];
+        // Mission 11 確保等寬 (9格)
+        MISSIONS[10].grid = [
+            '~~~GGGGGG',
+            '~~~GPCWFG',
+            '~~~GPGGGG',
+            '~~~GW~~~~',
+            '~GPCPG~~~',
+            '~GGGGG~~~'
+        ];
+
+        /* =========================================================
+           3. 語法範例資料 (讓學生專注邏輯)
+           ========================================================= */
+        const SYNTAX_DOCS = {
+            if: {
+                title: '條件判斷 (if / elif / else)',
+                desc: '當條件成立時，才會執行「縮排 4 格」底下的指令。',
+                code: `if crystal_ahead():\n    collect_crystal()\nelif water_ahead():\n    build_bridge()\nelse:\n    move_forward()`
+            },
+            for: {
+                title: '計次迴圈 (for ... in range)',
+                desc: '重複執行固定次數。括號內的數字代表要重複幾次。',
+                code: `for i in range(5):\n    if crystal_ahead():\n        collect_crystal()\n    move_forward()`
+            },
+            while: {
+                title: '條件迴圈 (while)',
+                desc: '只要條件為真（例如還沒到終點），就會一直重複執行。',
+                code: `while not at_goal():\n    if path_ahead():\n        move_forward()\n    else:\n        turn_right()`
+            },
+            def: {
+                title: '自訂函式 (def)',
+                desc: '把常用的一組動作打包成新指令，需要時直接呼叫名稱。',
+                code: `def cross_gap():\n    collect_crystal()\n    move_forward()\n    build_bridge()\n\ncross_gap()`
+            }
+        };
+
+        const CMD_TOOLTIPS = {
+            'move_forward()': '前進一格',
+            'turn_left()': '向左轉 90°',
+            'turn_right()': '向右轉 90°',
+            'collect_crystal()': '採集前方晶石',
+            'build_bridge()': '消耗1晶石在前方搭橋',
+            'attack()': '攻擊前方晶甲王',
+            'if crystal_ahead():': '如果前方有晶石',
+            'if water_ahead():': '如果前方是水格',
+            'if path_ahead():': '如果前方可走',
+            'elif water_ahead():': '否則若前方是水格',
+            'elif path_ahead():': '否則若前方可走',
+            'elif boss_ahead():': '否則若前方有晶甲王',
+            'else:': '否則',
+            'for i in range(6):': '重複執行 6 次',
+            'for i in range(3):': '重複執行 3 次',
+            'while not at_goal():': '直到到達終點前重複',
+            'def cross_gap():': '定義自訂函式',
+            'cross_gap()': '呼叫自訂函式'
+        };
+
+        /* =========================================================
+           4. 全域遊戲狀態與 LocalStorage 存取
+           ========================================================= */
+        const BASIC_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        const ADVANCED_IDS = [11, 12];
+        const ANSWER_UNLOCK_SECONDS = 180; // 每題 3 分鐘 (180 秒) 解鎖查看答案
+
+        let currentUser = null; // { classId, studentNum, charId, completed: [], codeByLevel: {}, timeByLevel: {}, playSeconds: 0 }
+        let currentMissionIdx = 0;
+        let currentCertTab = 'basic'; // 'basic' | 'advanced'
+        let simState = null;    // 目前地圖的即時狀態
+        let isRunning = false;
+        let stepQueue = [];     // 單步或動畫佇列
+        let stepIndex = 0;
+        let runTimer = null;
+        let playTimeInterval = null;
+        let currentSyntaxTab = 'commands';
+        let animFrameId = null;
+        let waterTick = 0;
+
+        function getBasicCompletedCount() {
+            if (!currentUser) return 0;
+            return BASIC_IDS.filter(id => currentUser.completed.includes(id)).length;
+        }
+
+        function getAdvancedCompletedCount() {
+            if (!currentUser) return 0;
+            return ADVANCED_IDS.filter(id => currentUser.completed.includes(id)).length;
+        }
+
+        function isBasicCompleted() {
+            return getBasicCompletedCount() === BASIC_IDS.length;
+        }
+
+        function isAdvancedCompleted() {
+            return getAdvancedCompletedCount() === ADVANCED_IDS.length;
+        }
+
+        function getStorageKey(classId, studentNum) {
+            return `block_island_py_${classId}_${studentNum}`;
+        }
+
+        function clearAllSavedProgress() {
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('block_island_py_')) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(k => localStorage.removeItem(k));
+        }
+
+        function saveProgress() {
+            if (!currentUser) return;
+            const key = getStorageKey(currentUser.classId, currentUser.studentNum);
+            localStorage.setItem(key, JSON.stringify(currentUser));
+        }
+
+        function loadProgress(classId, studentNum, charId) {
+            const key = getStorageKey(classId, studentNum);
+            const raw = localStorage.getItem(key);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    parsed.charId = charId; // 允許換角色
+                    if (!parsed.timeByLevel) parsed.timeByLevel = {};
+                    if (!parsed.codeByLevel) parsed.codeByLevel = {};
+                    if (!parsed.completed) parsed.completed = [];
+                    return parsed;
+                } catch (e) {}
+            }
+            return {
+                classId,
+                studentNum,
+                charId,
+                completed: [],
+                codeByLevel: {},
+                timeByLevel: {},
+                playSeconds: 0,
+                basicCompletedAt: null,
+                advancedCompletedAt: null,
+                completedAt: null
+            };
+        }
+
+        /* =========================================================
+           5. 登入介面初始化與像素風景繪製
+           ========================================================= */
+        let selectedCharId = 'tide';
+
+        function initLoginUI() {
+            // 填充學號 01 - 40
+            const numSelect = document.getElementById('select-number');
+            for (let i = 1; i <= 40; i++) {
+                const val = String(i).padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                numSelect.appendChild(opt);
+            }
+
+            // 渲染角色選擇卡片
+            const grid = document.getElementById('character-grid');
+            grid.innerHTML = '';
+            CHARACTERS.forEach(c => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `char-card-${c.id}`;
+                btn.onclick = () => selectCharacter(c.id);
+                btn.className = `p-3 rounded-xl border-2 flex flex-col items-center gap-2 transition cursor-pointer bg-white`;
+                btn.innerHTML = `
+                    <canvas id="avatar-preview-${c.id}" width="40" height="40" class="w-11 h-11 rounded-lg bg-[#163238] pixelated"></canvas>
+                    <span class="text-xs font-bold text-[#1B434B]">${c.name}</span>
+                `;
+                grid.appendChild(btn);
+            });
+
+            // 繪製角色預覽圖
+            CHARACTERS.forEach(c => {
+                const cvs = document.getElementById(`avatar-preview-${c.id}`);
+                const ctx = cvs.getContext('2d');
+                drawExplorerSprite(ctx, c, 20, 22, 2.2, 1, 0);
+            });
+
+            selectCharacter('tide');
+            startLoginSceneAnimation();
+        }
+
+        function selectCharacter(charId) {
+            selectedCharId = charId;
+            CHARACTERS.forEach(c => {
+                const card = document.getElementById(`char-card-${c.id}`);
+                if (c.id === charId) {
+                    card.classList.add('border-[#1B434B]', 'bg-[#E9F3F1]', 'shadow-sm');
+                    card.classList.remove('border-[#DFD8C8]', 'bg-white');
+                } else {
+                    card.classList.remove('border-[#1B434B]', 'bg-[#E9F3F1]', 'shadow-sm');
+                    card.classList.add('border-[#DFD8C8]', 'bg-white');
+                }
+            });
+        }
+
+        function handleLogin() {
+            const classId = document.getElementById('select-class').value;
+            const studentNum = document.getElementById('select-number').value;
+            const errBox = document.getElementById('login-error');
+
+            if (!classId || !studentNum) {
+                errBox.textContent = '請先選擇「班別」與「學號」再進入群島！';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+            playSfx('crystal');
+
+            currentUser = loadProgress(classId, studentNum, selectedCharId);
+            saveProgress();
+
+            // 切換至遊戲畫面
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('game-view').classList.remove('hidden');
+            document.getElementById('header-user-area').classList.remove('hidden');
+            document.getElementById('header-user-area').classList.add('flex');
+
+            updateHeaderInfo();
+
+            // 預設載入第一個未通關關卡
+            let startIdx = 0;
+            for (let i = 0; i < MISSIONS.length; i++) {
+                if (!currentUser.completed.includes(MISSIONS[i].id)) {
+                    startIdx = i;
+                    break;
+                }
+            }
+            loadMission(startIdx);
+            startPlayTimer();
+        }
+
+        function switchPlayer() {
+            stopExecution();
+            stopPlayTimer();
+            saveProgress();
+            currentUser = null;
+            document.getElementById('game-view').classList.add('hidden');
+            document.getElementById('header-user-area').classList.add('hidden');
+            document.getElementById('header-user-area').classList.remove('flex');
+            document.getElementById('login-view').classList.remove('hidden');
+        }
+
+        function openResetProgressModal() {
+            if (!currentUser) return;
+            document.getElementById('reset-student-label').textContent = `${currentUser.classId}-${currentUser.studentNum}`;
+            document.getElementById('reset-progress-modal').classList.remove('hidden');
+        }
+
+        function closeResetProgressModal() {
+            document.getElementById('reset-progress-modal').classList.add('hidden');
+        }
+
+        function confirmResetProgress() {
+            if (!currentUser) return;
+            stopExecution();
+            stopPlayTimer();
+
+            // 清除目前學生的瀏覽器存檔並重建初始進度
+            const key = getStorageKey(currentUser.classId, currentUser.studentNum);
+            localStorage.removeItem(key);
+            currentUser = loadProgress(currentUser.classId, currentUser.studentNum, currentUser.charId);
+            saveProgress();
+
+            closeResetProgressModal();
+            closeVictoryModal();
+            closeCertificateModal();
+            closeAnswerModal();
+
+            updateHeaderInfo();
+            loadMission(0);
+            startPlayTimer();
+            playSfx('crystal');
+            setFeedback('已清除所有進度，歡迎從第 01 關重新開始冒險！', 'success');
+        }
+
+        function updateHeaderInfo() {
+            if (!currentUser) return;
+            const charObj = CHARACTERS.find(c => c.id === currentUser.charId) || CHARACTERS[0];
+            document.getElementById('header-student-id').textContent = `${currentUser.classId}-${currentUser.studentNum}`;
+            document.getElementById('header-char-name').textContent = charObj.name;
+
+            const basicCount = getBasicCompletedCount();
+            const advCount = getAdvancedCompletedCount();
+            const certBtn = document.getElementById('btn-open-cert');
+
+            if (isBasicCompleted() && isAdvancedCompleted()) {
+                document.getElementById('header-progress-text').textContent = '雙證書已解鎖 🎉';
+            } else if (isBasicCompleted()) {
+                document.getElementById('header-progress-text').textContent = `基礎證書✓ · 進階 ${advCount}/2`;
+            } else if (isAdvancedCompleted()) {
+                document.getElementById('header-progress-text').textContent = `基礎 ${basicCount}/10 · 進階證書✓`;
+            } else {
+                document.getElementById('header-progress-text').textContent = `證書 (基礎 ${basicCount}/10 · 進階 ${advCount}/2)`;
+            }
+
+            if (isBasicCompleted() || isAdvancedCompleted()) {
+                certBtn.classList.add('bg-[#E2B35A]', 'text-[#1B434B]', 'font-bold');
+                certBtn.classList.remove('bg-[#25555F]');
+            } else {
+                certBtn.classList.remove('bg-[#E2B35A]', 'text-[#1B434B]', 'font-bold');
+                certBtn.classList.add('bg-[#25555F]');
+            }
+        }
+
+        function startPlayTimer() {
+            stopPlayTimer();
+            updatePlaytimeDisplay();
+            updateAnswerTimerUI();
+            playTimeInterval = setInterval(() => {
+                if (!currentUser) return;
+                if (currentUser.completed.length < 12) {
+                    currentUser.playSeconds = (currentUser.playSeconds || 0) + 1;
+                }
+                const mission = MISSIONS[currentMissionIdx];
+                if (mission) {
+                    if (!currentUser.timeByLevel) currentUser.timeByLevel = {};
+                    const curSec = currentUser.timeByLevel[mission.id] || 0;
+                    if (curSec < ANSWER_UNLOCK_SECONDS) {
+                        currentUser.timeByLevel[mission.id] = curSec + 1;
+                    }
+                    updateAnswerTimerUI();
+                }
+                if ((currentUser.playSeconds || 0) % 5 === 0) saveProgress();
+                updatePlaytimeDisplay();
+            }, 1000);
+        }
+
+        function updateAnswerTimerUI() {
+            const btn = document.getElementById('btn-timed-answer');
+            const label = document.getElementById('timed-answer-text');
+            if (!btn || !label || !currentUser) return;
+
+            const mission = MISSIONS[currentMissionIdx];
+            if (!mission) return;
+
+            const elapsed = (currentUser.timeByLevel && currentUser.timeByLevel[mission.id]) || 0;
+            const remaining = Math.max(0, ANSWER_UNLOCK_SECONDS - elapsed);
+            const isUnlocked = remaining === 0 || currentUser.completed.includes(mission.id);
+
+            if (isUnlocked) {
+                btn.disabled = false;
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-[#1B434B] hover:bg-[#255A65] text-[#FCFBF7] cursor-pointer shadow-xs';
+                btn.firstElementChild.textContent = '💡';
+                label.textContent = '查看本關答案';
+            } else {
+                btn.disabled = true;
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-[#EBD9A7] text-[#8C6A22] cursor-not-allowed';
+                btn.firstElementChild.textContent = '🔒';
+                label.textContent = `查看答案 (${formatDuration(remaining)})`;
+            }
+        }
+
+        function openTimedAnswer() {
+            if (!currentUser) return;
+            const mission = MISSIONS[currentMissionIdx];
+            const elapsed = (currentUser.timeByLevel && currentUser.timeByLevel[mission.id]) || 0;
+            if (elapsed >= ANSWER_UNLOCK_SECONDS || currentUser.completed.includes(mission.id)) {
+                openAnswerModal();
+            }
+        }
+
+        function stopPlayTimer() {
+            if (playTimeInterval) {
+                clearInterval(playTimeInterval);
+                playTimeInterval = null;
+            }
+        }
+
+        function formatDuration(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updatePlaytimeDisplay() {
+            if (!currentUser) return;
+            document.getElementById('playtime-display').textContent = formatDuration(currentUser.playSeconds || 0);
+        }
+
+        /* =========================================================
+           6. 像素精靈繪製系統 (無需外部圖片)
+           ========================================================= */
+        function drawExplorerSprite(ctx, charObj, cx, cy, scale, dir, bobOffset) {
+            ctx.save();
+            ctx.translate(cx, cy + bobOffset);
+            ctx.scale(scale, scale);
+
+            // 陰影
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.fillRect(-6, 5, 12, 3);
+
+            // 身體
+            ctx.fillStyle = '#182428'; // 輪廓
+            ctx.fillRect(-5, -1, 10, 7);
+            ctx.fillStyle = charObj.body;
+            ctx.fillRect(-4, 0, 8, 5);
+
+            // 頭盔
+            ctx.fillStyle = '#182428';
+            ctx.fillRect(-6, -8, 12, 8);
+            ctx.fillStyle = charObj.helmet;
+            ctx.fillRect(-5, -7, 10, 6);
+            ctx.fillStyle = charObj.helmetDark;
+            ctx.fillRect(-5, -2, 10, 1);
+
+            // 角色特色裝飾
+            if (charObj.id === 'amber') {
+                // 騎士小角
+                ctx.fillStyle = charObj.accent;
+                ctx.fillRect(-7, -9, 2, 3);
+                ctx.fillRect(5, -9, 2, 3);
+            } else if (charObj.id === 'tide') {
+                // 頂部反光
+                ctx.fillStyle = charObj.accent;
+                ctx.fillRect(-3, -6, 6, 1.5);
+            } else if (charObj.id === 'forest') {
+                // 綠葉頭飾
+                ctx.fillStyle = charObj.accent;
+                ctx.fillRect(-2, -9, 4, 2);
+            }
+
+            // 眼睛/面罩 (依據方向偏移)
+            let eyeX = 0;
+            if (dir === 1) eyeX = 2;
+            else if (dir === 3) eyeX = -2;
+
+            if (dir !== 0) { // 非背對時顯示面罩
+                ctx.fillStyle = charObj.visor;
+                ctx.fillRect(-3 + eyeX * 0.7, -5, 6, 3);
+                ctx.fillStyle = charObj.accent;
+                ctx.fillRect(-2 + eyeX * 0.8, -4.2, 1.6, 1.6);
+                ctx.fillRect(1 + eyeX * 0.8, -4.2, 1.6, 1.6);
+            } else {
+                // 背對時顯示背包
+                ctx.fillStyle = charObj.helmetDark;
+                ctx.fillRect(-3, 0, 6, 4);
+            }
+
+            // 方向小箭頭指示
+            ctx.fillStyle = '#FFE082';
+            if (dir === 1) { ctx.fillRect(7, -3, 2, 2); }
+            else if (dir === 3) { ctx.fillRect(-9, -3, 2, 2); }
+            else if (dir === 0) { ctx.fillRect(-1, -11, 2, 2); }
+            else if (dir === 2) { ctx.fillRect(-1, 8, 2, 2); }
+
+            ctx.restore();
+        }
+
+        function startLoginSceneAnimation() {
+            const canvas = document.getElementById('login-scene-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function drawScene() {
+                if (document.getElementById('login-view').classList.contains('hidden')) {
+                    requestAnimationFrame(drawScene);
+                    return;
+                }
+                const w = canvas.width = 480;
+                const h = canvas.height = 270;
+                const t = Date.now() / 600;
+
+                // 海洋背景
+                ctx.fillStyle = '#4A99AD';
+                ctx.fillRect(0, 0, w, h);
+
+                // 海浪波紋
+                ctx.fillStyle = '#6FB9CA';
+                for (let i = 0; i < 18; i++) {
+                    const wx = ((i * 53 + Math.floor(t * 8)) % (w + 40)) - 20;
+                    const wy = (i * 31) % 160 + 15;
+                    ctx.fillRect(wx, wy, 14, 2);
+                }
+
+                // 遠方小島與哨塔
+                ctx.fillStyle = '#8DBB73';
+                ctx.fillRect(345, 52, 48, 22);
+                ctx.fillStyle = '#C9BA94';
+                ctx.fillRect(352, 74, 34, 6);
+                // 塔
+                ctx.fillStyle = '#D9C9A3';
+                ctx.fillRect(360, 26, 18, 30);
+                ctx.fillStyle = '#B8A67D';
+                ctx.fillRect(357, 22, 24, 6);
+                ctx.fillStyle = '#334C52';
+                ctx.fillRect(367, 36, 4, 6);
+
+                // 左側主島
+                ctx.fillStyle = '#C7C6A8';
+                ctx.fillRect(0, 145, 195, 125);
+                ctx.fillStyle = '#9BB883';
+                ctx.fillRect(0, 145, 195, 16);
+
+                // 右側主島
+                ctx.fillStyle = '#C7C6A8';
+                ctx.fillRect(255, 155, 225, 115);
+                ctx.fillStyle = '#9BB883';
+                ctx.fillRect(255, 155, 225, 16);
+
+                // 木橋連接兩島
+                ctx.fillStyle = '#8B5A2B';
+                ctx.fillRect(180, 178, 92, 22);
+                ctx.fillStyle = '#D9A760';
+                ctx.fillRect(180, 181, 92, 16);
+                ctx.fillStyle = '#A67238';
+                for (let bx = 186; bx < 268; bx += 12) {
+                    ctx.fillRect(bx, 181, 2, 16);
+                }
+
+                // 像素小屋
+                ctx.fillStyle = '#6C8094';
+                ctx.fillRect(65, 95, 44, 52);
+                ctx.fillStyle = '#C96846';
+                ctx.fillRect(114, 110, 40, 38);
+                ctx.fillStyle = '#F2E5C6';
+                ctx.fillRect(75, 115, 8, 10);
+                ctx.fillRect(92, 115, 8, 10);
+                ctx.fillRect(128, 126, 10, 16);
+
+                // 右側瞭望屋
+                ctx.fillStyle = '#7D4E2B';
+                ctx.fillRect(310, 115, 36, 42);
+                ctx.fillStyle = '#E0823D';
+                ctx.fillRect(304, 98, 48, 20);
+
+                // 像素樹叢
+                const treePositions = [[24, 132], [44, 136], [368, 140], [398, 134], [430, 140]];
+                treePositions.forEach(([tx, ty]) => {
+                    ctx.fillStyle = '#2B592F';
+                    ctx.fillRect(tx - 2, ty - 2, 26, 20);
+                    ctx.fillStyle = '#5CA14B';
+                    ctx.fillRect(tx, ty, 22, 16);
+                    ctx.fillStyle = '#86C758';
+                    ctx.fillRect(tx + 3, ty + 2, 12, 8);
+                });
+
+                // 晶石群裝飾
+                const crystals = [[330, 215, '#B366FF'], [345, 222, '#66D9FF'], [360, 214, '#FF85A1']];
+                crystals.forEach(([cx, cy, col]) => {
+                    ctx.fillStyle = col;
+                    ctx.fillRect(cx, cy, 8, 12);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(cx + 2, cy + 2, 2, 4);
+                });
+
+                // 三位探險員站立微幅上下律動
+                const bob1 = Math.sin(t * 2) * 1.5;
+                const bob2 = Math.sin(t * 2 + 1.5) * 1.5;
+                const bob3 = Math.sin(t * 2 + 3) * 1.5;
+
+                drawExplorerSprite(ctx, CHARACTERS[2], 145, 178, 2.1, 1, bob1);
+                drawExplorerSprite(ctx, CHARACTERS[0], 235, 183, 2.1, 1, bob2);
+                drawExplorerSprite(ctx, CHARACTERS[1], 315, 185, 2.1, 3, bob3);
+
+                requestAnimationFrame(drawScene);
+            }
+            drawScene();
+        }
+
+        /* =========================================================
+           7. 關卡載入、地圖狀態與渲染
+           ========================================================= */
+        function renderLevelSelector() {
+            const container = document.getElementById('level-selector');
+            container.innerHTML = '';
+
+            // 基礎題標籤
+            const basicTag = document.createElement('span');
+            basicTag.className = 'text-[11px] font-bold px-2 py-1 rounded-md bg-[#E3EDE9] text-[#1B434B] border border-[#C2D8D1] mr-0.5';
+            basicTag.textContent = '基礎';
+            container.appendChild(basicTag);
+
+            MISSIONS.forEach((m, idx) => {
+                // 在第 11 關前加入進階題分隔標籤
+                if (m.id === 11) {
+                    const advTag = document.createElement('span');
+                    advTag.className = 'text-[11px] font-bold px-2 py-1 rounded-md bg-[#FDF0D5] text-[#8A5A10] border border-[#EBC984] ml-1.5 mr-0.5';
+                    advTag.textContent = '進階';
+                    container.appendChild(advTag);
+                }
+
+                const isDone = currentUser && currentUser.completed.includes(m.id);
+                const isCurrent = idx === currentMissionIdx;
+                const btn = document.createElement('button');
+                btn.onclick = () => loadMission(idx);
+                btn.className = `w-9 h-9 rounded-lg font-mono-code text-xs font-bold border transition flex items-center justify-center relative cursor-pointer `;
+
+                if (isCurrent) {
+                    btn.className += 'bg-[#1B434B] text-[#FCFBF7] border-[#E2B35A] ring-2 ring-[#E2B35A]/60 shadow-sm';
+                } else if (isDone) {
+                    btn.className += 'bg-[#E3F2E8] text-[#1D5E3A] border-[#99CFAF] hover:bg-[#D2EAD9]';
+                } else {
+                    btn.className += 'bg-[#FCFBF7] text-[#5C747A] border-[#D8D1C0] hover:border-[#1B434B] hover:text-[#1B434B]';
+                }
+
+                btn.textContent = String(m.id).padStart(2, '0');
+                if (isDone && !isCurrent) {
+                    const dot = document.createElement('span');
+                    dot.className = 'absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[9px] flex items-center justify-center';
+                    dot.textContent = '✓';
+                    btn.appendChild(dot);
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function createInitialSimState(mission) {
+            const grid = mission.grid.map(row => row.split(''));
+            return {
+                grid,
+                rows: grid.length,
+                cols: grid[0].length,
+                px: mission.start.x,
+                py: mission.start.y,
+                dir: mission.start.dir,
+                crystals: 0,
+                bossHp: mission.grid.some(r => r.includes('K')) ? 3 : 0,
+                won: false,
+                error: null
+            };
+        }
+
+        function loadMission(idx) {
+            stopExecution();
+            closeAnswerModal();
+            currentMissionIdx = idx;
+            const mission = MISSIONS[idx];
+
+            // 更新左側任務文字
+            const tierLabel = mission.id <= 10 ? '基礎題' : '進階題';
+            document.getElementById('mission-zone').textContent = `${tierLabel} · ${mission.zone} / MISSION ${String(mission.id).padStart(2, '0')}`;
+            document.getElementById('mission-title').textContent = mission.title;
+            document.getElementById('mission-desc').textContent = mission.desc;
+            document.getElementById('mission-hint').textContent = mission.hint;
+
+            const isDone = currentUser && currentUser.completed.includes(mission.id);
+            document.getElementById('mission-badge').classList.toggle('hidden', !isDone);
+
+            // 載入已存程式碼或起始代碼
+            const editor = document.getElementById('code-editor');
+            const savedCode = currentUser && currentUser.codeByLevel[mission.id];
+            editor.value = savedCode !== undefined ? savedCode : mission.starterCode;
+            updateLineNumbers();
+
+            // 重置地圖狀態
+            simState = createInitialSimState(mission);
+            updateStatusHUD();
+            updateAnswerTimerUI();
+            setFeedback('準備就緒！寫好 Python 程式後點擊「執行程式」。', 'neutral');
+
+            renderLevelSelector();
+            renderSyntaxTab();
+            startGameCanvasLoop();
+        }
+
+        function resetLevelState() {
+            stopExecution();
+            const mission = MISSIONS[currentMissionIdx];
+            simState = createInitialSimState(mission);
+            updateStatusHUD();
+            setFeedback('已回到起點，程式碼保留。', 'neutral');
+        }
+
+        function resetStarterCode() {
+            stopExecution();
+            const mission = MISSIONS[currentMissionIdx];
+            const editor = document.getElementById('code-editor');
+            editor.value = mission.starterCode;
+            if (currentUser) {
+                currentUser.codeByLevel[mission.id] = mission.starterCode;
+                saveProgress();
+            }
+            updateLineNumbers();
+            resetLevelState();
+            setFeedback('已恢復本關起始程式碼。', 'neutral');
+        }
+
+        function updateStatusHUD() {
+            if (!simState) return;
+            document.getElementById('status-facing').textContent = `面向 ${DIRS[simState.dir].name}`;
+            document.getElementById('status-crystals').textContent = `💎 晶石：${simState.crystals}`;
+            const bossEl = document.getElementById('status-boss-hp');
+            if (simState.bossHp > 0) {
+                bossEl.classList.remove('hidden');
+                bossEl.textContent = `🪲 晶甲王 HP：${simState.bossHp}`;
+            } else {
+                bossEl.classList.add('hidden');
+            }
+
+            // 更新文字地圖
+            const lines = simState.grid.map((row, y) => {
+                return row.map((ch, x) => (x === simState.px && y === simState.py) ? '@' : ch).join(' ');
+            });
+            document.getElementById('text-map-display').textContent =
+                `@=探險員  P=石徑  C=晶石  W=水格  B=木橋  F=終點  K=晶甲王\n\n` + lines.join('\n');
+        }
+
+        function setFeedback(msg, type = 'neutral') {
+            const box = document.getElementById('feedback-box');
+            box.textContent = msg;
+            box.className = 'p-3.5 rounded-xl border text-sm font-medium leading-relaxed ';
+            if (type === 'success') {
+                box.className += 'bg-emerald-50 border-emerald-300 text-emerald-900';
+            } else if (type === 'error') {
+                box.className += 'bg-rose-50 border-rose-300 text-rose-900';
+            } else {
+                box.className += 'bg-[#EAF2EC] border-[#C6DEC9] text-[#214E34]';
+            }
+        }
+
+        /* =========================================================
+           8. 遊戲地圖像素畫布渲染器
+           ========================================================= */
+        function startGameCanvasLoop() {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+
+            function render() {
+                if (!simState || document.getElementById('game-view').classList.contains('hidden')) {
+                    animFrameId = requestAnimationFrame(render);
+                    return;
+                }
+                waterTick = Date.now() / 500;
+
+                // 動態適應容器解析度
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const cw = Math.max(320, Math.floor(rect.width));
+                const ch = Math.max(200, Math.floor(rect.height));
+                if (canvas.width !== cw || canvas.height !== ch) {
+                    canvas.width = cw;
+                    canvas.height = ch;
+                }
+
+                // 海洋底色
+                ctx.fillStyle = '#2B7A8C';
+                ctx.fillRect(0, 0, cw, ch);
+
+                // 海浪波紋
+                ctx.fillStyle = 'rgba(130, 210, 225, 0.25)';
+                for (let i = 0; i < 14; i++) {
+                    const wx = ((i * 67 + Math.floor(waterTick * 12)) % (cw + 40)) - 20;
+                    const wy = (i * 43) % ch;
+                    ctx.fillRect(wx, wy, 16, 2);
+                }
+
+                // 計算置中格子大小
+                const padX = 24;
+                const padY = 20;
+                const tileSize = Math.floor(Math.min((cw - padX * 2) / simState.cols, (ch - padY * 2) / simState.rows));
+                const offsetX = Math.floor((cw - tileSize * simState.cols) / 2);
+                const offsetY = Math.floor((ch - tileSize * simState.rows) / 2);
+
+                const isFrostZone = MISSIONS[currentMissionIdx].zone.includes('寒霜');
+
+                // 繪製每一格
+                for (let y = 0; y < simState.rows; y++) {
+                    for (let x = 0; x < simState.cols; x++) {
+                        const chTile = simState.grid[y][x];
+                        const tx = offsetX + x * tileSize;
+                        const ty = offsetY + y * tileSize;
+
+                        if (chTile === '~') {
+                            continue; // 深海
+                        }
+
+                        if (chTile === 'W') {
+                            // 可搭橋水格 (加上虛線框提示)
+                            ctx.fillStyle = '#1E5F70';
+                            ctx.fillRect(tx + 1, ty + 1, tileSize - 2, tileSize - 2);
+                            ctx.strokeStyle = 'rgba(165, 232, 245, 0.55)';
+                            ctx.lineWidth = 1.5;
+                            ctx.setLineDash([4, 3]);
+                            ctx.strokeRect(tx + 4, ty + 4, tileSize - 8, tileSize - 8);
+                            ctx.setLineDash([]);
+                            continue;
+                        }
+
+                        // 島嶼底色陰影
+                        ctx.fillStyle = '#194B57';
+                        ctx.fillRect(tx, ty + tileSize - 2, tileSize, 5);
+
+                        if (chTile === 'G') {
+                            // 草地或冰地障礙
+                            ctx.fillStyle = isFrostZone ? '#A8D0DB' : '#8CC068';
+                            ctx.fillRect(tx, ty, tileSize, tileSize);
+                            ctx.strokeStyle = isFrostZone ? '#86B4C2' : '#73A650';
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(tx + 0.5, ty + 0.5, tileSize - 1, tileSize - 1);
+
+                            // 固定裝飾物 (根據座標決定樹/石/花)
+                            const hash = (x * 13 + y * 7) % 5;
+                            if (hash === 0 || hash === 2) {
+                                // 像素樹 / 冰樹
+                                ctx.fillStyle = '#6E4728';
+                                ctx.fillRect(tx + tileSize * 0.42, ty + tileSize * 0.55, tileSize * 0.16, tileSize * 0.3);
+                                ctx.fillStyle = isFrostZone ? '#4B8EA3' : '#3C7A3B';
+                                ctx.fillRect(tx + tileSize * 0.2, ty + tileSize * 0.18, tileSize * 0.6, tileSize * 0.44);
+                                ctx.fillStyle = isFrostZone ? '#D8F3FA' : '#6BB554';
+                                ctx.fillRect(tx + tileSize * 0.26, ty + tileSize * 0.22, tileSize * 0.36, tileSize * 0.2);
+                            } else if (hash === 1) {
+                                // 蘑菇或石頭
+                                ctx.fillStyle = isFrostZone ? '#6A8F9C' : '#D9534F';
+                                ctx.fillRect(tx + tileSize * 0.3, ty + tileSize * 0.38, tileSize * 0.4, tileSize * 0.25);
+                                ctx.fillStyle = '#FFF5E1';
+                                ctx.fillRect(tx + tileSize * 0.4, ty + tileSize * 0.63, tileSize * 0.2, tileSize * 0.18);
+                            } else {
+                                // 小草叢
+                                ctx.fillStyle = isFrostZone ? '#7BB1C2' : '#539142';
+                                ctx.fillRect(tx + tileSize * 0.28, ty + tileSize * 0.45, tileSize * 0.44, tileSize * 0.28);
+                            }
+                        } else if (chTile === 'B') {
+                            // 木橋
+                            ctx.fillStyle = '#8B5A2B';
+                            ctx.fillRect(tx + 1, ty + 3, tileSize - 2, tileSize - 6);
+                            ctx.fillStyle = '#D49A54';
+                            ctx.fillRect(tx + 2, ty + 5, tileSize - 4, tileSize - 10);
+                            ctx.fillStyle = '#9C6830';
+                            for (let b = 0; b < 4; b++) {
+                                ctx.fillRect(tx + 4 + b * (tileSize / 4), ty + 5, 2, tileSize - 10);
+                            }
+                        } else {
+                            // 石徑 (P, C, F, K)
+                            ctx.fillStyle = isFrostZone ? '#D9E5E8' : '#DFD0A8';
+                            ctx.fillRect(tx, ty, tileSize, tileSize);
+                            ctx.strokeStyle = isFrostZone ? '#B0C4CA' : '#BFA97E';
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(tx + 0.5, ty + 0.5, tileSize - 1, tileSize - 1);
+                            // 石子質感點
+                            ctx.fillStyle = isFrostZone ? '#C2D4D9' : '#CCB98E';
+                            ctx.fillRect(tx + tileSize * 0.2, ty + tileSize * 0.25, 3, 3);
+                            ctx.fillRect(tx + tileSize * 0.7, ty + tileSize * 0.68, 3, 3);
+                        }
+
+                        // 繪製晶石 C
+                        if (chTile === 'C') {
+                            const pulse = Math.sin(waterTick * 3) * 1.5;
+                            ctx.save();
+                            ctx.translate(tx + tileSize / 2, ty + tileSize / 2 + pulse);
+                            const r = tileSize * 0.28;
+                            ctx.fillStyle = '#6A24A8';
+                            ctx.beginPath();
+                            ctx.moveTo(0, -r);
+                            ctx.lineTo(r * 0.85, 0);
+                            ctx.lineTo(0, r);
+                            ctx.lineTo(-r * 0.85, 0);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            ctx.fillStyle = '#C77DFF';
+                            ctx.beginPath();
+                            ctx.moveTo(0, -r * 0.75);
+                            ctx.lineTo(r * 0.55, 0);
+                            ctx.lineTo(0, r * 0.75);
+                            ctx.lineTo(-r * 0.55, 0);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fillRect(-r * 0.2, -r * 0.4, r * 0.25, r * 0.35);
+                            ctx.restore();
+                        }
+
+                        // 繪製終點旗幟 F
+                        if (chTile === 'F') {
+                            const fx = tx + tileSize * 0.45;
+                            const fy = ty + tileSize * 0.2;
+                            ctx.fillStyle = '#4A3728';
+                            ctx.fillRect(fx, fy, 3, tileSize * 0.62);
+                            const wave = Math.sin(waterTick * 4) * 2;
+                            ctx.fillStyle = '#E85D4A';
+                            ctx.beginPath();
+                            ctx.moveTo(fx + 3, fy);
+                            ctx.lineTo(fx + tileSize * 0.38, fy + tileSize * 0.14 + wave);
+                            ctx.lineTo(fx + 3, fy + tileSize * 0.28);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+
+                        // 繪製晶甲王 K
+                        if (chTile === 'K') {
+                            const bx = tx + tileSize / 2;
+                            const by = ty + tileSize / 2;
+                            const s = tileSize / 28;
+                            const bob = Math.sin(waterTick * 3.5) * 1.5;
+                            ctx.save();
+                            ctx.translate(bx, by + bob);
+                            ctx.scale(s, s);
+                            // 身體甲殼
+                            ctx.fillStyle = '#331A4D';
+                            ctx.fillRect(-9, -8, 18, 16);
+                            ctx.fillStyle = '#6D35A8';
+                            ctx.fillRect(-7, -6, 14, 12);
+                            // 冰晶背刺
+                            ctx.fillStyle = '#7CE8FF';
+                            ctx.fillRect(-4, -10, 3, 5);
+                            ctx.fillRect(1, -10, 3, 5);
+                            // 紅眼
+                            ctx.fillStyle = '#FF4D6D';
+                            ctx.fillRect(-6, -2, 3, 3);
+                            ctx.fillRect(3, -2, 3, 3);
+                            ctx.restore();
+
+                            // 頭頂血條
+                            const barW = tileSize * 0.72;
+                            const barX = tx + (tileSize - barW) / 2;
+                            const barY = ty + 3;
+                            ctx.fillStyle = '#1E1E24';
+                            ctx.fillRect(barX, barY, barW, 5);
+                            ctx.fillStyle = '#FF4D6D';
+                            ctx.fillRect(barX + 1, barY + 1, (barW - 2) * (simState.bossHp / 3), 3);
+                        }
+                    }
+                }
+
+                // 繪製玩家角色
+                const charObj = CHARACTERS.find(c => c.id === (currentUser ? currentUser.charId : 'tide')) || CHARACTERS[0];
+                const playerCX = offsetX + simState.px * tileSize + tileSize / 2;
+                const playerCY = offsetY + simState.py * tileSize + tileSize / 2;
+                const spriteScale = tileSize / 24;
+                const bob = Math.sin(waterTick * 3) * 1.2;
+                drawExplorerSprite(ctx, charObj, playerCX, playerCY, spriteScale, simState.dir, bob);
+
+                animFrameId = requestAnimationFrame(render);
+            }
+            render();
+        }
+
+        /* =========================================================
+           9. 語法範例與一鍵插入系統
+           ========================================================= */
+        function toggleSyntaxModal() {
+            const panel = document.getElementById('syntax-guide-panel');
+            const label = document.getElementById('syntax-toggle-label');
+            const isHidden = panel.classList.toggle('hidden');
+            label.textContent = isHidden ? '展開語法範例' : '收起語法範例';
+        }
+
+        function switchSyntaxTab(tab) {
+            currentSyntaxTab = tab;
+            document.querySelectorAll('.syntax-tab').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = 'syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1B434B] text-white transition cursor-pointer';
+                } else {
+                    btn.className = 'syntax-tab px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#3B5960] hover:bg-[#E7E2D4] transition cursor-pointer';
+                }
+            });
+            renderSyntaxTab();
+        }
+
+        function renderSyntaxTab() {
+            const container = document.getElementById('syntax-tab-content');
+            const mission = MISSIONS[currentMissionIdx];
+
+            if (currentSyntaxTab === 'commands') {
+                let html = '<div class="flex flex-wrap gap-2">';
+                mission.availableCmds.forEach(cmd => {
+                    const tip = CMD_TOOLTIPS[cmd] || '';
+                    const isControl = cmd.endsWith(':');
+                    const colorCls = isControl
+                        ? 'bg-[#2C4B78] hover:bg-[#223B61] text-white border-[#1C3152]'
+                        : 'bg-[#1D6A78] hover:bg-[#165460] text-white border-[#11424C]';
+                    html += `
+                        <button type="button" onclick="insertCodeSnippet('${cmd.replace(/'/g, "\\'")}')"
+                            class="cmd-chip px-2.5 py-1.5 rounded-lg border text-xs font-mono-code font-medium flex items-center gap-1.5 cursor-pointer ${colorCls}">
+                            <span>${cmd}</span>
+                            ${tip ? `<span class="font-sans text-[10px] opacity-80 bg-black/20 px-1.5 py-0.5 rounded">${tip}</span>` : ''}
+                        </button>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                const doc = SYNTAX_DOCS[currentSyntaxTab];
+                container.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <div>
+                            <div class="text-xs font-bold text-[#1B434B]">${doc.title}</div>
+                            <div class="text-xs text-[#5A7278]">${doc.desc}</div>
+                        </div>
+                        <button type="button" onclick="insertExampleBlock('${currentSyntaxTab}')"
+                            class="shrink-0 px-2.5 py-1 rounded-lg bg-[#E2B35A] hover:bg-[#D4A143] text-[#1B434B] text-xs font-bold transition cursor-pointer">
+                            + 插入此範例
+                        </button>
+                    </div>
+                    <pre class="p-2.5 rounded-lg bg-[#163238] text-[#B8E6EE] font-mono-code text-xs overflow-x-auto leading-relaxed">${doc.code}</pre>
+                `;
+            }
+        }
+
+        function insertCodeSnippet(snippet) {
+            const editor = document.getElementById('code-editor');
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const val = editor.value;
+
+            // 取得目前這行的縮排
+            const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+            const currentLineBeforeCursor = val.slice(lineStart, start);
+            const indentMatch = currentLineBeforeCursor.match(/^(\s*)/);
+            const indent = indentMatch ? indentMatch[1] : '';
+
+            let toInsert = snippet;
+            if (snippet.endsWith(':')) {
+                toInsert = snippet + '\n' + indent + '    ';
+            } else if (currentLineBeforeCursor.trim().length > 0) {
+                // 如果該行已經有字，換行並保持縮排插入
+                toInsert = '\n' + indent + snippet;
+            } else {
+                toInsert = snippet + '\n' + indent;
+            }
+
+            editor.value = val.slice(0, start) + toInsert + val.slice(end);
+            const newPos = start + toInsert.length;
+            editor.focus();
+            editor.setSelectionRange(newPos, newPos);
+            onEditorInput();
+        }
+
+        function insertExampleBlock(tabKey) {
+            const doc = SYNTAX_DOCS[tabKey];
+            if (!doc) return;
+            const editor = document.getElementById('code-editor');
+            const prefix = editor.value.trim().length > 0 ? '\n\n' : '';
+            editor.value = editor.value + prefix + doc.code + '\n';
+            editor.focus();
+            onEditorInput();
+        }
+
+        /* =========================================================
+           10. 程式碼編輯器強化 (行號、Tab 縮排、Enter 自動縮排)
+           ========================================================= */
+        function initEditorEvents() {
+            const editor = document.getElementById('code-editor');
+            const lineNums = document.getElementById('line-numbers');
+
+            editor.addEventListener('input', onEditorInput);
+            editor.addEventListener('scroll', () => {
+                lineNums.scrollTop = editor.scrollTop;
+                updateActiveLineVisual(-1);
+            });
+
+            editor.addEventListener('keydown', (e) => {
+                // Tab 鍵插入 4 個空白
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const end = editor.selectionEnd;
+                    editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+                    editor.selectionStart = editor.selectionEnd = start + 4;
+                    onEditorInput();
+                }
+                // Enter 鍵自動繼承縮排，若行尾是 ':' 則多縮排 4 格
+                else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const val = editor.value;
+                    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+                    const lineText = val.slice(lineStart, start);
+                    const indentMatch = lineText.match(/^(\s*)/);
+                    let indent = indentMatch ? indentMatch[1] : '';
+                    if (lineText.trim().endsWith(':')) {
+                        indent += '    ';
+                    }
+                    const insertStr = '\n' + indent;
+                    editor.value = val.slice(0, start) + insertStr + val.slice(editor.selectionEnd);
+                    editor.selectionStart = editor.selectionEnd = start + insertStr.length;
+                    onEditorInput();
+                }
+            });
+        }
+
+        function onEditorInput() {
+            updateLineNumbers();
+            if (currentUser) {
+                const mission = MISSIONS[currentMissionIdx];
+                currentUser.codeByLevel[mission.id] = document.getElementById('code-editor').value;
+                saveProgress();
+            }
+        }
+
+        function updateLineNumbers() {
+            const editor = document.getElementById('code-editor');
+            const lineNums = document.getElementById('line-numbers');
+            const count = Math.max(1, editor.value.split('\n').length);
+            let html = '';
+            for (let i = 1; i <= count; i++) {
+                html += i + '<br>';
+            }
+            lineNums.innerHTML = html;
+        }
+
+        function updateActiveLineVisual(lineNumber) {
+            const hl = document.getElementById('active-line-highlight');
+            const editor = document.getElementById('code-editor');
+            if (lineNumber < 1) {
+                hl.style.display = 'none';
+                return;
+            }
+            const top = 14 + (lineNumber - 1) * 24 - editor.scrollTop;
+            if (top < 0 || top > editor.clientHeight - 10) {
+                hl.style.display = 'none';
+            } else {
+                hl.style.display = 'block';
+                hl.style.top = top + 'px';
+            }
+        }
+
+        /* =========================================================
+           11. Python 子集直譯器 (支援縮排、if/elif/else、for、while、def)
+           ========================================================= */
+        class PythonSyntaxError extends Error {
+            constructor(line, msg) {
+                super(`第 ${line} 行語法錯誤：${msg}`);
+                this.line = line;
+            }
+        }
+
+        function parsePythonToAST(source) {
+            const rawLines = source.replace(/\r\n/g, '\n').split('\n');
+            const tokens = [];
+
+            for (let i = 0; i < rawLines.length; i++) {
+                // 移除註解
+                let line = rawLines[i].replace(/#.*$/, '');
+                if (line.trim() === '') continue;
+                // 將 tab 轉為 4 空白
+                line = line.replace(/\t/g, '    ');
+                const indent = line.match(/^(\s*)/)[1].length;
+                tokens.push({ lineNum: i + 1, indent, text: line.trim() });
+            }
+
+            let pos = 0;
+
+            function parseBlock(expectedIndent) {
+                const stmts = [];
+                while (pos < tokens.length) {
+                    const tok = tokens[pos];
+                    if (tok.indent < expectedIndent) break;
+                    if (tok.indent > expectedIndent) {
+                        throw new PythonSyntaxError(tok.lineNum, '縮排不正確！請檢查空白格數是否對齊。');
+                    }
+
+                    const text = tok.text;
+
+                    // if 判斷
+                    if (text.startsWith('if ') && text.endsWith(':')) {
+                        const cond = text.slice(3, -1).trim();
+                        const lineNum = tok.lineNum;
+                        pos++;
+                        const body = parseExpectedIndentedBlock(expectedIndent, lineNum);
+                        const branches = [{ cond, body, lineNum }];
+
+                        // 處理 elif / else
+                        while (pos < tokens.length && tokens[pos].indent === expectedIndent) {
+                            const nextText = tokens[pos].text;
+                            if (nextText.startsWith('elif ') && nextText.endsWith(':')) {
+                                const eCond = nextText.slice(5, -1).trim();
+                                const eLine = tokens[pos].lineNum;
+                                pos++;
+                                const eBody = parseExpectedIndentedBlock(expectedIndent, eLine);
+                                branches.push({ cond: eCond, body: eBody, lineNum: eLine });
+                            } else if (nextText === 'else:') {
+                                const eLine = tokens[pos].lineNum;
+                                pos++;
+                                const eBody = parseExpectedIndentedBlock(expectedIndent, eLine);
+                                branches.push({ cond: null, body: eBody, lineNum: eLine });
+                                break;
+                            } else {
+                                break;
+                            }
+                        }
+                        stmts.push({ type: 'if', branches, lineNum });
+                    }
+                    // for i in range(N):
+                    else if (text.startsWith('for ') && text.endsWith(':')) {
+                        const match = text.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(\s*(\d+)\s*\)\s*:$/);
+                        if (!match) {
+                            throw new PythonSyntaxError(tok.lineNum, 'for 迴圈格式應為：for i in range(次數):');
+                        }
+                        const count = parseInt(match[2], 10);
+                        const lineNum = tok.lineNum;
+                        pos++;
+                        const body = parseExpectedIndentedBlock(expectedIndent, lineNum);
+                        stmts.push({ type: 'for', count, body, lineNum });
+                    }
+                    // while <cond>:
+                    else if (text.startsWith('while ') && text.endsWith(':')) {
+                        const cond = text.slice(6, -1).trim();
+                        const lineNum = tok.lineNum;
+                        pos++;
+                        const body = parseExpectedIndentedBlock(expectedIndent, lineNum);
+                        stmts.push({ type: 'while', cond, body, lineNum });
+                    }
+                    // def func_name():
+                    else if (text.startsWith('def ') && text.endsWith(':')) {
+                        const match = text.match(/^def\s+([a-zA-Z_]\w*)\s*\(\s*\)\s*:$/);
+                        if (!match) {
+                            throw new PythonSyntaxError(tok.lineNum, '函式定義格式應為：def 函式名稱():');
+                        }
+                        const name = match[1];
+                        const lineNum = tok.lineNum;
+                        pos++;
+                        const body = parseExpectedIndentedBlock(expectedIndent, lineNum);
+                        stmts.push({ type: 'def', name, body, lineNum });
+                    }
+                    // pass
+                    else if (text === 'pass') {
+                        pos++;
+                        stmts.push({ type: 'pass', lineNum: tok.lineNum });
+                    }
+                    // 函式呼叫 func()
+                    else {
+                        const callMatch = text.match(/^([a-zA-Z_]\w*)\s*\(\s*\)$/);
+                        if (!callMatch) {
+                            if (text.startsWith('if ') || text.startsWith('for ') || text.startsWith('while ') || text.startsWith('def ') || text === 'else') {
+                                throw new PythonSyntaxError(tok.lineNum, '忘記在行尾加上冒號「:」囉！');
+                            }
+                            throw new PythonSyntaxError(tok.lineNum, `無法辨識的指令「${text}」，請檢查拼字與括號 ()。`);
+                        }
+                        pos++;
+                        stmts.push({ type: 'call', name: callMatch[1], lineNum: tok.lineNum });
+                    }
+                }
+                return stmts;
+            }
+
+            function parseExpectedIndentedBlock(parentIndent, headerLineNum) {
+                if (pos >= tokens.length || tokens[pos].indent <= parentIndent) {
+                    throw new PythonSyntaxError(headerLineNum, '冒號底下缺少縮排的指令！請按 Tab 縮排 4 格。');
+                }
+                return parseBlock(tokens[pos].indent);
+            }
+
+            return parseBlock(0);
+        }
+
+        // 感測器與布林條件求值器
+        function evalCondition(expr, state, lineNum) {
+            const cleaned = expr.trim();
+            if (!cleaned) throw new PythonSyntaxError(lineNum, '條件式不能為空！');
+
+            const getAheadTile = () => {
+                const nx = state.px + DIRS[state.dir].dx;
+                const ny = state.py + DIRS[state.dir].dy;
+                if (ny < 0 || ny >= state.rows || nx < 0 || nx >= state.cols) return '~';
+                return state.grid[ny][nx];
+            };
+
+            const sensors = {
+                crystal_ahead: () => getAheadTile() === 'C',
+                water_ahead: () => getAheadTile() === 'W',
+                path_ahead: () => ['P', 'B', 'F'].includes(getAheadTile()),
+                wall_ahead: () => ['G', '~'].includes(getAheadTile()),
+                boss_ahead: () => getAheadTile() === 'K',
+                at_goal: () => state.grid[state.py][state.px] === 'F'
+            };
+
+            // 安全性檢查：只允許合法的感測器名稱、not、and、or、True、False、括號
+            let jsExpr = cleaned
+                .replace(/\bTrue\b/g, 'true')
+                .replace(/\bFalse\b/g, 'false')
+                .replace(/\bnot\b/g, '!')
+                .replace(/\band\b/g, '&&')
+                .replace(/\bor\b/g, '||');
+
+            // 替換感測器呼叫
+            jsExpr = jsExpr.replace(/([a-zA-Z_]\w*)\s*\(\s*\)/g, (m, fn) => {
+                if (fn in sensors) {
+                    return sensors[fn]() ? 'true' : 'false';
+                }
+                throw new PythonSyntaxError(lineNum, `未知的條件函式「${fn}()」`);
+            });
+
+            // 驗證轉換後的表達式只含布林運算
+            if (!/^[\s()!&|truefals]+$/.test(jsExpr)) {
+                throw new PythonSyntaxError(lineNum, `無法解析的條件式「${expr}」`);
+            }
+
+            try {
+                return Boolean(Function(`"use strict"; return (${jsExpr});`)());
+            } catch (e) {
+                throw new PythonSyntaxError(lineNum, `條件式語法錯誤「${expr}」`);
+            }
+        }
+
+        // 模擬整段程式碼並產生動畫步驟佇列
+        function compileExecutionTrace(source, mission) {
+            const ast = parsePythonToAST(source);
+            const state = createInitialSimState(mission);
+            const trace = [];
+            const userFuncs = {};
+            const MAX_STEPS = 250;
+            let opCount = 0;
+
+            function snapshot(lineNum, action, msg, sfx) {
+                trace.push({
+                    lineNum,
+                    action,
+                    msg,
+                    sfx,
+                    state: {
+                        grid: state.grid.map(r => [...r]),
+                        rows: state.rows,
+                        cols: state.cols,
+                        px: state.px,
+                        py: state.py,
+                        dir: state.dir,
+                        crystals: state.crystals,
+                        bossHp: state.bossHp,
+                        won: state.won,
+                        error: state.error
+                    }
+                });
+            }
+
+            function executeBuiltin(name, lineNum) {
+                opCount++;
+                if (opCount > MAX_STEPS) {
+                    state.error = '執行步數超過上限！請檢查 while 迴圈是否陷入無窮迴圈。';
+                    snapshot(lineNum, 'error', state.error, 'error');
+                    return false;
+                }
+
+                const nx = state.px + DIRS[state.dir].dx;
+                const ny = state.py + DIRS[state.dir].dy;
+                const ahead = (ny >= 0 && ny < state.rows && nx >= 0 && nx < state.cols) ? state.grid[ny][nx] : '~';
+
+                if (name === 'move_forward') {
+                    if (ahead === 'P' || ahead === 'B' || ahead === 'F') {
+                        state.px = nx;
+                        state.py = ny;
+                        if (ahead === 'F') state.won = true;
+                        snapshot(lineNum, 'move', `第 ${lineNum} 行：前進一格`, 'step');
+                        return true;
+                    } else if (ahead === 'C') {
+                        state.error = `第 ${lineNum} 行：前方有晶石擋路！請先使用 collect_crystal() 採集。`;
+                    } else if (ahead === 'W' || ahead === '~') {
+                        state.error = `第 ${lineNum} 行：差點掉進水裡！遇到水格請先用 build_bridge() 搭橋，或轉彎避開。`;
+                    } else if (ahead === 'K') {
+                        state.error = `第 ${lineNum} 行：晶甲王擋在前方！請先用 attack() 擊敗牠。`;
+                    } else {
+                        state.error = `第 ${lineNum} 行：撞到障礙物了！請檢查方向或使用 turn_left() / turn_right()。`;
+                    }
+                    snapshot(lineNum, 'error', state.error, 'error');
+                    return false;
+                }
+                else if (name === 'turn_left') {
+                    state.dir = (state.dir + 3) % 4;
+                    snapshot(lineNum, 'turn', `第 ${lineNum} 行：向左轉，目前面向 ${DIRS[state.dir].name}`, 'turn');
+                    return true;
+                }
+                else if (name === 'turn_right') {
+                    state.dir = (state.dir + 1) % 4;
+                    snapshot(lineNum, 'turn', `第 ${lineNum} 行：向右轉，目前面向 ${DIRS[state.dir].name}`, 'turn');
+                    return true;
+                }
+                else if (name === 'collect_crystal') {
+                    if (ahead === 'C') {
+                        state.grid[ny][nx] = 'P';
+                        state.crystals += 1;
+                        snapshot(lineNum, 'crystal', `第 ${lineNum} 行：成功採集 1 顆晶石！（目前持有 ${state.crystals} 顆）`, 'crystal');
+                        return true;
+                    } else {
+                        state.error = `第 ${lineNum} 行：前方沒有晶石可以採集！`;
+                        snapshot(lineNum, 'error', state.error, 'error');
+                        return false;
+                    }
+                }
+                else if (name === 'build_bridge') {
+                    if (ahead !== 'W') {
+                        state.error = `第 ${lineNum} 行：前方不是可搭橋的水格！`;
+                        snapshot(lineNum, 'error', state.error, 'error');
+                        return false;
+                    }
+                    if (state.crystals < 1) {
+                        state.error = `第 ${lineNum} 行：晶石不足！請先採集晶石再搭橋。`;
+                        snapshot(lineNum, 'error', state.error, 'error');
+                        return false;
+                    }
+                    state.crystals -= 1;
+                    state.grid[ny][nx] = 'B';
+                    snapshot(lineNum, 'bridge', `第 ${lineNum} 行：消耗 1 顆晶石鋪設木橋！`, 'bridge');
+                    return true;
+                }
+                else if (name === 'attack') {
+                    if (ahead !== 'K') {
+                        state.error = `第 ${lineNum} 行：前方沒有晶甲王可以攻擊！`;
+                        snapshot(lineNum, 'error', state.error, 'error');
+                        return false;
+                    }
+                    state.bossHp -= 1;
+                    if (state.bossHp <= 0) {
+                        state.grid[ny][nx] = 'P';
+                        snapshot(lineNum, 'attack', `第 ${lineNum} 行：給了晶甲王最後一擊，成功擊敗牠！`, 'crystal');
+                    } else {
+                        snapshot(lineNum, 'attack', `第 ${lineNum} 行：攻擊晶甲王！剩餘生命值：${state.bossHp}`, 'attack');
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            function runStmts(stmts, depth = 0) {
+                if (depth > 20) {
+                    state.error = '函式呼叫層數過深（可能發生無窮遞迴）。';
+                    snapshot(1, 'error', state.error, 'error');
+                    return false;
+                }
+                for (const stmt of stmts) {
+                    if (state.error || state.won) return false;
+
+                    if (stmt.type === 'def') {
+                        userFuncs[stmt.name] = stmt.body;
+                    }
+                    else if (stmt.type === 'pass') {
+                        continue;
+                    }
+                    else if (stmt.type === 'call') {
+                        const builtins = ['move_forward', 'turn_left', 'turn_right', 'collect_crystal', 'build_bridge', 'attack'];
+                        if (builtins.includes(stmt.name)) {
+                            if (!executeBuiltin(stmt.name, stmt.lineNum)) return false;
+                        } else if (userFuncs[stmt.name]) {
+                            if (!runStmts(userFuncs[stmt.name], depth + 1)) return false;
+                        } else {
+                            state.error = `第 ${stmt.lineNum} 行：找不到指令或函式「${stmt.name}()」！`;
+                            snapshot(stmt.lineNum, 'error', state.error, 'error');
+                            return false;
+                        }
+                    }
+                    else if (stmt.type === 'if') {
+                        for (const br of stmt.branches) {
+                            if (br.cond === null || evalCondition(br.cond, state, br.lineNum)) {
+                                if (!runStmts(br.body, depth)) return false;
+                                break;
+                            }
+                        }
+                    }
+                    else if (stmt.type === 'for') {
+                        for (let i = 0; i < stmt.count; i++) {
+                            if (state.error || state.won) return false;
+                            if (!runStmts(stmt.body, depth)) return false;
+                        }
+                    }
+                    else if (stmt.type === 'while') {
+                        let guard = 0;
+                        while (evalCondition(stmt.cond, state, stmt.lineNum)) {
+                            guard++;
+                            if (guard > MAX_STEPS) {
+                                state.error = `第 ${stmt.lineNum} 行：while 迴圈執行次數過多，請檢查結束條件！`;
+                                snapshot(stmt.lineNum, 'error', state.error, 'error');
+                                return false;
+                            }
+                            if (state.error || state.won) return false;
+                            if (!runStmts(stmt.body, depth)) return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            runStmts(ast);
+            return { trace, finalState: state };
+        }
+
+        /* =========================================================
+           12. 執行控制 (連續執行 & 單步執行)
+           ========================================================= */
+        function stopExecution() {
+            if (runTimer) {
+                clearTimeout(runTimer);
+                runTimer = null;
+            }
+            isRunning = false;
+            stepQueue = [];
+            stepIndex = 0;
+            updateActiveLineVisual(-1);
+        }
+
+        function prepareRun() {
+            const mission = MISSIONS[currentMissionIdx];
+            const code = document.getElementById('code-editor').value;
+            try {
+                const { trace, finalState } = compileExecutionTrace(code, mission);
+                if (trace.length === 0) {
+                    setFeedback('程式碼沒有產生任何動作喔！請檢查是否有呼叫指令。', 'error');
+                    return false;
+                }
+                simState = createInitialSimState(mission);
+                updateStatusHUD();
+                stepQueue = trace;
+                stepIndex = 0;
+                return true;
+            } catch (err) {
+                playSfx('error');
+                setFeedback(err.message, 'error');
+                if (err.line) updateActiveLineVisual(err.line);
+                return false;
+            }
+        }
+
+        function runCode() {
+            stopExecution();
+            if (!prepareRun()) return;
+            isRunning = true;
+            playNextStep();
+        }
+
+        function playNextStep() {
+            if (!isRunning || stepIndex >= stepQueue.length) {
+                finishExecution();
+                return;
+            }
+            applyStep(stepQueue[stepIndex]);
+            stepIndex++;
+
+            if (simState.error || simState.won) {
+                finishExecution();
+                return;
+            }
+
+            const delay = parseInt(document.getElementById('speed-select').value, 10) || 300;
+            runTimer = setTimeout(playNextStep, delay);
+        }
+
+        function runStep() {
+            if (isRunning) {
+                // 暫停自動播放轉為單步
+                clearTimeout(runTimer);
+                isRunning = false;
+            }
+            if (stepQueue.length === 0 || stepIndex >= stepQueue.length) {
+                if (!prepareRun()) return;
+            }
+            applyStep(stepQueue[stepIndex]);
+            stepIndex++;
+            if (stepIndex >= stepQueue.length || simState.error || simState.won) {
+                finishExecution();
+            }
+        }
+
+        function applyStep(step) {
+            simState = step.state;
+            updateActiveLineVisual(step.lineNum);
+            updateStatusHUD();
+            playSfx(step.sfx);
+            setFeedback(step.msg, step.action === 'error' ? 'error' : 'neutral');
+        }
+
+        function finishExecution() {
+            isRunning = false;
+            const mission = MISSIONS[currentMissionIdx];
+
+            if (simState.won) {
+                playSfx('win');
+                setFeedback('🎉 恭喜抵達終點旗幟，任務完成！', 'success');
+                markMissionCompleted(mission.id);
+                setTimeout(() => showVictoryModal(), 350);
+            } else if (!simState.error) {
+                playSfx('error');
+                setFeedback('程式執行完畢，但還沒有到達終點旗幟喔！請再調整看看。', 'error');
+            }
+        }
+
+        function markMissionCompleted(missionId) {
+            if (!currentUser) return;
+            if (!currentUser.completed.includes(missionId)) {
+                currentUser.completed.push(missionId);
+                const today = new Date().toLocaleDateString('zh-Hant');
+                if (isBasicCompleted() && !currentUser.basicCompletedAt) {
+                    currentUser.basicCompletedAt = today;
+                }
+                if (isAdvancedCompleted() && !currentUser.advancedCompletedAt) {
+                    currentUser.advancedCompletedAt = today;
+                }
+                if (currentUser.completed.length >= 12 && !currentUser.completedAt) {
+                    currentUser.completedAt = today;
+                }
+                saveProgress();
+            }
+            updateHeaderInfo();
+            renderLevelSelector();
+            updateAnswerTimerUI();
+            document.getElementById('mission-badge').classList.remove('hidden');
+        }
+
+        /* =========================================================
+           13. 過關視窗與 PNG 攻略證書 / 答題卡生成器
+           ========================================================= */
+        function showVictoryModal() {
+            const mission = MISSIONS[currentMissionIdx];
+            const codeLines = document.getElementById('code-editor').value
+                .split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length;
+
+            document.getElementById('victory-title').textContent = `關卡 ${String(mission.id).padStart(2, '0')} 通關！`;
+            document.getElementById('victory-subtitle').textContent = `${mission.id <= 10 ? '基礎題' : '進階題'} · ${mission.zone} · ${mission.title}`;
+            document.getElementById('victory-lines').textContent = `${codeLines} 行`;
+            document.getElementById('victory-progress').textContent =
+                mission.id <= 10 ? `基礎 ${getBasicCompletedCount()} / 10` : `進階 ${getAdvancedCompletedCount()} / 2`;
+
+            const nextBtn = document.getElementById('btn-next-mission');
+            if (mission.id <= 10 && isBasicCompleted() && mission.id === 10) {
+                document.getElementById('victory-msg').textContent = '恭喜完成 1–10 關全部基礎題！你已解鎖「基礎證書與答題卡」，也可以繼續挑戰 11–12 關進階題！';
+                nextBtn.textContent = '🏅 領取基礎證書';
+                nextBtn.onclick = () => {
+                    closeVictoryModal();
+                    openCertificateModal('basic');
+                };
+            } else if (mission.id >= 11 && isAdvancedCompleted()) {
+                document.getElementById('victory-msg').textContent = '太強了！你已完成 11–12 關全部進階題並擊敗晶甲王，現在可以下載「進階證書與答題卡」！';
+                nextBtn.textContent = '👑 領取進階證書';
+                nextBtn.onclick = () => {
+                    closeVictoryModal();
+                    openCertificateModal('advanced');
+                };
+            } else if (currentMissionIdx < MISSIONS.length - 1) {
+                document.getElementById('victory-msg').textContent = '太棒了！你成功運用 Python 邏輯完成了這座島嶼的任務。';
+                nextBtn.textContent = '下一關 →';
+                nextBtn.onclick = () => goToNextMission();
+            } else {
+                document.getElementById('victory-msg').textContent = '太棒了！你完成了這道關卡，快去補齊尚未完成的關卡領取證書吧！';
+                nextBtn.textContent = '前往未完成關卡';
+                nextBtn.onclick = () => {
+                    closeVictoryModal();
+                    const nextIncomplete = MISSIONS.findIndex(m => !currentUser.completed.includes(m.id));
+                    if (nextIncomplete !== -1) loadMission(nextIncomplete);
+                };
+            }
+
+            document.getElementById('victory-modal').classList.remove('hidden');
+        }
+
+        function closeVictoryModal() {
+            document.getElementById('victory-modal').classList.add('hidden');
+        }
+
+        function goToNextMission() {
+            closeVictoryModal();
+            if (currentMissionIdx < MISSIONS.length - 1) {
+                loadMission(currentMissionIdx + 1);
+            }
+        }
+
+        function openCertificateModal(preferredTab) {
+            if (!currentUser) return;
+            if (preferredTab === 'basic' || preferredTab === 'advanced') {
+                currentCertTab = preferredTab;
+            } else if (isAdvancedCompleted() && !isBasicCompleted()) {
+                currentCertTab = 'advanced';
+            } else {
+                currentCertTab = 'basic';
+            }
+            switchCertTab(currentCertTab);
+            document.getElementById('cert-modal').classList.remove('hidden');
+        }
+
+        function switchCertTab(tab) {
+            currentCertTab = tab;
+            const basicTabBtn = document.getElementById('cert-tab-basic');
+            const advTabBtn = document.getElementById('cert-tab-advanced');
+
+            if (tab === 'basic') {
+                basicTabBtn.className = 'py-2.5 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#1B434B] text-[#FCFBF7] border-[#E2B35A]';
+                advTabBtn.className = 'py-2.5 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-[#3B5960] border-[#DFD8C8] hover:bg-[#F3EFE4]';
+            } else {
+                advTabBtn.className = 'py-2.5 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#1B434B] text-[#FCFBF7] border-[#E2B35A]';
+                basicTabBtn.className = 'py-2.5 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-[#3B5960] border-[#DFD8C8] hover:bg-[#F3EFE4]';
+            }
+
+            const lockedView = document.getElementById('cert-locked-view');
+            const unlockedView = document.getElementById('cert-unlocked-view');
+            const isBasic = tab === 'basic';
+            const doneCount = isBasic ? getBasicCompletedCount() : getAdvancedCompletedCount();
+            const totalCount = isBasic ? BASIC_IDS.length : ADVANCED_IDS.length;
+            const unlocked = isBasic ? isBasicCompleted() : isAdvancedCompleted();
+
+            if (!unlocked) {
+                lockedView.classList.remove('hidden');
+                unlockedView.classList.add('hidden');
+                document.getElementById('cert-locked-title').textContent = isBasic
+                    ? '尚差一步就能領取基礎證書與答題卡！'
+                    : '尚差一步就能領取進階證書與答題卡！';
+                document.getElementById('cert-locked-desc').innerHTML = isBasic
+                    ? `目前已完成基礎題（第 1–10 關）<strong class="text-[#1B434B] font-mono-code text-base"> ${doneCount} / ${totalCount} </strong>關，全部通過後即可下載基礎證書與答題卡。`
+                    : `目前已完成進階題（第 11–12 關）<strong class="text-[#1B434B] font-mono-code text-base"> ${doneCount} / ${totalCount} </strong>關，全部通過後即可下載進階證書與答題卡。`;
+                document.getElementById('cert-progress-bar').style.width = `${(doneCount / totalCount) * 100}%`;
+            } else {
+                lockedView.classList.add('hidden');
+                unlockedView.classList.remove('hidden');
+                const suffix = isBasic ? 'game1' : 'game2';
+                const fileName = `${currentUser.classId}_${currentUser.studentNum}_${suffix}.png`;
+                document.getElementById('cert-download-label').textContent = isBasic
+                    ? '下載基礎證書與答題卡 (PNG)'
+                    : '下載進階證書與答題卡 (PNG)';
+                document.getElementById('cert-filename-hint').textContent =
+                    `下載檔案名稱：${fileName}（若瀏覽器未自動下載，也可在圖片上按右鍵選擇「另存圖片」）`;
+                renderCertificateCanvas(tab);
+            }
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('cert-modal').classList.add('hidden');
+        }
+
+        function renderCertificateCanvas(certType = 'basic') {
+            const canvas = document.getElementById('cert-canvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+            const charObj = CHARACTERS.find(c => c.id === currentUser.charId) || CHARACTERS[0];
+            const isBasic = certType === 'basic';
+
+            // 底色與配色主題 (基礎: 深青暖金 / 進階: 尊爵深藍金)
+            const primaryColor = isBasic ? '#1B434B' : '#1A2D4A';
+            const accentColor = isBasic ? '#E2B35A' : '#F0C05A';
+
+            ctx.fillStyle = isBasic ? '#FCF9F0' : '#F6F9FC';
+            ctx.fillRect(0, 0, W, H);
+
+            // 外框
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 28;
+            ctx.strokeRect(14, 14, W - 28, H - 28);
+
+            // 金色內框
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(42, 42, W - 84, H - 84);
+
+            ctx.strokeStyle = isBasic ? '#D5C7A6' : '#B9CBE0';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(54, 54, W - 108, H - 108);
+
+            // 四角金色菱形裝飾
+            const corners = [[54, 54], [W - 54, 54], [54, H - 54], [W - 54, H - 54]];
+            ctx.fillStyle = accentColor;
+            corners.forEach(([cx, cy]) => {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - 14);
+                ctx.lineTo(cx + 14, cy);
+                ctx.lineTo(cx, cy + 14);
+                ctx.lineTo(cx - 14, cy);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // 頂部英文標誌
+            ctx.fillStyle = primaryColor;
+            ctx.font = 'bold 24px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                isBasic
+                    ? 'ISLAND EXPEDITION · BASIC CERTIFICATE & ANSWER CARD (GAME 1)'
+                    : 'ISLAND EXPEDITION · ADVANCED CERTIFICATE & ANSWER CARD (GAME 2)',
+                W / 2, 118
+            );
+
+            // 主標題
+            ctx.fillStyle = primaryColor;
+            ctx.font = '900 56px "Noto Sans TC", sans-serif';
+            ctx.fillText(isBasic ? '群島遠征 基礎證書・答題卡' : '群島遠征 進階證書・答題卡', W / 2, 194);
+
+            // 金色分隔線
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(W / 2 - 200, 214, 400, 4);
+
+            // 角色像素頭像框
+            ctx.fillStyle = primaryColor;
+            ctx.fillRect(W / 2 - 52, 238, 104, 104);
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 4;
+            ctx.strokeRect(W / 2 - 52, 238, 104, 104);
+            drawExplorerSprite(ctx, charObj, W / 2, 296, 4.6, 1, 0);
+
+            // 獲獎者班別與學號
+            ctx.fillStyle = '#4B666C';
+            ctx.font = '500 22px "Noto Sans TC", sans-serif';
+            ctx.fillText('茲證明 探險員', W / 2, 384);
+
+            ctx.fillStyle = primaryColor;
+            ctx.font = '900 46px "JetBrains Mono", "Noto Sans TC", sans-serif';
+            ctx.fillText(`${currentUser.classId} 班  ${currentUser.studentNum} 號  (${charObj.name})`, W / 2, 444);
+
+            // 內文敘述
+            ctx.fillStyle = '#334E54';
+            ctx.font = '500 22px "Noto Sans TC", sans-serif';
+            if (isBasic) {
+                ctx.fillText('順利以純 Python 程式碼通過《方塊島救援・群島遠征》第 1 至 10 關基礎題，', W / 2, 496);
+                ctx.fillText('掌握順序執行、if/elif/else 條件判斷、for/while 迴圈與自訂函式邏輯！', W / 2, 530);
+            } else {
+                ctx.fillText('順利以純 Python 程式碼通過《方塊島救援・群島遠征》第 11 至 12 關進階題，', W / 2, 496);
+                ctx.fillText('成功突圍寒霜迷宮並擊敗寒霜冰灣晶甲王，展現卓越的演算法思維！', W / 2, 530);
+            }
+
+            // 答題卡通關紀錄列
+            const targetIds = isBasic ? BASIC_IDS : ADVANCED_IDS;
+            const chipW = isBasic ? 82 : 240;
+            const chipGap = isBasic ? 12 : 30;
+            const totalW = targetIds.length * chipW + (targetIds.length - 1) * chipGap;
+            let startX = (W - totalW) / 2;
+            const chipY = 562;
+
+            targetIds.forEach((id) => {
+                const m = MISSIONS.find(item => item.id === id);
+                ctx.fillStyle = '#E6F4EA';
+                ctx.fillRect(startX, chipY, chipW, 56);
+                ctx.strokeStyle = '#7DC297';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(startX, chipY, chipW, 56);
+
+                ctx.fillStyle = '#1D5E3A';
+                ctx.font = 'bold 18px "JetBrains Mono", "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                if (isBasic) {
+                    ctx.fillText(`第${String(id).padStart(2, '0')}關`, startX + chipW / 2, chipY + 25);
+                    ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+                    ctx.fillText('✓ 通關', startX + chipW / 2, chipY + 46);
+                } else {
+                    ctx.fillText(`第 ${id} 關 · ${m ? m.title : ''}`, startX + chipW / 2, chipY + 25);
+                    ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+                    ctx.fillText('✓ 進階通關', startX + chipW / 2, chipY + 46);
+                }
+                startX += chipW + chipGap;
+            });
+
+            // 底部資訊欄位
+            const dateStr = (isBasic ? currentUser.basicCompletedAt : currentUser.advancedCompletedAt) || new Date().toLocaleDateString('zh-Hant');
+            const timeStr = formatDuration(currentUser.playSeconds || 0);
+
+            ctx.fillStyle = isBasic ? '#F2ECE0' : '#E9F0F7';
+            ctx.fillRect(140, 650, W - 280, 92);
+            ctx.strokeStyle = isBasic ? '#DFD6C3' : '#C5D6E8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(140, 650, W - 280, 92);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#6A7F84';
+            ctx.font = '500 18px "Noto Sans TC", sans-serif';
+            ctx.fillText('完成日期', 310, 684);
+            ctx.fillText('累計遊玩時間', W / 2, 684);
+            ctx.fillText('答題卡成績', W - 310, 684);
+
+            ctx.fillStyle = primaryColor;
+            ctx.font = 'bold 26px "JetBrains Mono", "Noto Sans TC", sans-serif';
+            ctx.fillText(dateStr, 310, 722);
+            ctx.fillText(timeStr, W / 2, 722);
+            ctx.fillText(isBasic ? '基礎 10 / 10 ✓' : '進階 2 / 2 ✓', W - 310, 722);
+        }
+
+        function downloadCertificate() {
+            const canvas = document.getElementById('cert-canvas');
+            const suffix = currentCertTab === 'basic' ? 'game1' : 'game2';
+            const fileName = `${currentUser.classId}_${currentUser.studentNum}_${suffix}.png`;
+            if (canvas.toBlob) {
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = url;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }, 'image/png');
+            } else {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+        }
+
+        /* =========================================================
+           14. 參考答案視窗 (滿 3 分鐘解鎖 & Ctrl + B 切換) 與啟動初始化
+           ========================================================= */
+        function openAnswerModal() {
+            const gameView = document.getElementById('game-view');
+            if (!gameView || gameView.classList.contains('hidden')) return;
+            const mission = MISSIONS[currentMissionIdx];
+            document.getElementById('answer-modal-title').textContent =
+                `第 ${String(mission.id).padStart(2, '0')} 關・${mission.title}（參考答案）`;
+            document.getElementById('answer-code-display').textContent = mission.solution || '';
+            document.getElementById('answer-modal').classList.remove('hidden');
+        }
+
+        function toggleAnswerModal() {
+            const gameView = document.getElementById('game-view');
+            if (!gameView || gameView.classList.contains('hidden')) return;
+
+            const modal = document.getElementById('answer-modal');
+            if (modal.classList.contains('hidden')) {
+                openAnswerModal();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function closeAnswerModal() {
+            const modal = document.getElementById('answer-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function applyAnswerToEditor() {
+            const mission = MISSIONS[currentMissionIdx];
+            if (!mission || !mission.solution) return;
+            const editor = document.getElementById('code-editor');
+            editor.value = mission.solution;
+            onEditorInput();
+            closeAnswerModal();
+            setFeedback('已套用參考答案到編輯器，點擊「執行程式」即可觀看結果。', 'neutral');
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+                const gameView = document.getElementById('game-view');
+                if (gameView && !gameView.classList.contains('hidden')) {
+                    e.preventDefault();
+                    toggleAnswerModal();
+                }
+            }
+        });
+
+        window.onload = function () {
+            clearAllSavedProgress();
+            initLoginUI();
+            initEditorEvents();
+        };
+    </script>
+</body>
+</html>
