@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>課堂檔案下載站｜檔案資料供下載</title>
+
+  <!-- Apple Web Clip 設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="課堂檔案下載" />
+
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #F5F7FA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F0F3F7;
+      --bg-hover: #F7FAFF;
+      --border: #E3E8EF;
+      --border-strong: #CBD5E1;
+
+      --text-main: #1E293B;
+      --text-sub: #64748B;
+      --text-muted: #94A3B8;
+
+      --primary: #4A6FA5;
+      --primary-hover: #3B5B8C;
+      --primary-soft: #EBF2FA;
+
+      /* 日系柔和類型標籤色 */
+      --tag-folder-bg: #FEF3C7;
+      --tag-folder-text: #B45309;
+      --tag-doc-bg: #FFE4E6;
+      --tag-doc-text: #BE123C;
+      --tag-code-bg: #D1FAE5;
+      --tag-code-text: #047857;
+      --tag-archive-bg: #FFEDD5;
+      --tag-archive-text: #C2410C;
+      --tag-media-bg: #EDE9FE;
+      --tag-media-text: #6D28D9;
+      --tag-app-bg: #E0F2FE;
+      --tag-app-text: #0369A1;
+      --tag-other-bg: #F1F5F9;
+      --tag-other-text: #475569;
+
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部導覽列 */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #5B82B8, #3B5B8C);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(74, 111, 165, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #DCE8F6;
+    }
+
+    .btn-icon-only {
+      padding: 8px;
+      width: 36px;
+      height: 36px;
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 工具列卡片 */
+    .toolbar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 麵包屑導覽列 */
+    .path-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+
+    .crumb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .crumb-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--primary);
+    }
+
+    .crumb-btn.active {
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: default;
+      background: var(--primary-soft);
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      user-select: none;
+    }
+
+    /* 搜尋與排序列 */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 34px 9px 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.18s;
+    }
+
+    .search-box input:focus {
+      background: var(--bg-card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+      border-radius: 50%;
+    }
+
+    .search-clear:hover {
+      color: var(--text-main);
+      background: var(--bg-subtle);
+    }
+
+    .right-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select.sort-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.sort-select:focus {
+      border-color: var(--primary);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 7px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .view-toggle button.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    /* 類型篩選標籤 */
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* 檔案列表容器 */
+    .browser-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* FTP 清單檢視（桌面表格風） */
+    .file-table-head {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) 90px 105px 150px 168px;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: 0.03em;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-row {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) 90px 105px 150px 168px;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--bg-subtle);
+      transition: background 0.15s;
+    }
+
+    .file-row:last-child {
+      border-bottom: none;
+    }
+
+    .file-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .file-row.is-folder {
+      cursor: pointer;
+    }
+
+    .file-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .item-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .item-icon.cat-folder { background: var(--tag-folder-bg); color: var(--tag-folder-text); }
+    .item-icon.cat-doc { background: var(--tag-doc-bg); color: var(--tag-doc-text); }
+    .item-icon.cat-code { background: var(--tag-code-bg); color: var(--tag-code-text); }
+    .item-icon.cat-archive { background: var(--tag-archive-bg); color: var(--tag-archive-text); }
+    .item-icon.cat-media { background: var(--tag-media-bg); color: var(--tag-media-text); }
+    .item-icon.cat-app { background: var(--tag-app-bg); color: var(--tag-app-text); }
+    .item-icon.cat-other { background: var(--tag-other-bg); color: var(--tag-other-text); }
+
+    .item-title-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-name {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .is-folder .item-name {
+      font-weight: 600;
+    }
+
+    .item-mobile-meta {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .badge.cat-folder { background: var(--tag-folder-bg); color: var(--tag-folder-text); }
+    .badge.cat-doc { background: var(--tag-doc-bg); color: var(--tag-doc-text); }
+    .badge.cat-code { background: var(--tag-code-bg); color: var(--tag-code-text); }
+    .badge.cat-archive { background: var(--tag-archive-bg); color: var(--tag-archive-text); }
+    .badge.cat-media { background: var(--tag-media-bg); color: var(--tag-media-text); }
+    .badge.cat-app { background: var(--tag-app-bg); color: var(--tag-app-text); }
+    .badge.cat-other { background: var(--tag-other-bg); color: var(--tag-other-text); }
+
+    .mono-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    /* 卡片磚塊檢視模式 */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .grid-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+
+    .grid-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .grid-card.is-folder {
+      cursor: pointer;
+      background: #FFFEFA;
+    }
+
+    .grid-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+      margin-top: 8px;
+    }
+
+    .grid-meta {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .grid-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .grid-actions .btn {
+      flex: 1;
+    }
+
+    /* 狀態顯示區（載入中 / 空資料夾 / 錯誤 / 未設定） */
+    .state-box {
+      padding: 56px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--text-sub);
+      flex: 1;
+    }
+
+    .state-box h3 {
+      color: var(--text-main);
+      font-size: 1.05rem;
+    }
+
+    .state-box p {
+      font-size: 0.88rem;
+      max-width: 440px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 底部狀態列 */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    /* 設定彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.12);
+    }
+
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: var(--bg-page);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-left, .footer-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* RWD 手機版調整 */
+    @media (max-width: 820px) {
+      main {
+        padding: 12px;
+      }
+
+      .header-inner {
+        padding: 12px 14px;
+      }
+
+      .brand-text p {
+        display: none;
+      }
+
+      .btn-label-desktop {
+        display: none;
+      }
+
+      .file-table-head {
+        display: none;
+      }
+
+      .file-row {
+        grid-template-columns: 1fr auto;
+        padding: 13px 14px;
+      }
+
+      .col-type, .col-size, .col-date {
+        display: none;
+      }
+
+      .item-mobile-meta {
+        display: block;
+      }
+
+      .row-actions {
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="pageTitle">課堂檔案下載站</h1>
+          <p>Google Drive 同步目錄：檔案資料供下載</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" id="btnRefresh" title="強制重新整理最新檔案">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          <span class="btn-label-desktop">重新整理</span>
+        </button>
+
+        <button class="btn btn-icon-only" id="btnFullscreen" title="切換全螢幕">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+
+        <button class="btn btn-icon-only" id="btnSettings" title="連線與備份設定">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main>
+    <!-- 導覽與篩選工具列 -->
+    <section class="toolbar-card">
+      <div class="path-row">
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="目錄路徑">
+          <button class="crumb-btn active">📁 檔案資料供下載</button>
+        </nav>
+
+        <button class="btn btn-sm" id="btnGoUp" style="display: none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          返回上一層
+        </button>
+      </div>
+
+      <div class="controls-row">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="搜尋目前資料夾內的檔案或資料夾名稱..." autocomplete="off" />
+          <button class="search-clear" id="btnClearSearch" title="清除搜尋">✕</button>
+        </div>
+
+        <div class="right-controls">
+          <select class="sort-select" id="sortSelect" aria-label="排序方式">
+            <option value="name-asc">名稱 (A → Z)</option>
+            <option value="name-desc">名稱 (Z → A)</option>
+            <option value="date-desc">最新更新優先</option>
+            <option value="size-desc">檔案由大到小</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="檢視切換">
+            <button id="btnViewList" class="active" title="清單檢視">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+            </button>
+            <button id="btnViewGrid" title="卡片檢視">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-chips" id="filterChips">
+        <button class="chip active" data-cat="all">全部項目</button>
+        <button class="chip" data-cat="folder">資料夾</button>
+        <button class="chip" data-cat="doc">文件 / PDF</button>
+        <button class="chip" data-cat="code">程式碼</button>
+        <button class="chip" data-cat="archive">壓縮檔</button>
+        <button class="chip" data-cat="media">圖片 / 影音</button>
+        <button class="chip" data-cat="other">其他檔案</button>
+      </div>
+    </section>
+
+    <!-- 檔案瀏覽區 -->
+    <section class="browser-card">
+      <div class="file-table-head" id="tableHead" style="display: none;">
+        <div>檔案名稱</div>
+        <div>類型</div>
+        <div>大小</div>
+        <div>最後修改時間</div>
+        <div style="text-align: right;">操作</div>
+      </div>
+
+      <div id="contentArea" style="flex: 1; display: flex; flex-direction: column;"></div>
+
+      <div class="status-bar">
+        <span id="statusCount">尚未載入資料</span>
+        <span id="statusSync">請先設定 GAS 網址</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 設定與備份彈窗 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">連線設定與資料備份</h2>
+        <button class="btn btn-icon-only" id="btnCloseModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="inputGasUrl">Google Apps Script 網頁應用程式網址</label>
+          <input type="url" id="inputGasUrl" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+          <p class="form-hint">將 GAS 部署完成後取得的網址貼在此處，並按「手動儲存」。若要讓全班免設定直接開啟，亦可直接填入程式碼頂端的 <code>DEFAULT_GAS_URL</code>。</p>
+        </div>
+
+        <div class="form-group">
+          <label for="inputSiteTitle">自訂網頁標題（選填）</label>
+          <input type="text" id="inputSiteTitle" placeholder="例如：電腦科課堂檔案下載站" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-left">
+          <button class="btn btn-sm" id="btnExportBackup">匯出設定備份</button>
+          <button class="btn btn-sm" id="btnResetSettings">重置設定</button>
+        </div>
+        <div class="footer-right">
+          <button class="btn btn-primary btn-sm" id="btnSaveSettings">手動儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * =====================================================================
+     * 【教師快速部署設定】
+     * 將部署好的 Google Apps Script 網址貼到下方引號內，學生開啟網頁即會自動連線！
+     * 範例：const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+     * =====================================================================
+     */
+    const DEFAULT_GAS_URL = '';
+    const DEFAULT_SITE_TITLE = '課堂檔案下載站';
+    const STORAGE_KEY = 'drive_ftp_portal_settings_v1';
+
+    // 應用程式狀態
+    const state = {
+      gasUrl: '',
+      siteTitle: DEFAULT_SITE_TITLE,
+      currentFolderId: '',
+      rootId: '',
+      breadcrumbs: [],
+      folders: [],
+      files: [],
+      syncedAt: '',
+      fromCache: false,
+      search: '',
+      category: 'all',
+      sort: 'name-asc',
+      viewMode: 'list', // 'list' | 'grid'
+      loading: false
+    };
+
+    // DOM 參照
+    const els = {
+      pageTitle: document.getElementById('pageTitle'),
+      breadcrumbs: document.getElementById('breadcrumbs'),
+      btnGoUp: document.getElementById('btnGoUp'),
+      btnRefresh: document.getElementById('btnRefresh'),
+      btnFullscreen: document.getElementById('btnFullscreen'),
+      btnSettings: document.getElementById('btnSettings'),
+      searchInput: document.getElementById('searchInput'),
+      btnClearSearch: document.getElementById('btnClearSearch'),
+      sortSelect: document.getElementById('sortSelect'),
+      btnViewList: document.getElementById('btnViewList'),
+      btnViewGrid: document.getElementById('btnViewGrid'),
+      filterChips: document.getElementById('filterChips'),
+      tableHead: document.getElementById('tableHead'),
+      contentArea: document.getElementById('contentArea'),
+      statusCount: document.getElementById('statusCount'),
+      statusSync: document.getElementById('statusSync'),
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseModal: document.getElementById('btnCloseModal'),
+      inputGasUrl: document.getElementById('inputGasUrl'),
+      inputSiteTitle: document.getElementById('inputSiteTitle'),
+      btnSaveSettings: document.getElementById('btnSaveSettings'),
+      btnExportBackup: document.getElementById('btnExportBackup'),
+      btnResetSettings: document.getElementById('btnResetSettings'),
+      toast: document.getElementById('toast')
+    };
+
+    // 初始化
+    function init() {
+      loadSettings();
+      applySettingsToUI();
+      bindEvents();
+
+      if (state.gasUrl) {
+        fetchDirectory('', false);
+      } else {
+        renderSetupState();
+      }
+    }
+
+    // 讀取 localStorage 設定
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          state.gasUrl = (saved.gasUrl || '').trim() || DEFAULT_GAS_URL;
+          state.siteTitle = (saved.siteTitle || '').trim() || DEFAULT_SITE_TITLE;
+          state.viewMode = saved.viewMode === 'grid' ? 'grid' : 'list';
+          state.sort = saved.sort || 'name-asc';
+        } else {
+          state.gasUrl = DEFAULT_GAS_URL;
+          state.siteTitle = DEFAULT_SITE_TITLE;
+        }
+      } catch (e) {
+        state.gasUrl = DEFAULT_GAS_URL;
+      }
+    }
+
+    // 儲存至 localStorage
+    function persistSettings() {
+      const payload = {
+        gasUrl: state.gasUrl,
+        siteTitle: state.siteTitle,
+        viewMode: state.viewMode,
+        sort: state.sort,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function applySettingsToUI() {
+      els.pageTitle.textContent = state.siteTitle;
+      document.title = state.siteTitle + '｜檔案資料供下載';
+      els.sortSelect.value = state.sort;
+      updateViewToggleUI();
+    }
+
+    // 綁定互動事件
+    function bindEvents() {
+      // 強制重新整理
+      els.btnRefresh.addEventListener('click', () => {
+        if (!state.gasUrl) {
+          openSettingsModal();
+          return;
+        }
+        fetchDirectory(state.currentFolderId, true);
+      });
+
+      // 全螢幕切換
+      els.btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => showToast('瀏覽器不支援全螢幕模式'));
+        } else {
+          document.exitFullscreen();
+        }
+      });
+
+      // 返回上一層
+      els.btnGoUp.addEventListener('click', () => {
+        if (state.breadcrumbs.length > 1) {
+          const parent = state.breadcrumbs[state.breadcrumbs.length - 2];
+          fetchDirectory(parent.id, false);
+        }
+      });
+
+      // 即時搜尋
+      els.searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value.trim();
+        els.btnClearSearch.style.display = state.search ? 'block' : 'none';
+        renderItems();
+      });
+
+      els.btnClearSearch.addEventListener('click', () => {
+        state.search = '';
+        els.searchInput.value = '';
+        els.btnClearSearch.style.display = 'none';
+        renderItems();
+      });
+
+      // 排序切換
+      els.sortSelect.addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        persistSettings();
+        renderItems();
+      });
+
+      // 檢視模式切換
+      els.btnViewList.addEventListener('click', () => {
+        state.viewMode = 'list';
+        updateViewToggleUI();
+        persistSettings();
+        renderItems();
+      });
+
+      els.btnViewGrid.addEventListener('click', () => {
+        state.viewMode = 'grid';
+        updateViewToggleUI();
+        persistSettings();
+        renderItems();
+      });
+
+      // 分類篩選
+      els.filterChips.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        els.filterChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        state.category = chip.dataset.cat;
+        renderItems();
+      });
+
+      // 設定彈窗
+      els.btnSettings.addEventListener('click', openSettingsModal);
+      els.btnCloseModal.addEventListener('click', closeSettingsModal);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+
+      // 手動儲存設定
+      els.btnSaveSettings.addEventListener('click', () => {
+        const url = els.inputGasUrl.value.trim();
+        const title = els.inputSiteTitle.value.trim() || DEFAULT_SITE_TITLE;
+        if (url && !url.startsWith('https://script.google.com/')) {
+          showToast('請輸入有效的 Google Apps Script 網址');
+          return;
+        }
+        state.gasUrl = url;
+        state.siteTitle = title;
+        persistSettings();
+        applySettingsToUI();
+        closeSettingsModal();
+        showToast('設定已儲存');
+        if (state.gasUrl) {
+          fetchDirectory('', true);
+        } else {
+          renderSetupState();
+        }
+      });
+
+      // 匯出設定備份
+      els.btnExportBackup.addEventListener('click', () => {
+        const backup = {
+          gasUrl: els.inputGasUrl.value.trim() || state.gasUrl,
+          siteTitle: els.inputSiteTitle.value.trim() || state.siteTitle,
+          viewMode: state.viewMode,
+          sort: state.sort,
+          exportedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '課堂檔案下載站_設定備份.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載設定備份檔');
+      });
+
+      // 重置設定
+      els.btnResetSettings.addEventListener('click', () => {
+        if (!confirm('確定要清除本機儲存的設定並恢復預設值嗎？')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state.gasUrl = DEFAULT_GAS_URL;
+        state.siteTitle = DEFAULT_SITE_TITLE;
+        state.viewMode = 'list';
+        state.sort = 'name-asc';
+        applySettingsToUI();
+        closeSettingsModal();
+        showToast('已重置設定');
+        if (state.gasUrl) {
+          fetchDirectory('', false);
+        } else {
+          renderSetupState();
+        }
+      });
+    }
+
+    function openSettingsModal() {
+      els.inputGasUrl.value = state.gasUrl;
+      els.inputSiteTitle.value = state.siteTitle;
+      els.settingsModal.classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      els.settingsModal.classList.remove('open');
+    }
+
+    function updateViewToggleUI() {
+      els.btnViewList.classList.toggle('active', state.viewMode === 'list');
+      els.btnViewGrid.classList.toggle('active', state.viewMode === 'grid');
+    }
+
+    // 呼叫 GAS 後端取得目錄資料（含自動重試機制，適應全班同時開啟）
+    async function fetchDirectory(folderId = '', forceRefresh = false, attempt = 1) {
+      if (!state.gasUrl) {
+        renderSetupState();
+        return;
+      }
+
+      state.loading = true;
+      els.btnRefresh.disabled = true;
+      renderLoadingState(attempt > 1 ? `目前連線人數較多，正在自動重試（第 ${attempt} 次）...` : '正在讀取雲端硬碟檔案清單...');
+
+      try {
+        const urlObj = new URL(state.gasUrl);
+        if (folderId) urlObj.searchParams.set('folderId', folderId);
+        if (forceRefresh) urlObj.searchParams.set('refresh', '1');
+        // 避免瀏覽器快取舊資料
+        urlObj.searchParams.set('_t', Date.now());
+
+        const res = await fetch(urlObj.toString(), { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const data = await res.json();
+        if (data.status !== 'success') {
+          throw new Error(data.message || '無法取得檔案清單');
+        }
+
+        state.rootId = data.rootId;
+        state.currentFolderId = data.currentFolder.id;
+        state.breadcrumbs = data.breadcrumbs || [];
+        state.folders = data.folders || [];
+        state.files = data.files || [];
+        state.syncedAt = data.syncedAt || '';
+        state.fromCache = Boolean(data.fromCache);
+
+        // 切換資料夾時清空搜尋字串，方便檢視新目錄
+        state.search = '';
+        els.searchInput.value = '';
+        els.btnClearSearch.style.display = 'none';
+
+        renderBreadcrumbs();
+        renderItems();
+
+        if (forceRefresh) {
+          showToast('已更新至最新檔案清單');
+        }
+      } catch (err) {
+        // 網路擁擠時自動隨機延遲 1.2~2.8 秒重試，最多 3 次
+        if (attempt < 3) {
+          const delay = 1200 + Math.floor(Math.random() * 1600);
+          setTimeout(() => fetchDirectory(folderId, forceRefresh, attempt + 1), delay);
+          return;
+        }
+        renderErrorState(err.message);
+      } finally {
+        state.loading = false;
+        els.btnRefresh.disabled = false;
+      }
+    }
+
+    // 渲染麵包屑路徑
+    function renderBreadcrumbs() {
+      els.breadcrumbs.innerHTML = '';
+      state.breadcrumbs.forEach((crumb, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'crumb-sep';
+          sep.textContent = '/';
+          els.breadcrumbs.appendChild(sep);
+        }
+
+        const btn = document.createElement('button');
+        const isLast = idx === state.breadcrumbs.length - 1;
+        btn.className = 'crumb-btn' + (isLast ? ' active' : '');
+        btn.textContent = (idx === 0 ? '📁 ' : '') + crumb.name;
+        if (!isLast) {
+          btn.addEventListener('click', () => fetchDirectory(crumb.id, false));
+        }
+        els.breadcrumbs.appendChild(btn);
+      });
+
+      els.btnGoUp.style.display = state.breadcrumbs.length > 1 ? 'inline-flex' : 'none';
+    }
+
+    // 篩選、排序並渲染檔案列表
+    function renderItems() {
+      const kw = state.search.toLowerCase();
+
+      // 篩選資料夾
+      let filteredFolders = state.folders.filter(f => {
+        if (state.category !== 'all' && state.category !== 'folder') return false;
+        return !kw || f.name.toLowerCase().includes(kw);
+      });
+
+      // 篩選檔案
+      let filteredFiles = state.files.filter(f => {
+        if (state.category === 'folder') return false;
+        if (state.category !== 'all' && f.category !== state.category) return false;
+        return !kw || f.name.toLowerCase().includes(kw) || f.ext.toLowerCase().includes(kw);
+      });
+
+      // 排序邏輯
+      const sorter = (a, b) => {
+        switch (state.sort) {
+          case 'name-desc':
+            return b.name.localeCompare(a.name, 'zh-Hant', { numeric: true });
+          case 'date-desc':
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          case 'size-desc':
+            return (b.size || 0) - (a.size || 0);
+          case 'name-asc':
+          default:
+            return a.name.localeCompare(b.name, 'zh-Hant', { numeric: true });
+        }
+      };
+
+      filteredFolders.sort(sorter);
+      filteredFiles.sort(sorter);
+
+      const allItems = [...filteredFolders, ...filteredFiles];
+
+      // 更新底部狀態列
+      els.statusCount.textContent = `目前顯示：${filteredFolders.length} 個資料夾、${filteredFiles.length} 個檔案`;
+      els.statusSync.textContent = state.syncedAt
+        ? `同步時間：${state.syncedAt}${state.fromCache ? '（快速快取）' : '（即時讀取）'}`
+        : '';
+
+      if (allItems.length === 0) {
+        els.tableHead.style.display = 'none';
+        els.contentArea.innerHTML = `
+          <div class="state-box">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <h3>${kw || state.category !== 'all' ? '找不到符合條件的檔案' : '這個資料夾目前是空的'}</h3>
+            <p>${kw || state.category !== 'all' ? '請嘗試清除搜尋關鍵字或切換其他檔案分類。' : '老師放入檔案後，點擊右上角「重新整理」即可顯示。'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.viewMode === 'list') {
+        els.tableHead.style.display = '';
+        renderListView(allItems);
+      } else {
+        els.tableHead.style.display = 'none';
+        renderGridView(allItems);
+      }
+    }
+
+    // 渲染 FTP 清單檢視
+    function renderListView(items) {
+      const container = document.createElement('div');
+      container.className = 'file-list';
+
+      items.forEach(item => {
+        const isFolder = item.type === 'folder';
+        const cat = isFolder ? 'folder' : item.category;
+        const row = document.createElement('div');
+        row.className = 'file-row' + (isFolder ? ' is-folder' : '');
+
+        const sizeText = isFolder ? '—' : (item.isGoogleNative ? '線上文件' : formatBytes(item.size));
+        const badgeText = isFolder ? 'DIR' : escapeHtml(item.ext);
+
+        row.innerHTML = `
+          <div class="file-name-cell">
+            <div class="item-icon cat-${cat}">${getItemIconSvg(cat)}</div>
+            <div class="item-title-wrap">
+              <span class="item-name">${escapeHtml(item.name)}</span>
+              <span class="item-mobile-meta">${isFolder ? '資料夾' : `${badgeText} · ${sizeText} · ${escapeHtml(item.updatedText)}`}</span>
+            </div>
+          </div>
+          <div class="col-type"><span class="badge cat-${cat}">${badgeText}</span></div>
+          <div class="col-size mono-cell">${sizeText}</div>
+          <div class="col-date mono-cell">${escapeHtml(item.updatedText)}</div>
+          <div class="row-actions">
+            ${isFolder
+              ? `<button class="btn btn-soft btn-sm">開啟資料夾 →</button>`
+              : `
+                <a class="btn btn-sm" href="${escapeAttr(item.previewUrl)}" target="_blank" rel="noopener noreferrer" title="在雲端硬碟預覽">預覽</a>
+                <a class="btn btn-primary btn-sm" href="${escapeAttr(item.downloadUrl)}" target="_blank" rel="noopener noreferrer" title="立即下載檔案">下載</a>
+              `
+            }
+          </div>
+        `;
+
+        if (isFolder) {
+          row.addEventListener('click', () => fetchDirectory(item.id, false));
+        }
+
+        container.appendChild(row);
+      });
+
+      els.contentArea.innerHTML = '';
+      els.contentArea.appendChild(container);
+    }
+
+    // 渲染卡片磚塊檢視
+    function renderGridView(items) {
+      const grid = document.createElement('div');
+      grid.className = 'file-grid';
+
+      items.forEach(item => {
+        const isFolder = item.type === 'folder';
+        const cat = isFolder ? 'folder' : item.category;
+        const sizeText = isFolder ? '資料夾' : (item.isGoogleNative ? '線上文件' : formatBytes(item.size));
+        const badgeText = isFolder ? 'DIR' : escapeHtml(item.ext);
+
+        const card = document.createElement('div');
+        card.className = 'grid-card' + (isFolder ? ' is-folder' : '');
+
+        card.innerHTML = `
+          <div>
+            <div class="grid-top">
+              <div class="item-icon cat-${cat}">${getItemIconSvg(cat)}</div>
+              <span class="badge cat-${cat}">${badgeText}</span>
+            </div>
+            <div class="grid-name">${escapeHtml(item.name)}</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="grid-meta">
+              <span>${sizeText}</span>
+              <span>${escapeHtml(item.updatedText.split(' ')[0])}</span>
+            </div>
+            <div class="grid-actions">
+              ${isFolder
+                ? `<button class="btn btn-soft btn-sm">開啟資料夾 →</button>`
+                : `
+                  <a class="btn btn-sm" href="${escapeAttr(item.previewUrl)}" target="_blank" rel="noopener noreferrer">預覽</a>
+                  <a class="btn btn-primary btn-sm" href="${escapeAttr(item.downloadUrl)}" target="_blank" rel="noopener noreferrer">下載</a>
+                `
+              }
+            </div>
+          </div>
+        `;
+
+        if (isFolder) {
+          card.addEventListener('click', () => fetchDirectory(item.id, false));
+        }
+
+        grid.appendChild(card);
+      });
+
+      els.contentArea.innerHTML = '';
+      els.contentArea.appendChild(grid);
+    }
+
+    // 各狀態畫面
+    function renderLoadingState(message) {
+      els.tableHead.style.display = 'none';
+      els.contentArea.innerHTML = `
+        <div class="state-box">
+          <div class="spinner"></div>
+          <h3>${escapeHtml(message)}</h3>
+          <p>請稍候片刻</p>
+        </div>
+      `;
+    }
+
+    function renderSetupState() {
+      els.tableHead.style.display = 'none';
+      els.statusCount.textContent = '尚未連接後端';
+      els.statusSync.textContent = '等待設定 GAS 網址';
+      els.contentArea.innerHTML = `
+        <div class="state-box">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4A6FA5" stroke-width="1.6">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <h3>尚未設定 Google Apps Script 網址</h3>
+          <p>請點擊下方按鈕貼上部署完成的 GAS 網址，或直接將網址寫入程式碼中的 <code>DEFAULT_GAS_URL</code>。</p>
+          <button class="btn btn-primary" onclick="openSettingsModal()">立即設定連線網址</button>
+        </div>
+      `;
+    }
+
+    function renderErrorState(msg) {
+      els.tableHead.style.display = 'none';
+      els.contentArea.innerHTML = `
+        <div class="state-box">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <h3>讀取失敗</h3>
+          <p>${escapeHtml(msg)}</p>
+          <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <button class="btn btn-primary" onclick="fetchDirectory(state.currentFolderId, true)">重新嘗試</button>
+            <button class="btn" onclick="openSettingsModal()">檢查網址設定</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 輔助函式
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function getItemIconSvg(cat) {
+      switch (cat) {
+        case 'folder':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
+        case 'doc':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+        case 'code':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+        case 'archive':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>`;
+        case 'media':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+        default:
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>`;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
+    }
+
+    init();
+  </script>
+</body>
+</html>
