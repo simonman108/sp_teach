@@ -1,0 +1,4505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小白苗競賽小組2026-成長-學習-向善</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* =========================================================
+   小白苗競賽小組2026 - 成長・學習・向善
+   進階美學系統：晨光芽綠 × 暖紙肌理 × 榮譽金暉 × 編輯部質感
+   ========================================================= */
+
+:root {
+  --bg: #f5f3ec;
+  --surface: #ffffff;
+  --surface-2: #f0f3ee;
+  --surface-warm: #fbf8f0;
+  --border: #e1e6df;
+  --border-strong: #c6d2c5;
+
+  --ink: #16251f;
+  --ink-2: #485b52;
+  --ink-3: #788a81;
+
+  --brand: #1b684c;
+  --brand-hover: #14523b;
+  --brand-2: #2d8d68;
+  --brand-3: #4db389;
+  --brand-soft: #e6f4ec;
+  --brand-ring: rgba(27, 104, 76, 0.22);
+
+  --gold: #b56f10;
+  --gold-bright: #e39a2b;
+  --gold-soft: #fef4df;
+  --gold-border: #efd29c;
+
+  --teal: #176985;
+  --teal-soft: #e5f3f8;
+
+  --coral: #c4513f;
+  --coral-soft: #fdeee9;
+
+  --indigo: #4a5299;
+  --indigo-soft: #eef0fb;
+
+  --plum: #6d4c8e;
+  --plum-soft: #f3edf9;
+
+  --danger: #c63f3f;
+  --danger-soft: #fdecec;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  --shadow-xs: 0 1px 3px rgba(18, 36, 28, 0.05);
+  --shadow-sm: 0 6px 18px rgba(18, 36, 28, 0.06);
+  --shadow-md: 0 14px 36px rgba(18, 36, 28, 0.10);
+  --shadow-lg: 0 26px 64px rgba(13, 27, 21, 0.22);
+
+  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Noto Serif TC', 'PMingLiU', Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(ellipse 900px 420px at 12% -6%, rgba(61, 168, 122, 0.11), transparent 65%),
+    radial-gradient(ellipse 760px 380px at 88% 4%, rgba(235, 179, 77, 0.12), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--ink);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ==================== Top Navigation ==================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border-bottom: 1px solid rgba(214, 223, 213, 0.8);
+  box-shadow: 0 4px 20px rgba(20, 44, 34, 0.04);
+}
+
+.topbar-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.brand:hover {
+  opacity: 0.9;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #16563e 0%, #2c8c66 60%, #48b186 100%);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(27, 104, 76, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--brand);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(237, 241, 235, 0.9);
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(208, 218, 206, 0.9);
+}
+
+.nav-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.nav-tab.active {
+  background: var(--surface);
+  color: var(--brand);
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(20, 46, 35, 0.09);
+}
+
+.nav-tab .tab-count {
+  font-size: 11px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.nav-tab.active .tab-count {
+  background: var(--brand);
+  color: #fff;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.mode-toggle:hover {
+  border-color: var(--brand);
+}
+
+.mode-toggle.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}
+
+.mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: all 0.18s ease;
+}
+
+.mode-toggle.active .mode-dot {
+  background: var(--gold-bright);
+  box-shadow: 0 0 0 4px rgba(227, 154, 43, 0.24);
+}
+
+/* ==================== Buttons ==================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 17px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1b684c 0%, #27805e 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(27, 104, 76, 0.26);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #15553d 0%, #1f6f51 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(27, 104, 76, 0.34);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.btn-soft {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.btn-soft:hover:not(:disabled) {
+  background: #d5ecdf;
+}
+
+.btn-gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: var(--gold-border);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: #fde8be;
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #fbd5d5;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+/* ==================== Main Container ==================== */
+
+.container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 26px 24px 80px;
+}
+
+.view-panel {
+  display: none;
+  animation: fadeUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.view-panel.active {
+  display: block;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+/* ==================== Hero Section ==================== */
+
+.hero {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background:
+    linear-gradient(126deg, #0f3f2d 0%, #1b6549 48%, #288561 86%, #349870 100%);
+  color: #fff;
+  padding: 40px 42px 36px;
+  margin-bottom: 22px;
+  box-shadow: 0 20px 50px rgba(17, 56, 41, 0.22);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 86% 16%, rgba(255, 214, 120, 0.34) 0%, transparent 44%),
+    radial-gradient(circle at 14% 96%, rgba(145, 240, 195, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 52% 45%, rgba(255, 255, 255, 0.06) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.hero-deco {
+  position: absolute;
+  right: -24px;
+  bottom: -28px;
+  width: 340px;
+  height: 340px;
+  opacity: 0.14;
+  pointer-events: none;
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.3vw, 38px);
+  line-height: 1.26;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.16);
+}
+
+.hero-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pillar-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 241, 200, 0.16);
+  border: 1px solid rgba(255, 224, 150, 0.34);
+  color: #fff6db;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.hero-lead {
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+  max-width: 610px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-hero-light {
+  background: #ffffff;
+  color: var(--brand);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.btn-hero-light:hover {
+  background: #f2faf5;
+  transform: translateY(-2px);
+}
+
+.btn-hero-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.btn-hero-ghost:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.stat-card.gold-stat {
+  background: linear-gradient(135deg, rgba(255, 212, 117, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+  border-color: rgba(255, 222, 145, 0.38);
+}
+
+.stat-num {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.08;
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+}
+
+.storage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(8, 28, 20, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.storage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #78f0b1;
+  box-shadow: 0 0 8px rgba(120, 240, 177, 0.8);
+}
+
+/* ==================== Honor Showcase Ribbon (榮譽高光牆) ==================== */
+
+.honor-ribbon {
+  background: linear-gradient(105deg, #fffdf8 0%, #fef7e7 55%, #fffdf8 100%);
+  border: 1px solid #eed9ad;
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-xs);
+}
+
+.honor-ribbon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.honor-ribbon-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #7c4c08;
+}
+
+.honor-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.honor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #edd5a4;
+  box-shadow: 0 2px 8px rgba(181, 111, 16, 0.08);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.honor-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+  box-shadow: 0 8px 18px rgba(181, 111, 16, 0.16);
+}
+
+.honor-medal {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f8c857 0%, #df8d1a 100%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(223, 141, 26, 0.3);
+}
+
+.honor-pill-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.honor-pill-res {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* ==================== Upcoming Strip ==================== */
+
+.upcoming-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 15px 20px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-xs);
+}
+
+.upcoming-strip-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.upcoming-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+}
+
+.upcoming-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  border: 1px solid #c4e3d2;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.upcoming-pill:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-xs);
+}
+
+.upcoming-pill .up-date {
+  font-weight: 800;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== Toolbar & Filters ==================== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  backdrop-filter: blur(8px);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.chip.active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+  box-shadow: 0 3px 10px rgba(27, 104, 76, 0.24);
+}
+
+.search-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box input {
+  padding: 8px 14px 8px 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  width: 235px;
+  outline: none;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.search-box input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.search-box svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.select-input {
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.select-input:focus {
+  border-color: var(--brand);
+}
+
+.view-switcher {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.view-switcher button {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.view-switcher button.active {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ==================== Competition Cards Grid ==================== */
+
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(325px, 1fr));
+  gap: 20px;
+}
+
+.comp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.comp-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--card-accent, var(--brand)), var(--card-accent-2, var(--brand-3)));
+  opacity: 0.85;
+}
+
+.comp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: #b7d2c4;
+}
+
+.comp-card.has-award {
+  --card-accent: #e39a2b;
+  --card-accent-2: #f4cb66;
+  background: linear-gradient(180deg, #fffdf8 0%, #ffffff 34%);
+}
+
+.comp-card.cat-code { --card-accent: #1b684c; --card-accent-2: #44b185; }
+.comp-card.cat-video { --card-accent: #c4513f; --card-accent-2: #ed8c72; }
+.comp-card.cat-robot { --card-accent: #4a5299; --card-accent-2: #7b84d6; }
+.comp-card.cat-design { --card-accent: #6d4c8e; --card-accent-2: #a57ecf; }
+.comp-card.cat-cert { --card-accent: #176985; --card-accent-2: #4ea5c4; }
+
+.comp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.comp-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.comp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-award { background: var(--gold-soft); color: var(--gold); border: 1px solid #f2daa6; }
+.badge-done { background: var(--brand-soft); color: var(--brand); }
+.badge-progress { background: var(--teal-soft); color: var(--teal); }
+.badge-upcoming { background: var(--plum-soft); color: var(--plum); }
+.badge-cat { background: var(--surface-2); color: var(--ink-2); }
+
+.comp-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+}
+
+.comp-result-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 11px;
+  background: linear-gradient(95deg, #fef4dc 0%, #fffaf0 100%);
+  border: 1px solid #efd39c;
+  color: #844e05;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.comp-result-box.muted {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.comp-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.comp-milestone-preview {
+  background: #f6f8f5;
+  border: 1px solid #e6ece4;
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+}
+
+.milestone-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ink-2);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+.progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #dce4db;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand) 0%, #44b588 100%);
+  transition: width 0.35s ease;
+}
+
+.next-milestone-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.next-milestone-row .date-tag {
+  font-weight: 700;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.comp-card-foot {
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.meta-counts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meta-count-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-edit-actions {
+  display: none;
+  gap: 6px;
+}
+
+body.edit-mode .card-edit-actions {
+  display: inline-flex;
+}
+
+/* ==================== Featured Photo Showcase on Home ==================== */
+
+.home-photo-showcase {
+  margin-top: 34px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.showcase-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.showcase-head h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.showcase-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.bento-photos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.bento-item {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.bento-item:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  aspect-ratio: auto;
+  min-height: 240px;
+}
+
+.bento-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bento-item:hover img {
+  transform: scale(1.06);
+}
+
+.bento-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 24px 12px 10px;
+  background: linear-gradient(180deg, transparent 0%, rgba(14, 28, 22, 0.78) 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== Competition Table View ==================== */
+
+.comp-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.comp-table th,
+.comp-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.comp-table th {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.comp-table tbody tr {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.comp-table tbody tr:hover {
+  background: #f5fbf7;
+}
+
+.comp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==================== Timeline View ==================== */
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  color: var(--ink);
+}
+
+.section-header p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.month-bar {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.month-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: var(--shadow-xs);
+}
+
+.month-cell:hover {
+  border-color: var(--brand);
+  transform: translateY(-2px);
+}
+
+.month-cell.has-events {
+  background: linear-gradient(180deg, #effaf4 0%, #e4f4eb 100%);
+  border-color: #b4dbc7;
+}
+
+.month-cell.active {
+  background: linear-gradient(135deg, #1b684c 0%, #2d8d68 100%);
+  color: #fff;
+  border-color: var(--brand);
+  box-shadow: 0 6px 14px rgba(27, 104, 76, 0.25);
+}
+
+.month-name {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.month-count {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.timeline-list {
+  position: relative;
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.timeline-list::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--brand) 0%, #c8d9cf 100%);
+}
+
+.timeline-item {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 17px 22px;
+  display: grid;
+  grid-template-columns: 134px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.18s ease;
+}
+
+.timeline-item:hover {
+  border-color: var(--brand);
+  transform: translateX(3px);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -25px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--brand);
+}
+
+.timeline-item.done::before {
+  background: var(--brand);
+}
+
+.timeline-item.upcoming-soon::before {
+  border-color: var(--gold-bright);
+  background: var(--gold-soft);
+  box-shadow: 0 0 0 4px rgba(227, 154, 43, 0.22);
+}
+
+.tl-date {
+  font-weight: 800;
+  font-size: 15.5px;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-countdown {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.tl-countdown.soon {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.tl-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.tl-comp {
+  font-size: 13px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==================== Photo Gallery ==================== */
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 18px;
+}
+
+.photo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.photo-thumb-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.photo-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.photo-card:hover .photo-thumb-wrap img {
+  transform: scale(1.06);
+}
+
+.photo-source-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 30, 24, 0.68);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.photo-meta {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.photo-caption {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.photo-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.photo-comp-pill {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== Upload & Sync Center ==================== */
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-xs);
+}
+
+.panel-card.full {
+  grid-column: 1 / -1;
+}
+
+.panel-card h3 {
+  margin: 0 0 6px;
+  font-size: 18.5px;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-card .panel-sub {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.dropzone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #f7faf6 0%, #f1f5f0 100%);
+  padding: 30px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: scale(1.005);
+}
+
+.dropzone-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.dropzone strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.dropzone span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* ==================== Forms ==================== */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 9px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 78px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ==================== Modals ==================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(14, 26, 21, 0.56);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.modal.modal-lg {
+  max-width: 890px;
+}
+
+.modal-header {
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(180deg, #fcfaf3 0%, #f8f5ec 100%);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 21px;
+  font-family: var(--font-serif);
+  color: var(--ink);
+}
+
+.modal-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 15px 28px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.detail-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.detail-section-head h4 {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.milestone-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.milestone-row.done {
+  opacity: 0.7;
+}
+
+.milestone-row.done .ms-label {
+  text-decoration: line-through;
+}
+
+.ms-check {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ms-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+  min-width: 92px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.ms-note {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.inline-add-bar {
+  display: grid;
+  grid-template-columns: 140px 1fr 1fr auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inline-add-bar input {
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+
+.attachment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.attachment-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.att-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 11px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.att-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.att-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.att-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.att-meta {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+/* ==================== Lightbox ==================== */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(10, 18, 15, 0.93);
+  backdrop-filter: blur(10px);
+  display: none;
+  flex-direction: column;
+  padding: 18px 24px;
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lightbox-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.lightbox-stage img {
+  max-height: 100%;
+  max-width: 100%;
+  border-radius: 14px;
+  object-fit: contain;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.55);
+}
+
+.lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  backdrop-filter: blur(6px);
+  transition: all 0.16s;
+}
+
+.lb-nav:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.lb-prev { left: 10px; }
+.lb-next { right: 10px; }
+
+.lightbox-bottom {
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 13px 20px;
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==================== Toast, Empty & Footer ==================== */
+
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: fadeUp 0.2s ease;
+}
+
+.toast.success { background: var(--brand); }
+.toast.error { background: var(--danger); }
+
+.empty-state {
+  text-align: center;
+  padding: 52px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink-3);
+}
+
+.empty-state strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16.5px;
+  margin-bottom: 6px;
+}
+
+.drive-status-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+}
+
+/* ==================== Ctrl+B Hidden Upload Mode ==================== */
+
+body:not(.admin-unlocked) .admin-only {
+  display: none !important;
+}
+
+/* ==================== Collapsible GAS Settings Card ==================== */
+
+.gas-collapse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gas-collapse-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gas-collapse-header h3 {
+  margin: 0;
+}
+
+.gas-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--brand);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.gas-toggle-btn:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  transform: scale(1.05);
+}
+
+.gas-collapse-body {
+  display: none;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+  animation: fadeUp 0.2s ease;
+}
+
+.gas-collapse-card.expanded .gas-collapse-body {
+  display: block;
+}
+
+.gas-mini-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.gas-mini-status.ok {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.footer {
+  text-align: center;
+  padding: 32px 20px 46px;
+  color: var(--ink-3);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+  margin-top: 44px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* ==================== Responsive ==================== */
+
+@media (max-width: 1024px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+  .month-bar {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .bento-photos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 18px 14px 56px;
+  }
+  .hero {
+    padding: 26px 20px;
+  }
+  .form-grid,
+  .inline-add-bar {
+    grid-template-columns: 1fr;
+  }
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .search-box input {
+    width: 100%;
+  }
+  .brand-title {
+    font-size: 14.5px;
+  }
+  .bento-photos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bento-item:first-child {
+    grid-column: span 2;
+    grid-row: span 1;
+    min-height: 180px;
+  }
+}
+
+
+/* ==================== GitHub Pages + GAS Cloud Additions ==================== */
+.cloud-banner {
+  background: linear-gradient(90deg, #fef5e3 0%, #fffaf0 100%);
+  border: 1px solid #edd09a;
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: #6b4308;
+}
+
+.cloud-banner.connected {
+  background: linear-gradient(90deg, #e7f5ee 0%, #f3faf6 100%);
+  border-color: #b7dec9;
+  color: #16553e;
+}
+
+.photo-thumb-wrap .img-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  padding: 12px;
+  text-align: center;
+}
+
+.sync-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+  </style>
+</head>
+<body>
+  <!-- ==================== Top Navigation ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" title="回到總覽">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20V11" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M12 12C12 7.8 15.2 4.8 19.5 4.8C19.5 9.1 16.5 12 12 12Z" fill="#B9F3D2" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 14C12 10.4 9.2 7.8 5.2 7.8C5.2 11.8 7.9 14 12 14Z" fill="#FFE2A3" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8.5 20H15.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">小白苗競賽小組 2026</div>
+          <div class="brand-sub">成長 · 學習 · 向善</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="主要導覽">
+        <button class="nav-tab active" data-tab="competitions" role="tab" aria-selected="true">
+          比賽總覽 <span class="tab-count" id="navCompCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="timeline" role="tab" aria-selected="false">
+          競賽時間軸 <span class="tab-count" id="navTimelineCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="gallery" role="tab" aria-selected="false">
+          活動相片集 <span class="tab-count" id="navPhotoCount">0</span>
+        </button>
+        <button class="nav-tab admin-only" data-tab="upload" role="tab" aria-selected="false">
+          資料上傳與同步
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="topSyncBtn" type="button" title="從 Google Drive 重新載入最新資料">
+          ↻ 同步 Drive
+        </button>
+        <button class="mode-toggle admin-only" id="editModeToggle" type="button" title="切換管理編輯模式">
+          <span class="mode-dot"></span>
+          <span id="editModeLabel">瀏覽模式</span>
+        </button>
+        <button class="btn btn-primary btn-sm admin-only" id="topUploadBtn" type="button">
+          + 上傳資料
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 雲端連線狀態橫幅（僅管理模式顯示） -->
+    <div class="cloud-banner admin-only" id="cloudBanner">
+      <div id="cloudBannerText">
+        ☁️ <strong>尚未連結 GAS 後端網址</strong>：請先部署 Google Drive <code>Together_life/gas/Code.gs</code>，並貼上 <code>/exec</code> 網址即可即時讀寫 Google Drive 資料與相片。
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" id="bannerConfigBtn" type="button">設定 GAS 後端網址</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: 總覽與比賽 ==================== -->
+    <section class="view-panel active" id="view-competitions">
+      <div class="hero">
+        <svg class="hero-deco" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+          <circle cx="130" cy="130" r="118" stroke="white" stroke-width="1.5" stroke-dasharray="6 8"/>
+          <circle cx="130" cy="130" r="84" stroke="white" stroke-width="1" stroke-dasharray="3 6"/>
+          <path d="M130 220V110" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          <path d="M130 124C130 76 168 42 218 42C218 90 182 124 130 124Z" fill="white"/>
+          <path d="M130 148C130 106 96 76 50 76C50 120 82 148 130 148Z" fill="#FFE09C"/>
+        </svg>
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge">
+              <span>🌱 2026 年度小組競賽檔案庫 · GitHub Pages × Google Drive</span>
+            </div>
+            <h1>小白苗競賽小組2026-成長-學習-向善</h1>
+            <div class="hero-pillars">
+              <span class="pillar-tag">🌱 成長 Growth</span>
+              <span class="pillar-tag">📚 學習 Learning</span>
+              <span class="pillar-tag">✨ 向善 Tech for Good</span>
+            </div>
+            <p class="hero-lead">
+              集中記錄小組每項比賽的資訊、重要時間點、參賽作品與活動相片集，直連 Google Drive 雲端即時更新與展示。
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-hero-light admin-only" id="heroAddCompBtn" type="button">+ 新增比賽項目</button>
+              <button class="btn btn-hero-ghost admin-only" id="heroAddMilestoneBtn" type="button">+ 新增時間點</button>
+              <button class="btn btn-hero-ghost admin-only" id="heroUploadPhotoBtn" type="button">上傳活動相片</button>
+              <span class="storage-pill" id="storageStatusBadge">
+                <span class="storage-dot"></span>
+                <span id="storageStatusText">準備中...</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-card">
+              <div class="stat-num" id="statTotal">0</div>
+              <div class="stat-label">總參賽項目</div>
+            </div>
+            <div class="stat-card gold-stat">
+              <div class="stat-num" id="statAwarded">0</div>
+              <div class="stat-label">🏆 已獲獎 / 通過</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="statInProgress">0</div>
+              <div class="stat-label">🚀 進行中 / 籌備中</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="statPhotos">0</div>
+              <div class="stat-label">📷 活動相片紀錄</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 榮譽高光牆 -->
+      <div class="honor-ribbon" id="honorRibbon" style="display:none;">
+        <div class="honor-ribbon-head">
+          <div class="honor-ribbon-title">🏆 2026 榮譽高光牆</div>
+          <span style="font-size:12.5px; color:var(--gold); font-weight:600;">點擊獎項查看比賽詳情與作品</span>
+        </div>
+        <div class="honor-pills" id="honorPills"></div>
+      </div>
+
+      <!-- 近期重要時間點快覽條 -->
+      <div class="upcoming-strip" id="upcomingStrip">
+        <div class="upcoming-strip-title"><span>📅 近期競賽時間點</span></div>
+        <div class="upcoming-pills" id="upcomingPills"></div>
+        <button class="btn btn-soft btn-sm" id="jumpTimelineBtn" type="button">查看完整時間軸 →</button>
+      </div>
+
+      <!-- 篩選與搜尋工具列 -->
+      <div class="toolbar">
+        <div class="filter-group" id="statusFilterChips">
+          <button class="chip active" data-status="ALL" type="button">全部項目</button>
+          <button class="chip" data-status="已獲獎" type="button">🏆 已獲獎</button>
+          <button class="chip" data-status="進行中" type="button">🚀 進行中</button>
+          <button class="chip" data-status="已完成" type="button">✓ 已完成</button>
+          <button class="chip" data-status="籌備中" type="button">🗓 籌備中</button>
+        </div>
+
+        <div class="search-controls">
+          <select class="select-input" id="categoryFilter" aria-label="依類別篩選">
+            <option value="ALL">所有類別</option>
+          </select>
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="search" id="compSearchInput" placeholder="搜尋比賽、成績、成員..." />
+          </div>
+          <div class="view-switcher" role="group" aria-label="切換版面">
+            <button type="button" class="active" data-layout="cards">卡片</button>
+            <button type="button" data-layout="table">清單</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="compContainer"></div>
+
+      <!-- 精選活動剪影牆 -->
+      <div class="home-photo-showcase" id="homePhotoShowcase" style="display:none;">
+        <div class="showcase-head">
+          <div>
+            <h2>📷 小組活動剪影精選</h2>
+            <p>來自 Google Drive <code>Together_life/photo</code> 的最新備賽與比賽瞬間</p>
+          </div>
+          <button class="btn btn-soft btn-sm" id="jumpGalleryBtn" type="button">瀏覽全部相片集 →</button>
+        </div>
+        <div class="bento-photos" id="bentoPhotos"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 競賽時間軸 ==================== -->
+    <section class="view-panel" id="view-timeline">
+      <div class="section-header">
+        <div>
+          <h2>2026 競賽時間軸與重要節點</h2>
+          <p>追蹤各項比賽的報名截止、初賽交件、決賽評審與頒獎日期。</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select class="select-input" id="tlCompFilter" aria-label="篩選比賽">
+            <option value="ALL">所有比賽項目</option>
+          </select>
+          <select class="select-input" id="tlStatusFilter" aria-label="篩選進度">
+            <option value="ALL">全部節點</option>
+            <option value="pending">待完成</option>
+            <option value="done">已完成</option>
+          </select>
+          <button class="btn btn-primary admin-only" id="tlAddBtn" type="button">+ 新增時間點</button>
+        </div>
+      </div>
+
+      <div class="month-bar" id="monthBar"></div>
+      <div id="timelineContainer"></div>
+
+      <div class="panel-card admin-only" id="unscheduledPanel" style="margin-top:26px;">
+        <h3>🗓 尚未設定時間點的比賽項目</h3>
+        <p class="panel-sub">點擊任一比賽即可快速補上報名、提交或決賽時間點。</p>
+        <div class="filter-group" id="unscheduledList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 活動相片集 ==================== -->
+    <section class="view-panel" id="view-gallery">
+      <div class="section-header">
+        <div>
+          <h2>小組活動相片集</h2>
+          <p>串接 Google Drive <code>Together_life/photo</code>，瀏覽活動剪影或直接上傳新相片至雲端。</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select class="select-input" id="galleryCompFilter" aria-label="依比賽篩選相片">
+            <option value="ALL">全部比賽相片</option>
+            <option value="UNASSIGNED">尚未關聯比賽</option>
+          </select>
+          <select class="select-input" id="gallerySortSelect" aria-label="相片排序">
+            <option value="date-desc">最新拍攝優先</option>
+            <option value="date-asc">依時間順序（舊到新）</option>
+            <option value="name">依檔名排序</option>
+          </select>
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="search" id="gallerySearchInput" placeholder="搜尋相片說明或日期..." />
+          </div>
+          <button class="btn btn-primary admin-only" id="galleryQuickUploadBtn" type="button">+ 上傳相片</button>
+        </div>
+      </div>
+
+      <div id="galleryContainer"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: 資料上傳與同步中心（Ctrl+B 開啟） ==================== -->
+    <section class="view-panel" id="view-upload">
+      <div class="section-header">
+        <div>
+          <h2>資料上傳與 Google Drive 同步中心</h2>
+          <p>連結 Google Apps Script 後端後，所有上傳的比賽資訊、附件與相片都會直接存入您的 Google Drive。</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="hideUploadBtn" type="button">隱藏上傳頁 (Ctrl+B)</button>
+      </div>
+
+      <div class="upload-grid">
+        <!-- 0. GAS 後端連線設定（預設收起，按 + 展開） -->
+        <div class="panel-card full gas-collapse-card" id="gasCollapseCard">
+          <div class="gas-collapse-header" id="gasCollapseHeader" role="button" tabindex="0" aria-expanded="false">
+            <div class="gas-collapse-title-wrap">
+              <h3>☁️ Google Apps Script (GAS) 後端連線設定</h3>
+              <span class="gas-mini-status" id="gasMiniStatus">未設定</span>
+            </div>
+            <button class="gas-toggle-btn" id="gasCollapseToggle" type="button" aria-label="展開或收起 GAS 設定" title="展開設定">＋</button>
+          </div>
+
+          <div class="gas-collapse-body" id="gasCollapseBody">
+            <p class="panel-sub">
+              將 Google Drive <code>Together_life/gas/Code.gs</code> 部署為網頁應用程式後，把產生的 <code>/exec</code> 網址貼入下方即可連線。若希望所有透過 GitHub Pages 打開網頁的人都自動連線，可直接把網址填入本 <code>index.html</code> 原始碼中的 <code>DEFAULT_GAS_URL</code>。
+            </p>
+            <div class="drive-status-box" id="driveSyncStatusBox">
+              尚未設定 GAS 後端網址（目前先以內建初始資料展示）。
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="gasUrlInput">GAS 網頁應用程式網址（結尾為 /exec）</label>
+                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/....../exec" />
+              </div>
+              <div class="form-field">
+                <label for="gasPasscodeInput">管理密碼（若 Code.gs 沒有設定密碼請留空）</label>
+                <input type="password" id="gasPasscodeInput" placeholder="選填" />
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+              <button class="btn btn-primary" id="saveGasUrlBtn" type="button">儲存並測試連線</button>
+              <button class="btn btn-soft" id="pullFromDriveBtn" type="button">↓ 從 Google Drive 重新載入</button>
+              <button class="btn btn-gold" id="pushToDriveBtn" type="button">↑ 強制同步上傳至 Google Drive</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. 快速新增比賽 -->
+        <div class="panel-card">
+          <h3>📝 新增比賽項目</h3>
+          <p class="panel-sub">新增後會自動同步回 Google Drive <code>比賽項目</code> 試算表。</p>
+          <form id="quickAddCompForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="qcNumber">編號</label>
+                <input type="number" id="qcNumber" min="1" required />
+              </div>
+              <div class="form-field">
+                <label for="qcCategory">類別</label>
+                <select id="qcCategory">
+                  <option value="程式與軟件開發">程式與軟件開發</option>
+                  <option value="影音創作">影音創作</option>
+                  <option value="機械人與創科發明">機械人與創科發明</option>
+                  <option value="創意設計與問答">創意設計與問答</option>
+                  <option value="程式與考證">程式與考證</option>
+                  <option value="綜合競賽">綜合競賽</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="qcTitle">比賽項目名稱 *</label>
+                <input type="text" id="qcTitle" placeholder="例如：全澳青少年創科挑戰賽" required />
+              </div>
+              <div class="form-field">
+                <label for="qcStatus">目前狀態</label>
+                <select id="qcStatus">
+                  <option value="進行中">進行中</option>
+                  <option value="籌備中">籌備中</option>
+                  <option value="已獲獎">已獲獎</option>
+                  <option value="已完成">已完成</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="qcResult">成績 / 獎項</label>
+                <input type="text" id="qcResult" placeholder="例如：一等獎、決賽前10名（可留空）" />
+              </div>
+              <div class="form-field">
+                <label for="qcFirstDate">首個時間點日期（選填）</label>
+                <input type="date" id="qcFirstDate" />
+              </div>
+              <div class="form-field">
+                <label for="qcFirstLabel">時間點名稱（選填）</label>
+                <input type="text" id="qcFirstLabel" placeholder="例如：報名截止 / 決賽日期" />
+              </div>
+              <div class="form-field full">
+                <label for="qcMembers">參賽成員 / 備註</label>
+                <input type="text" id="qcMembers" placeholder="例如：小明、小華（高二組）" />
+              </div>
+              <div class="form-field full">
+                <label for="qcSummary">比賽簡介與備賽筆記</label>
+                <textarea id="qcSummary" placeholder="記錄比賽規則重點、作品構思或評審方向..."></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">新增並儲存</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. 批次上傳活動相片 -->
+        <div class="panel-card">
+          <h3>📷 批次上傳活動相片至 Google Drive</h3>
+          <p class="panel-sub">連結 GAS 後相片將直接上傳到 <code>Together_life/photo</code>（自動壓縮優化加快上傳）。</p>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-field">
+              <label for="upPhotoComp">關聯比賽項目（選填）</label>
+              <select id="upPhotoComp">
+                <option value="">不指定（一般小組活動）</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="upPhotoDate">拍攝日期（選填）</label>
+              <input type="date" id="upPhotoDate" />
+            </div>
+            <div class="form-field full">
+              <label for="upPhotoCaption">統一說明前綴（選填）</label>
+              <input type="text" id="upPhotoCaption" placeholder="例如：澳門創新發明展現場" />
+            </div>
+          </div>
+          <div class="dropzone" id="photoDropzone">
+            <div class="dropzone-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+            </div>
+            <strong>拖放相片到這裡，或點擊選擇檔案</strong>
+            <span>可一次選取多張相片上傳至活動相片集</span>
+            <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+          </div>
+        </div>
+
+        <!-- 3. 上傳比賽資料與附件 -->
+        <div class="panel-card">
+          <h3>📎 上傳比賽資料 / 附件檔案</h3>
+          <p class="panel-sub">檔案會上傳至 Google Drive <code>Together_life/competition_uploads</code> 並自動綁定於所選比賽。</p>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-field full">
+              <label for="upAttachComp">選擇所屬比賽項目 *</label>
+              <select id="upAttachComp"></select>
+            </div>
+          </div>
+          <div class="dropzone" id="attachDropzone">
+            <div class="dropzone-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <strong>拖放比賽資料到這裡，或點擊選擇檔案</strong>
+            <span>支援 PDF、Word、PPT、Excel、圖片、ZIP（單檔建議 10MB 內）</span>
+            <input type="file" id="attachFileInput" multiple hidden />
+          </div>
+        </div>
+
+        <!-- 4. 匯入與備份工具 -->
+        <div class="panel-card">
+          <h3>💾 匯入 CSV / 備份與快取管理</h3>
+          <p class="panel-sub">支援直接匯入 <code>比賽項目.csv</code>、匯出報表或備份整份資料庫。</p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-soft" id="importCsvBtn" type="button">匯入 比賽項目.csv</button>
+              <input type="file" id="importCsvInput" accept=".csv,text/csv" hidden />
+              <button class="btn btn-secondary" id="exportCsvBtn" type="button">匯出 比賽清單 CSV</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-secondary" id="exportJsonBtn" type="button">下載完整備份 (JSON)</button>
+              <button class="btn btn-secondary" id="importJsonBtn" type="button">從備份還原 (JSON)</button>
+              <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+            </div>
+            <div style="padding-top:10px; border-top:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:12.5px; color:var(--ink-3);">狀態：<strong id="uploadStorageDetail">載入中</strong></span>
+              <button class="btn btn-danger btn-sm" id="resetInitialBtn" type="button">清除本機快取並重載</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>小白苗競賽小組2026-成長-學習-向善</strong> · GitHub Pages 前端 × Google Drive <code>Together_life</code> GAS 雲端後端
+  </footer>
+
+  <!-- ==================== MODAL: 比賽詳情 ==================== -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;" id="detailModalBadges"></div>
+          <h3 id="detailModalTitle">比賽名稱</h3>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-secondary btn-sm admin-only" id="detailEditBtn" type="button">編輯資訊</button>
+          <button class="btn btn-secondary btn-icon" data-close-modal="detailModal" type="button" aria-label="關閉">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm admin-only" id="detailDeleteCompBtn" type="button">刪除此比賽</button>
+        <button class="btn btn-primary btn-sm" data-close-modal="detailModal" type="button">完成關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 編輯 / 新增比賽 ==================== -->
+  <div class="modal-backdrop" id="compFormModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="compFormTitle">
+      <div class="modal-header">
+        <h3 id="compFormTitle">編輯比賽資訊</h3>
+        <button class="btn btn-secondary btn-icon" data-close-modal="compFormModal" type="button" aria-label="關閉">✕</button>
+      </div>
+      <form id="compEditForm">
+        <div class="modal-body">
+          <input type="hidden" id="efId" />
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="efNumber">編號</label>
+              <input type="number" id="efNumber" min="1" required />
+            </div>
+            <div class="form-field">
+              <label for="efCategory">類別</label>
+              <select id="efCategory">
+                <option value="程式與軟件開發">程式與軟件開發</option>
+                <option value="影音創作">影音創作</option>
+                <option value="機械人與創科發明">機械人與創科發明</option>
+                <option value="創意設計與問答">創意設計與問答</option>
+                <option value="程式與考證">程式與考證</option>
+                <option value="綜合競賽">綜合競賽</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label for="efTitle">比賽名稱 *</label>
+              <input type="text" id="efTitle" required />
+            </div>
+            <div class="form-field">
+              <label for="efStatus">狀態</label>
+              <select id="efStatus">
+                <option value="已獲獎">已獲獎</option>
+                <option value="進行中">進行中</option>
+                <option value="已完成">已完成</option>
+                <option value="籌備中">籌備中</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="efResult">成績 / 榮譽</label>
+              <input type="text" id="efResult" placeholder="例如：銀獎、決賽前15名" />
+            </div>
+            <div class="form-field full">
+              <label for="efMembers">參賽成員 / 指導備註</label>
+              <input type="text" id="efMembers" placeholder="填寫參賽組員名單或分工" />
+            </div>
+            <div class="form-field full">
+              <label for="efLink">官方網頁 / 作品連結（選填）</label>
+              <input type="url" id="efLink" placeholder="https://..." />
+            </div>
+            <div class="form-field full">
+              <label for="efSummary">比賽簡介與備賽說明</label>
+              <textarea id="efSummary" placeholder="記錄比賽內容、規定或心得反思..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close-modal="compFormModal" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">儲存變更</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 新增時間點 ==================== -->
+  <div class="modal-backdrop" id="milestoneModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="msModalTitle">
+      <div class="modal-header">
+        <h3 id="msModalTitle">新增比賽時間點</h3>
+        <button class="btn btn-secondary btn-icon" data-close-modal="milestoneModal" type="button" aria-label="關閉">✕</button>
+      </div>
+      <form id="milestoneForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="msCompSelect">所屬比賽項目 *</label>
+              <select id="msCompSelect" required></select>
+            </div>
+            <div class="form-field">
+              <label for="msDate">日期 *</label>
+              <input type="date" id="msDate" required />
+            </div>
+            <div class="form-field">
+              <label for="msLabel">節點名稱 *</label>
+              <input type="text" id="msLabel" placeholder="例如：報名截止、初賽提交、決賽簡報" required />
+            </div>
+            <div class="form-field full">
+              <label for="msNote">詳細說明 / 地點 / 注意事項（選填）</label>
+              <input type="text" id="msNote" placeholder="例如：18:00 前於官網上傳 3 分鐘影片" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close-modal="milestoneModal" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">新增時間點</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 編輯相片資訊 ==================== -->
+  <div class="modal-backdrop" id="photoEditModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="peModalTitle">
+      <div class="modal-header">
+        <h3 id="peModalTitle">編輯相片資訊</h3>
+        <button class="btn btn-secondary btn-icon" data-close-modal="photoEditModal" type="button" aria-label="關閉">✕</button>
+      </div>
+      <form id="photoEditForm">
+        <div class="modal-body">
+          <input type="hidden" id="peId" />
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="peCaption">相片標題 / 活動說明</label>
+              <input type="text" id="peCaption" required />
+            </div>
+            <div class="form-field">
+              <label for="peDate">拍攝日期</label>
+              <input type="date" id="peDate" />
+            </div>
+            <div class="form-field">
+              <label for="peComp">關聯比賽項目</label>
+              <select id="peComp">
+                <option value="">不指定（一般小組活動）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-danger btn-sm" id="peDeleteBtn" type="button">移除此相片</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" data-close-modal="photoEditModal" type="button">取消</button>
+            <button class="btn btn-primary" type="submit">儲存相片資訊</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX ==================== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="相片檢視器">
+    <div class="lightbox-top">
+      <div id="lbCounter" style="font-weight:700; font-size:14px;">1 / 1</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm admin-only" id="lbEditBtn" type="button">編輯資訊</button>
+        <button class="btn btn-secondary btn-sm" id="lbDownloadBtn" type="button">下載相片</button>
+        <button class="btn btn-secondary btn-sm" id="lbCloseBtn" type="button">關閉 (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button class="lb-nav lb-prev" id="lbPrevBtn" type="button" aria-label="上一張">‹</button>
+      <img id="lbImage" src="" alt="" />
+      <button class="lb-nav lb-next" id="lbNextBtn" type="button" aria-label="下一張">›</button>
+    </div>
+    <div class="lightbox-bottom">
+      <div>
+        <div id="lbCaption" style="font-size:16px; font-weight:700;"></div>
+        <div id="lbMeta" style="font-size:13px; opacity:0.8; margin-top:2px;"></div>
+      </div>
+      <div id="lbCompBadge"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // ▼▼▼ 部署完 Google Apps Script 後，請將 /exec 網址貼到下方引號內 ▼▼▼
+    // （貼入後重新上傳 index.html 到 GitHub，所有組員打開網址即可自動連線！）
+    // =========================================================================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx0vf7hLruSQcHYu-PXGF5Dh0As90NkMEkakgOwCod3Xt3TLhjx2c0ea6y7IjUd8dHy0A/exec';
+
+    // 內建初始種子資料（即使尚未設定 GAS 網址，也能立刻預覽 16 項比賽與 27 筆相片清單）
+    const SEED_DATA = {"meta": {"siteTitle": "小白苗競賽小組2026-成長-學習-向善", "driveSpreadsheetId": "1fTqw4cmIvVGhmxIlfUYRmlM_PinUssUZuXScS9xd8Qs", "drivePhotoFolderId": "1pJE7Xjb2t-ANeEOsiJcHZSErCQFbSD9t", "driveRootFolderId": "1ve-u81M5xkl3b2Kwv1OMImxAfcqk41Fp", "lastDriveImport": "2026-12-08", "version": 1}, "competitions": [{"id": "comp-01", "number": 1, "title": "高三級python考證", "category": "程式與考證", "status": "已獲獎", "result": "全員通過", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-02", "number": 2, "title": "全澳手機網頁設計比賽", "category": "程式與軟件開發", "status": "已完成", "result": "參與", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-03", "number": 3, "title": "全澳資訊問答比賽", "category": "創意設計與問答", "status": "已獲獎", "result": "優異奬", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-04", "number": 4, "title": "AGIC短視頻創-科技向善", "category": "影音創作", "status": "已獲獎", "result": "48名", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-05", "number": 5, "title": "全澳反貪程式設計比賽", "category": "程式與軟件開發", "status": "已獲獎", "result": "進決賽前15名", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-06", "number": 6, "title": "AGIC短視頻創-羊名四海", "category": "影音創作", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-07", "number": 7, "title": "郵你動起來-視頻創作比賽", "category": "影音創作", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-08", "number": 8, "title": "華為ict", "category": "程式與軟件開發", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-09", "number": 9, "title": "六格漫畫", "category": "創意設計與問答", "status": "已獲獎", "result": "二等奬,2名優異奬", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-10", "number": 10, "title": "AR眼鏡", "category": "機械人與創科發明", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-11", "number": 11, "title": "全澳科普影片創作比賽", "category": "影音創作", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-12", "number": 12, "title": "enjoy_io機械人比賽_3s", "category": "機械人與創科發明", "status": "已獲獎", "result": "1,2,4,5名", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-13", "number": 13, "title": "澳門創新發明", "category": "機械人與創科發明", "status": "已獲獎", "result": "銀奬", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-14", "number": 14, "title": "日內瓦發明比賽", "category": "機械人與創科發明", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-15", "number": 15, "title": "全澳創科精英比賽", "category": "機械人與創科發明", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}, {"id": "comp-16", "number": 16, "title": "微信小程序", "category": "程式與軟件開發", "status": "進行中", "result": "", "summary": "", "members": "", "link": "", "milestones": [], "attachments": [], "updatedAt": "2026-12-08"}], "photos": [{"id": "photo-03", "driveId": "1lbIOIl5V8sueFO79O9_b7gXQnjnKUYts", "name": "IMG_2736.JPG", "caption": "活動紀錄 · 2026-09-14", "date": "2026-09-14", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1lbIOIl5V8sueFO79O9_b7gXQnjnKUYts=w600", "webUrl": "https://lh3.googleusercontent.com/d/1lbIOIl5V8sueFO79O9_b7gXQnjnKUYts=w1600", "driveLink": "https://drive.google.com/file/d/1lbIOIl5V8sueFO79O9_b7gXQnjnKUYts/view"}, {"id": "photo-04", "driveId": "1TiOhC3AYvAeWF90wwYIJUDmvg4303k7n", "name": "IMG_2749.JPG", "caption": "活動紀錄 · 2026-09-15", "date": "2026-09-15", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1TiOhC3AYvAeWF90wwYIJUDmvg4303k7n=w600", "webUrl": "https://lh3.googleusercontent.com/d/1TiOhC3AYvAeWF90wwYIJUDmvg4303k7n=w1600", "driveLink": "https://drive.google.com/file/d/1TiOhC3AYvAeWF90wwYIJUDmvg4303k7n/view"}, {"id": "photo-05", "driveId": "1-ur3CQBvcUH8Vao42x7_3AAP6oQDQI-a", "name": "IMG_2952.JPG", "caption": "活動紀錄 · 2026-09-21", "date": "2026-09-21", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1-ur3CQBvcUH8Vao42x7_3AAP6oQDQI-a=w600", "webUrl": "https://lh3.googleusercontent.com/d/1-ur3CQBvcUH8Vao42x7_3AAP6oQDQI-a=w1600", "driveLink": "https://drive.google.com/file/d/1-ur3CQBvcUH8Vao42x7_3AAP6oQDQI-a/view"}, {"id": "photo-06", "driveId": "1j6mxU-7WWR_qx8lJgc4ir38o5Jx4Uu10", "name": "IMG_2958.JPG", "caption": "活動紀錄 · 2026-09-21", "date": "2026-09-21", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1j6mxU-7WWR_qx8lJgc4ir38o5Jx4Uu10=w600", "webUrl": "https://lh3.googleusercontent.com/d/1j6mxU-7WWR_qx8lJgc4ir38o5Jx4Uu10=w1600", "driveLink": "https://drive.google.com/file/d/1j6mxU-7WWR_qx8lJgc4ir38o5Jx4Uu10/view"}, {"id": "photo-07", "driveId": "14JaNEnNoZJMajWzyIBl5mVlnt09NsCUi", "name": "IMG_2978.JPG", "caption": "活動紀錄 · 2026-09-22", "date": "2026-09-22", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/14JaNEnNoZJMajWzyIBl5mVlnt09NsCUi=w600", "webUrl": "https://lh3.googleusercontent.com/d/14JaNEnNoZJMajWzyIBl5mVlnt09NsCUi=w1600", "driveLink": "https://drive.google.com/file/d/14JaNEnNoZJMajWzyIBl5mVlnt09NsCUi/view"}, {"id": "photo-08", "driveId": "1p9t7QbdZrpdUCGPkJ7ksoTdXA8IA6Jxu", "name": "IMG_3206.JPG", "caption": "活動紀錄 · 2026-09-29", "date": "2026-09-29", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1p9t7QbdZrpdUCGPkJ7ksoTdXA8IA6Jxu=w600", "webUrl": "https://lh3.googleusercontent.com/d/1p9t7QbdZrpdUCGPkJ7ksoTdXA8IA6Jxu=w1600", "driveLink": "https://drive.google.com/file/d/1p9t7QbdZrpdUCGPkJ7ksoTdXA8IA6Jxu/view"}, {"id": "photo-09", "driveId": "1xtMURsuSDbfxuLiVOpp-VJH4pPatjnt3", "name": "IMG_3301.JPG", "caption": "活動紀錄 · 2026-10-02", "date": "2026-10-02", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1xtMURsuSDbfxuLiVOpp-VJH4pPatjnt3=w600", "webUrl": "https://lh3.googleusercontent.com/d/1xtMURsuSDbfxuLiVOpp-VJH4pPatjnt3=w1600", "driveLink": "https://drive.google.com/file/d/1xtMURsuSDbfxuLiVOpp-VJH4pPatjnt3/view"}, {"id": "photo-10", "driveId": "1Duz8leOCG1q8P1awUEc2592b5yuGyM1j", "name": "IMG_3523.JPG", "caption": "活動紀錄 · 2026-10-09", "date": "2026-10-09", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1Duz8leOCG1q8P1awUEc2592b5yuGyM1j=w600", "webUrl": "https://lh3.googleusercontent.com/d/1Duz8leOCG1q8P1awUEc2592b5yuGyM1j=w1600", "driveLink": "https://drive.google.com/file/d/1Duz8leOCG1q8P1awUEc2592b5yuGyM1j/view"}, {"id": "photo-11", "driveId": "1B9R-g_uuUnk8eAwydnpD9KEDHCF1Qgct", "name": "IMG_3553.JPG", "caption": "活動紀錄 · 2026-10-09", "date": "2026-10-09", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1B9R-g_uuUnk8eAwydnpD9KEDHCF1Qgct=w600", "webUrl": "https://lh3.googleusercontent.com/d/1B9R-g_uuUnk8eAwydnpD9KEDHCF1Qgct=w1600", "driveLink": "https://drive.google.com/file/d/1B9R-g_uuUnk8eAwydnpD9KEDHCF1Qgct/view"}, {"id": "photo-12", "driveId": "1atmWHWpa8DvoGdVvFoT5XyTccdZ30PHy", "name": "IMG_3558.JPG", "caption": "活動紀錄 · 2026-10-09", "date": "2026-10-09", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1atmWHWpa8DvoGdVvFoT5XyTccdZ30PHy=w600", "webUrl": "https://lh3.googleusercontent.com/d/1atmWHWpa8DvoGdVvFoT5XyTccdZ30PHy=w1600", "driveLink": "https://drive.google.com/file/d/1atmWHWpa8DvoGdVvFoT5XyTccdZ30PHy/view"}, {"id": "photo-13", "driveId": "1sapi5T9j20p2YW1E5ZBQlnySqAFxk1us", "name": "IMG_3636.JPG", "caption": "活動紀錄 · 2026-10-11", "date": "2026-10-11", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1sapi5T9j20p2YW1E5ZBQlnySqAFxk1us=w600", "webUrl": "https://lh3.googleusercontent.com/d/1sapi5T9j20p2YW1E5ZBQlnySqAFxk1us=w1600", "driveLink": "https://drive.google.com/file/d/1sapi5T9j20p2YW1E5ZBQlnySqAFxk1us/view"}, {"id": "photo-14", "driveId": "1nZ7ehRgHOjAOSfc-dXBPyOirwOK_Calm", "name": "IMG_3648.JPG", "caption": "活動紀錄 · 2026-10-12", "date": "2026-10-12", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1nZ7ehRgHOjAOSfc-dXBPyOirwOK_Calm=w600", "webUrl": "https://lh3.googleusercontent.com/d/1nZ7ehRgHOjAOSfc-dXBPyOirwOK_Calm=w1600", "driveLink": "https://drive.google.com/file/d/1nZ7ehRgHOjAOSfc-dXBPyOirwOK_Calm/view"}, {"id": "photo-15", "driveId": "1lrDzJFtAw8n_95__Y7qhgALK7rPC00Ct", "name": "IMG_3913.JPG", "caption": "活動紀錄 · 2026-10-22", "date": "2026-10-22", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1lrDzJFtAw8n_95__Y7qhgALK7rPC00Ct=w600", "webUrl": "https://lh3.googleusercontent.com/d/1lrDzJFtAw8n_95__Y7qhgALK7rPC00Ct=w1600", "driveLink": "https://drive.google.com/file/d/1lrDzJFtAw8n_95__Y7qhgALK7rPC00Ct/view"}, {"id": "photo-16", "driveId": "1PZOfawUgKVpByQIvjNZPPqOeCokojWGr", "name": "IMG_3915.JPG", "caption": "活動紀錄 · 2026-10-22", "date": "2026-10-22", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1PZOfawUgKVpByQIvjNZPPqOeCokojWGr=w600", "webUrl": "https://lh3.googleusercontent.com/d/1PZOfawUgKVpByQIvjNZPPqOeCokojWGr=w1600", "driveLink": "https://drive.google.com/file/d/1PZOfawUgKVpByQIvjNZPPqOeCokojWGr/view"}, {"id": "photo-17", "driveId": "11D_7FHGzpBrY3AZgzxtapjotelvVKa_R", "name": "IMG_3940.JPG", "caption": "活動紀錄 · 2026-10-23", "date": "2026-10-23", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/11D_7FHGzpBrY3AZgzxtapjotelvVKa_R=w600", "webUrl": "https://lh3.googleusercontent.com/d/11D_7FHGzpBrY3AZgzxtapjotelvVKa_R=w1600", "driveLink": "https://drive.google.com/file/d/11D_7FHGzpBrY3AZgzxtapjotelvVKa_R/view"}, {"id": "photo-18", "driveId": "1kGVquBqgNC4K1yJqzE1ReQhsyDjQ5RiX", "name": "IMG_3966.JPG", "caption": "活動紀錄 · 2026-10-24", "date": "2026-10-24", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1kGVquBqgNC4K1yJqzE1ReQhsyDjQ5RiX=w600", "webUrl": "https://lh3.googleusercontent.com/d/1kGVquBqgNC4K1yJqzE1ReQhsyDjQ5RiX=w1600", "driveLink": "https://drive.google.com/file/d/1kGVquBqgNC4K1yJqzE1ReQhsyDjQ5RiX/view"}, {"id": "photo-19", "driveId": "1HhKFfYiVaZS0Tq_ESzU8xfZEsEGNY_0u", "name": "IMG_3967.JPG", "caption": "活動紀錄 · 2026-10-24", "date": "2026-10-24", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1HhKFfYiVaZS0Tq_ESzU8xfZEsEGNY_0u=w600", "webUrl": "https://lh3.googleusercontent.com/d/1HhKFfYiVaZS0Tq_ESzU8xfZEsEGNY_0u=w1600", "driveLink": "https://drive.google.com/file/d/1HhKFfYiVaZS0Tq_ESzU8xfZEsEGNY_0u/view"}, {"id": "photo-20", "driveId": "1zLvqr0GK0omvkB_JwQAKi2ZBwGpeo_I1", "name": "IMG_3968.JPG", "caption": "活動紀錄 · 2026-10-24", "date": "2026-10-24", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1zLvqr0GK0omvkB_JwQAKi2ZBwGpeo_I1=w600", "webUrl": "https://lh3.googleusercontent.com/d/1zLvqr0GK0omvkB_JwQAKi2ZBwGpeo_I1=w1600", "driveLink": "https://drive.google.com/file/d/1zLvqr0GK0omvkB_JwQAKi2ZBwGpeo_I1/view"}, {"id": "photo-21", "driveId": "14ZU9CW4l1TZqYuVXlJdzUBZXpZVbZUT9", "name": "IMG_4130.JPG", "caption": "活動紀錄 · 2026-11-01", "date": "2026-11-01", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/14ZU9CW4l1TZqYuVXlJdzUBZXpZVbZUT9=w600", "webUrl": "https://lh3.googleusercontent.com/d/14ZU9CW4l1TZqYuVXlJdzUBZXpZVbZUT9=w1600", "driveLink": "https://drive.google.com/file/d/14ZU9CW4l1TZqYuVXlJdzUBZXpZVbZUT9/view"}, {"id": "photo-23", "driveId": "17AgaKaXdqfhE4A4MOvCma9fk99GHWwvJ", "name": "IMG_4448.JPG", "caption": "活動紀錄 · 2026-11-15", "date": "2026-11-15", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/17AgaKaXdqfhE4A4MOvCma9fk99GHWwvJ=w600", "webUrl": "https://lh3.googleusercontent.com/d/17AgaKaXdqfhE4A4MOvCma9fk99GHWwvJ=w1600", "driveLink": "https://drive.google.com/file/d/17AgaKaXdqfhE4A4MOvCma9fk99GHWwvJ/view"}, {"id": "photo-24", "driveId": "15HGbiXN-__e7BGue7FypvHWvgySifANJ", "name": "IMG_4450.JPG", "caption": "活動紀錄 · 2026-11-15", "date": "2026-11-15", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/15HGbiXN-__e7BGue7FypvHWvgySifANJ=w600", "webUrl": "https://lh3.googleusercontent.com/d/15HGbiXN-__e7BGue7FypvHWvgySifANJ=w1600", "driveLink": "https://drive.google.com/file/d/15HGbiXN-__e7BGue7FypvHWvgySifANJ/view"}, {"id": "photo-25", "driveId": "1XDK2ye4y45XfeXnoR-KvwFuVs_2VPwAd", "name": "IMG_4453.JPG", "caption": "活動紀錄 · 2026-11-15", "date": "2026-11-15", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1XDK2ye4y45XfeXnoR-KvwFuVs_2VPwAd=w600", "webUrl": "https://lh3.googleusercontent.com/d/1XDK2ye4y45XfeXnoR-KvwFuVs_2VPwAd=w1600", "driveLink": "https://drive.google.com/file/d/1XDK2ye4y45XfeXnoR-KvwFuVs_2VPwAd/view"}, {"id": "photo-26", "driveId": "12HD5MS-OHKnnR-qaX8eDM39LrfsLOQUV", "name": "IMG_4661.JPG", "caption": "活動紀錄 · 2026-11-26", "date": "2026-11-26", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/12HD5MS-OHKnnR-qaX8eDM39LrfsLOQUV=w600", "webUrl": "https://lh3.googleusercontent.com/d/12HD5MS-OHKnnR-qaX8eDM39LrfsLOQUV=w1600", "driveLink": "https://drive.google.com/file/d/12HD5MS-OHKnnR-qaX8eDM39LrfsLOQUV/view"}, {"id": "photo-27", "driveId": "1pl4JGhslw7RehG2uCd56iaCyaZNIupGc", "name": "IMG_4817.JPG", "caption": "活動紀錄 · 2026-12-01", "date": "2026-12-01", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1pl4JGhslw7RehG2uCd56iaCyaZNIupGc=w600", "webUrl": "https://lh3.googleusercontent.com/d/1pl4JGhslw7RehG2uCd56iaCyaZNIupGc=w1600", "driveLink": "https://drive.google.com/file/d/1pl4JGhslw7RehG2uCd56iaCyaZNIupGc/view"}, {"id": "photo-01", "driveId": "1pTNKx7FHZyMQeQNhV4xEicImQtT-2G4Z", "name": "171.jpg", "caption": "活動相片 · 171", "date": "", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1pTNKx7FHZyMQeQNhV4xEicImQtT-2G4Z=w600", "webUrl": "https://lh3.googleusercontent.com/d/1pTNKx7FHZyMQeQNhV4xEicImQtT-2G4Z=w1600", "driveLink": "https://drive.google.com/file/d/1pTNKx7FHZyMQeQNhV4xEicImQtT-2G4Z/view"}, {"id": "photo-02", "driveId": "16lBaVFB3YXXuKyTwIw5mnVjuXOdADF6O", "name": "533.jpg", "caption": "活動相片 · 533", "date": "", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/16lBaVFB3YXXuKyTwIw5mnVjuXOdADF6O=w600", "webUrl": "https://lh3.googleusercontent.com/d/16lBaVFB3YXXuKyTwIw5mnVjuXOdADF6O=w1600", "driveLink": "https://drive.google.com/file/d/16lBaVFB3YXXuKyTwIw5mnVjuXOdADF6O/view"}, {"id": "photo-22", "driveId": "1_tH8D9Q_dsy2lxd9rboB3sd5xd3hnJI-", "name": "IMG_4175.JPG", "caption": "活動相片 · IMG_4175", "date": "", "competitionId": "", "source": "Google Drive", "thumbUrl": "https://lh3.googleusercontent.com/d/1_tH8D9Q_dsy2lxd9rboB3sd5xd3hnJI-=w600", "webUrl": "https://lh3.googleusercontent.com/d/1_tH8D9Q_dsy2lxd9rboB3sd5xd3hnJI-=w1600", "driveLink": "https://drive.google.com/file/d/1_tH8D9Q_dsy2lxd9rboB3sd5xd3hnJI-/view"}]};
+
+    (function () {
+      'use strict';
+
+      const IDB_NAME = 'xiaobaimiao_gh_2026_db';
+      const STATE_STORE = 'state';
+      const IMG_STORE = 'img_cache';
+      const STATE_KEY = 'app_data_v2';
+      const GAS_URL_KEY = 'xiaobaimiao_gh_gas_url';
+      const GAS_PASS_KEY = 'xiaobaimiao_gh_passcode';
+
+      const state = {
+        data: null,
+        gasUrl: '',
+        passcode: '',
+        cloudConnected: false,
+        lastSyncTime: '',
+        activeTab: 'competitions',
+        adminUnlocked: false,
+        editMode: false,
+        layout: 'cards',
+        filters: {
+          status: 'ALL',
+          category: 'ALL',
+          search: '',
+          tlMonth: null,
+          tlComp: 'ALL',
+          tlStatus: 'ALL',
+          galleryComp: 'ALL',
+          gallerySort: 'date-desc',
+          gallerySearch: ''
+        },
+        currentDetailCompId: null,
+        lightboxList: [],
+        lightboxIndex: 0
+      };
+
+      /* ==================== Utilities ==================== */
+
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatBytes(bytes) {
+        const n = Number(bytes) || 0;
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function daysDiffFromToday(dateStr) {
+        if (!dateStr) return null;
+        const p = dateStr.split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return null;
+        const target = new Date(p[0], p[1] - 1, p[2]);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / 86400000);
+      }
+
+      function countdownText(dateStr, done) {
+        if (done) return { text: '已完成', soon: false };
+        const diff = daysDiffFromToday(dateStr);
+        if (diff === null) return { text: '未定日期', soon: false };
+        if (diff === 0) return { text: '就是今天！', soon: true };
+        if (diff > 0 && diff <= 14) return { text: `倒數 ${diff} 天`, soon: true };
+        if (diff > 14) return { text: `${diff} 天後`, soon: false };
+        return { text: `已過 ${Math.abs(diff)} 天`, soon: false };
+      }
+
+      function showToast(msg, type = 'info') {
+        const stack = $('toastStack');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3400);
+      }
+
+      function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function statusBadgeClass(status) {
+        return { '已獲獎': 'badge-award', '已完成': 'badge-done', '進行中': 'badge-progress', '籌備中': 'badge-upcoming' }[status] || 'badge-cat';
+      }
+
+      function statusIcon(status) {
+        return { '已獲獎': '🏆', '已完成': '✓', '進行中': '🚀', '籌備中': '🗓' }[status] || '•';
+      }
+
+      function categoryClass(cat) {
+        return {
+          '程式與軟件開發': 'cat-code',
+          '影音創作': 'cat-video',
+          '機械人與創科發明': 'cat-robot',
+          '創意設計與問答': 'cat-design',
+          '程式與考證': 'cat-cert'
+        }[cat] || 'cat-code';
+      }
+
+      /* ==================== IndexedDB (State + Drive Image Cache) ==================== */
+
+      function openIdb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STATE_STORE)) db.createObjectStore(STATE_STORE);
+            if (!db.objectStoreNames.contains(IMG_STORE)) db.createObjectStore(IMG_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbGet(store, key) {
+        try {
+          const db = await openIdb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(store, 'readonly');
+            const req = tx.objectStore(store).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) { return null; }
+      }
+
+      async function idbSet(store, key, val) {
+        try {
+          const db = await openIdb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).put(val, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      async function idbClearAll() {
+        try {
+          const db = await openIdb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction([STATE_STORE, IMG_STORE], 'readwrite');
+            tx.objectStore(STATE_STORE).clear();
+            tx.objectStore(IMG_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      /* ==================== GAS API Client ==================== */
+
+      async function gasGet(paramsObj) {
+        if (!state.gasUrl) throw new Error('尚未設定 GAS 後端網址');
+        const qs = new URLSearchParams(paramsObj).toString();
+        const url = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}${qs}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      }
+
+      async function gasPost(payload) {
+        if (!state.gasUrl) throw new Error('尚未設定 GAS 後端網址');
+        const body = Object.assign({}, payload, { passcode: state.passcode || '' });
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.ok) {
+          if (json.code === 'AUTH_REQUIRED') {
+            const pwd = prompt('此網站已啟用管理密碼，請輸入管理密碼：');
+            if (pwd !== null) {
+              state.passcode = pwd;
+              localStorage.setItem(GAS_PASS_KEY, pwd);
+              $('gasPasscodeInput').value = pwd;
+              return await gasPost(payload);
+            }
+          }
+          throw new Error(json.error || '雲端儲存失敗');
+        }
+        return json;
+      }
+
+      /* ==================== Private Drive Image Proxy Queue ==================== */
+
+      const imgInflight = new Map();
+      const imgQueue = [];
+      let imgActiveCount = 0;
+      const IMG_CONCURRENCY = 3;
+
+      function runImgQueue() {
+        while (imgActiveCount < IMG_CONCURRENCY && imgQueue.length > 0) {
+          const job = imgQueue.shift();
+          imgActiveCount++;
+          job().finally(() => {
+            imgActiveCount--;
+            runImgQueue();
+          });
+        }
+      }
+
+      function fetchPrivateDriveImage(driveId) {
+        if (!driveId || !state.gasUrl) return Promise.resolve(null);
+        if (imgInflight.has(driveId)) return imgInflight.get(driveId);
+
+        const p = (async () => {
+          const cached = await idbGet(IMG_STORE, driveId);
+          if (cached) return cached;
+
+          return await new Promise((resolve) => {
+            imgQueue.push(async () => {
+              try {
+                const res = await gasGet({ action: 'image', id: driveId });
+                if (res && res.ok && res.dataUrl) {
+                  await idbSet(IMG_STORE, driveId, res.dataUrl);
+                  resolve(res.dataUrl);
+                  return;
+                }
+              } catch (_) {}
+              resolve(null);
+            });
+            runImgQueue();
+          });
+        })();
+
+        imgInflight.set(driveId, p);
+        p.finally(() => imgInflight.delete(driveId));
+        return p;
+      }
+
+      function bindSmartDriveImage(imgEl, photo, placeholderEl) {
+        if (!photo) return;
+        const primarySrc = photo.localDataUrl || photo.thumbUrl || photo.webUrl;
+        if (!primarySrc) {
+          if (placeholderEl) placeholderEl.textContent = '無圖片預覽';
+          return;
+        }
+
+        imgEl.onload = () => {
+          if (placeholderEl) placeholderEl.style.display = 'none';
+        };
+
+        imgEl.onerror = async () => {
+          if (imgEl.dataset.fallbackTried === '1') {
+            if (placeholderEl) {
+              placeholderEl.style.display = 'grid';
+              placeholderEl.textContent = state.gasUrl
+                ? '無法載入此相片'
+                : '請先設定 GAS 網址以載入私有 Drive 相片';
+            }
+            return;
+          }
+          imgEl.dataset.fallbackTried = '1';
+
+          if (photo.driveId && state.gasUrl) {
+            if (placeholderEl) {
+              placeholderEl.style.display = 'grid';
+              placeholderEl.innerHTML = '<span><span class="sync-spinner"></span> 載入雲端相片...</span>';
+            }
+            const dataUrl = await fetchPrivateDriveImage(photo.driveId);
+            if (dataUrl) {
+              imgEl.src = dataUrl;
+              return;
+            }
+          }
+
+          if (placeholderEl) {
+            placeholderEl.style.display = 'grid';
+            placeholderEl.textContent = state.gasUrl
+              ? '圖片載入失敗'
+              : '設定 GAS 後端即可顯示相片';
+          }
+        };
+
+        // If already cached in IndexedDB, use cache immediately for zero flicker
+        if (photo.driveId && !photo.localDataUrl) {
+          idbGet(IMG_STORE, photo.driveId).then((cached) => {
+            imgEl.src = cached || primarySrc;
+          });
+        } else {
+          imgEl.src = primarySrc;
+        }
+      }
+
+      /* ==================== Data Init & Persistence ==================== */
+
+      function normalizeData(raw) {
+        const d = raw || deepClone(SEED_DATA);
+        d.competitions = (d.competitions || []).map((c, idx) => ({
+          id: c.id || uid('comp'),
+          number: Number(c.number) || idx + 1,
+          title: c.title || '未命名比賽',
+          category: c.category || '綜合競賽',
+          status: c.status || '進行中',
+          result: c.result || '',
+          summary: c.summary || '',
+          members: c.members || '',
+          link: c.link || '',
+          milestones: Array.isArray(c.milestones) ? c.milestones : [],
+          attachments: Array.isArray(c.attachments) ? c.attachments : [],
+          updatedAt: c.updatedAt || todayStr()
+        }));
+        d.photos = Array.isArray(d.photos) ? d.photos : [];
+        return d;
+      }
+
+      async function initLoad() {
+        const urlParamApi = new URLSearchParams(location.search).get('api');
+        if (urlParamApi) {
+          localStorage.setItem(GAS_URL_KEY, urlParamApi.trim());
+        }
+
+        state.gasUrl = (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
+        state.passcode = localStorage.getItem(GAS_PASS_KEY) || '';
+        $('gasUrlInput').value = state.gasUrl;
+        $('gasPasscodeInput').value = state.passcode;
+
+        const cached = await idbGet(STATE_STORE, STATE_KEY);
+        state.data = normalizeData(cached || deepClone(SEED_DATA));
+        updateCloudUI();
+        renderAll();
+
+        if (state.gasUrl) {
+          await syncFromCloud(true);
+        }
+      }
+
+      async function persistData(syncCloud = true) {
+        await idbSet(STATE_STORE, STATE_KEY, state.data);
+        if (syncCloud && state.gasUrl) {
+          try {
+            $('storageStatusText').textContent = '同步至 Google Drive 中...';
+            await gasPost({ action: 'saveAll', data: state.data });
+            state.cloudConnected = true;
+            state.lastSyncTime = new Date().toLocaleTimeString('zh-Hant', { hour12: false });
+            updateCloudUI();
+          } catch (err) {
+            console.error(err);
+            showToast(`已存於本機，但雲端同步失敗：${err.message}`, 'error');
+            updateCloudUI();
+          }
+        }
+      }
+
+      async function syncFromCloud(silent = false) {
+        if (!state.gasUrl) {
+          if (!silent) showToast('請先設定 GAS 後端網址', 'error');
+          return;
+        }
+        try {
+          $('storageStatusText').textContent = '連線 Google Drive 同步中...';
+          const res = await gasGet({ action: 'init' });
+          if (!res || !res.ok) throw new Error(res.error || '同步失敗');
+
+          state.data = normalizeData({
+            meta: res.meta || state.data.meta,
+            competitions: res.competitions || [],
+            photos: res.photos || []
+          });
+          await idbSet(STATE_STORE, STATE_KEY, state.data);
+          state.cloudConnected = true;
+          state.lastSyncTime = new Date().toLocaleTimeString('zh-Hant', { hour12: false });
+          updateCloudUI();
+          renderAll();
+          if (!silent) showToast(`已從 Google Drive 同步 ${state.data.competitions.length} 項比賽與 ${state.data.photos.length} 張相片！`, 'success');
+        } catch (err) {
+          console.error(err);
+          state.cloudConnected = false;
+          updateCloudUI(err.message);
+          if (!silent) showToast(`無法連線 Google Drive：${err.message}`, 'error');
+        }
+      }
+
+      function updateCloudUI(errMsg = '') {
+        const banner = $('cloudBanner');
+        const bannerText = $('cloudBannerText');
+        const statusText = $('storageStatusText');
+        const detail = $('uploadStorageDetail');
+        const box = $('driveSyncStatusBox');
+        const mini = $('gasMiniStatus');
+
+        if (!state.gasUrl) {
+          banner.classList.remove('connected');
+          banner.style.display = 'flex';
+          bannerText.innerHTML = '☁️ <strong>尚未連結 GAS 後端網址</strong>：請先部署 Google Drive <code>Together_life/gas/Code.gs</code> 並貼上 <code>/exec</code> 網址，即可即時存取 Google Drive 比賽資料與相片。';
+          statusText.textContent = '離線展示模式（未連 GAS）';
+          detail.textContent = '瀏覽器本機暫存（尚未連結 GAS）';
+          box.innerHTML = '尚未設定 GAS 後端網址。部署完成後貼上 <code>/exec</code> 網址即可啟用即時雲端讀寫。';
+          if (mini) { mini.textContent = '未設定'; mini.classList.remove('ok'); }
+          return;
+        }
+
+        if (state.cloudConnected) {
+          banner.classList.add('connected');
+          banner.style.display = 'none'; // 連線正常時隱藏干擾橫幅，保持版面俐落
+          statusText.textContent = `已連線 Google Drive${state.lastSyncTime ? ' · ' + state.lastSyncTime : ''}`;
+          detail.textContent = '已連線 Google Drive GAS 雲端後端';
+          box.innerHTML = `✅ <strong>已連線 Google Drive 雲端後端</strong>（最後同步：${escapeHtml(state.lastSyncTime || '剛剛')}）。所有新增、修改與上傳都會自動同步回 <code>Together_life</code>！`;
+          if (mini) { mini.textContent = '已連線'; mini.classList.add('ok'); }
+        } else {
+          banner.classList.remove('connected');
+          banner.style.display = 'flex';
+          bannerText.innerHTML = `⚠️ <strong>GAS 後端連線異常</strong>：${escapeHtml(errMsg || '請確認部署權限已設為「所有人」且網址結尾為 /exec')}`;
+          statusText.textContent = '雲端連線失敗（離線快取）';
+          detail.textContent = '雲端連線失敗（暫存於瀏覽器）';
+          box.innerHTML = `⚠️ 無法連線至目前設定的 GAS 網址：${escapeHtml(errMsg || '請檢查部署設定')}`;
+          if (mini) { mini.textContent = '連線異常'; mini.classList.remove('ok'); }
+        }
+      }
+
+      /* ==================== File & Image Helpers ==================== */
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function resizeImageFile(file, maxDim, quality) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: canvas.toDataURL('image/jpeg', quality), width: w, height: h });
+          };
+          img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+          img.src = url;
+        });
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function downloadDataUrl(dataUrl, filename) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename || 'download';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      /* ==================== Render Orchestrator ==================== */
+
+      function renderAll() {
+        renderStatsAndNav();
+        populateCompetitionSelects();
+        renderHonorRibbon();
+        renderUpcomingStrip();
+        renderCompetitions();
+        renderHomePhotoShowcase();
+        renderTimeline();
+        renderGallery();
+        syncQuickAddDefaults();
+      }
+
+      function renderHonorRibbon() {
+        const ribbon = $('honorRibbon');
+        const host = $('honorPills');
+        const awarded = state.data.competitions
+          .filter((c) => c.result && c.result.trim() && c.result.trim() !== '參與')
+          .sort((a, b) => a.number - b.number);
+        if (awarded.length === 0) {
+          ribbon.style.display = 'none';
+          return;
+        }
+        ribbon.style.display = 'block';
+        host.innerHTML = awarded.map((c) => `
+          <button class="honor-pill" type="button" data-open-comp="${escapeHtml(c.id)}">
+            <span class="honor-medal">🏅</span>
+            <span>
+              <div class="honor-pill-name">${escapeHtml(c.title)}</div>
+              <div class="honor-pill-res">${escapeHtml(c.result)}</div>
+            </span>
+          </button>
+        `).join('');
+      }
+
+      function renderHomePhotoShowcase() {
+        const box = $('homePhotoShowcase');
+        const grid = $('bentoPhotos');
+        const photos = [...state.data.photos]
+          .sort((a, b) => (b.date || '0000-00-00').localeCompare(a.date || '0000-00-00'))
+          .slice(0, 7);
+        if (photos.length === 0) {
+          box.style.display = 'none';
+          return;
+        }
+        box.style.display = 'block';
+        grid.innerHTML = '';
+        photos.forEach((p, idx) => {
+          const item = document.createElement('div');
+          item.className = 'bento-item';
+          const ph = document.createElement('div');
+          ph.className = 'img-loading';
+          ph.textContent = '載入中...';
+          const img = document.createElement('img');
+          img.alt = p.caption || p.name;
+          img.loading = 'lazy';
+          const cap = document.createElement('div');
+          cap.className = 'bento-caption';
+          cap.textContent = p.date ? `${p.date} · ${p.caption || p.name}` : (p.caption || p.name);
+          item.appendChild(ph);
+          item.appendChild(img);
+          item.appendChild(cap);
+          bindSmartDriveImage(img, p, ph);
+          item.addEventListener('click', () => openLightbox(photos, idx));
+          grid.appendChild(item);
+        });
+      }
+
+      function renderStatsAndNav() {
+        const comps = state.data.competitions;
+        const photos = state.data.photos;
+        $('statTotal').textContent = comps.length;
+        $('statAwarded').textContent = comps.filter((c) => c.status === '已獲獎').length;
+        $('statInProgress').textContent = comps.filter((c) => c.status === '進行中' || c.status === '籌備中').length;
+        $('statPhotos').textContent = photos.length;
+        $('navCompCount').textContent = comps.length;
+        $('navTimelineCount').textContent = getAllMilestones().length;
+        $('navPhotoCount').textContent = photos.length;
+      }
+
+      function populateCompetitionSelects() {
+        const comps = [...state.data.competitions].sort((a, b) => a.number - b.number);
+        const categories = [...new Set(comps.map((c) => c.category))].sort();
+
+        const catEl = $('categoryFilter');
+        const prevCat = catEl.value;
+        catEl.innerHTML = `<option value="ALL">所有類別 (${comps.length})</option>` +
+          categories.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+        if ([...catEl.options].some((o) => o.value === prevCat)) catEl.value = prevCat;
+
+        const compOpts = comps
+          .map((c) => `<option value="${escapeHtml(c.id)}">#${String(c.number).padStart(2, '0')} ${escapeHtml(c.title)}</option>`)
+          .join('');
+
+        const fill = (id, prefix) => {
+          const el = $(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = prefix + compOpts;
+          if ([...el.options].some((o) => o.value === prev)) el.value = prev;
+        };
+
+        fill('tlCompFilter', '<option value="ALL">所有比賽項目</option>');
+        fill('galleryCompFilter', '<option value="ALL">全部比賽相片</option><option value="UNASSIGNED">尚未關聯比賽</option>');
+        fill('upPhotoComp', '<option value="">不指定（一般小組活動）</option>');
+        fill('upAttachComp', '');
+        fill('msCompSelect', '');
+        fill('peComp', '<option value="">不指定（一般小組活動）</option>');
+      }
+
+      function syncQuickAddDefaults() {
+        const maxNum = state.data.competitions.reduce((m, c) => Math.max(m, Number(c.number) || 0), 0);
+        if (!$('qcNumber').value || Number($('qcNumber').value) <= maxNum) {
+          $('qcNumber').value = maxNum + 1;
+        }
+      }
+
+      function getAllMilestones() {
+        const list = [];
+        for (const c of state.data.competitions) {
+          for (const m of c.milestones || []) {
+            list.push({ ...m, compId: c.id, compNumber: c.number, compTitle: c.title, compCategory: c.category });
+          }
+        }
+        list.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+        return list;
+      }
+
+      function renderUpcomingStrip() {
+        const container = $('upcomingPills');
+        const pending = getAllMilestones().filter((m) => !m.done);
+        if (pending.length === 0) {
+          container.innerHTML = `<span style="font-size:13.5px; color:var(--ink-2);">目前尚未設定待辦比賽時間點 — 點擊任一比賽卡片或按下「+ 新增時間點」即可建立 2026 備賽日程！</span>`;
+          return;
+        }
+        container.innerHTML = pending.slice(0, 4).map((m) => {
+          const cd = countdownText(m.date, m.done);
+          return `
+            <button class="upcoming-pill" type="button" data-open-comp="${escapeHtml(m.compId)}">
+              <span class="up-date">${escapeHtml(m.date || '待定')}</span>
+              <span><strong>${escapeHtml(m.compTitle)}</strong> · ${escapeHtml(m.label)}</span>
+              <span style="font-size:11.5px; color:var(--ink-3);">(${escapeHtml(cd.text)})</span>
+            </button>`;
+        }).join('');
+      }
+
+      function getFilteredCompetitions() {
+        const { status, category, search } = state.filters;
+        const q = search.trim().toLowerCase();
+        return [...state.data.competitions]
+          .filter((c) => {
+            if (status !== 'ALL' && c.status !== status) return false;
+            if (category !== 'ALL' && c.category !== category) return false;
+            if (q && !`${c.number} ${c.title} ${c.category} ${c.result} ${c.members} ${c.summary}`.toLowerCase().includes(q)) return false;
+            return true;
+          })
+          .sort((a, b) => a.number - b.number);
+      }
+
+      function renderCompetitions() {
+        const container = $('compContainer');
+        const list = getFilteredCompetitions();
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state"><strong>找不到符合條件的比賽項目</strong><p>請嘗試切換篩選條件，或點擊上方「+ 新增比賽項目」加入新比賽。</p></div>`;
+          return;
+        }
+
+        if (state.layout === 'table') {
+          container.innerHTML = `
+            <div class="comp-table-wrap"><table class="comp-table">
+              <thead><tr><th style="width:70px;">編號</th><th>比賽項目</th><th>類別</th><th>狀態</th><th>成績 / 榮譽</th><th>下一個時間點</th><th>附件</th></tr></thead>
+              <tbody>
+                ${list.map((c) => {
+                  const ms = [...(c.milestones || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                  const nextMs = ms.find((m) => !m.done) || ms[ms.length - 1];
+                  return `
+                    <tr data-open-comp="${escapeHtml(c.id)}">
+                      <td><span class="comp-num">#${String(c.number).padStart(2, '0')}</span></td>
+                      <td><strong>${escapeHtml(c.title)}</strong></td>
+                      <td><span class="badge badge-cat">${escapeHtml(c.category)}</span></td>
+                      <td><span class="badge ${statusBadgeClass(c.status)}">${statusIcon(c.status)} ${escapeHtml(c.status)}</span></td>
+                      <td>${c.result ? `<strong style="color:var(--gold);">${escapeHtml(c.result)}</strong>` : '<span style="color:var(--ink-3);">—</span>'}</td>
+                      <td>${nextMs ? `<span style="font-variant-numeric:tabular-nums;color:var(--brand);font-weight:600;">${escapeHtml(nextMs.date)}</span> ${escapeHtml(nextMs.label)}` : '<span style="color:var(--ink-3);">尚未設定</span>'}</td>
+                      <td>📎 ${(c.attachments || []).length}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div>`;
+          return;
+        }
+
+        const photoCountMap = {};
+        for (const p of state.data.photos) {
+          if (p.competitionId) photoCountMap[p.competitionId] = (photoCountMap[p.competitionId] || 0) + 1;
+        }
+
+        container.innerHTML = `<div class="comp-grid">` + list.map((c) => {
+          const ms = [...(c.milestones || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+          const doneMs = ms.filter((m) => m.done).length;
+          const pct = ms.length ? Math.round((doneMs / ms.length) * 100) : 0;
+          const nextMs = ms.find((m) => !m.done) || ms[ms.length - 1];
+          const hasAward = c.status === '已獲獎' || Boolean(c.result);
+
+          return `
+            <article class="comp-card ${categoryClass(c.category)} ${hasAward ? 'has-award' : ''}" data-open-comp="${escapeHtml(c.id)}">
+              <div class="comp-card-top">
+                <span class="comp-num">#${String(c.number).padStart(2, '0')}</span>
+                <div class="comp-badges">
+                  <span class="badge badge-cat">${escapeHtml(c.category)}</span>
+                  <span class="badge ${statusBadgeClass(c.status)}">${statusIcon(c.status)} ${escapeHtml(c.status)}</span>
+                </div>
+              </div>
+              <h3 class="comp-title">${escapeHtml(c.title)}</h3>
+              <div class="comp-result-box ${c.result ? '' : 'muted'}">
+                <span>${c.result ? '🏅 成績：' + escapeHtml(c.result) : '⏳ 成績尚未公佈／待更新'}</span>
+              </div>
+              ${c.summary ? `<p class="comp-desc">${escapeHtml(c.summary)}</p>` : ''}
+              <div class="comp-milestone-preview">
+                <div class="milestone-preview-head">
+                  <span>時間點進度</span>
+                  <span>${ms.length ? `${doneMs} / ${ms.length} 完成` : '尚未設定時間點'}</span>
+                </div>
+                ${ms.length ? `
+                  <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                  <div class="next-milestone-row">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${nextMs.done ? '✓ ' : '• '}${escapeHtml(nextMs.label)}</span>
+                    <span class="date-tag">${escapeHtml(nextMs.date || '待定')}</span>
+                  </div>
+                ` : `<div class="next-milestone-row" style="color:var(--ink-3);"><span>點擊卡片即可新增報名／交件／決賽日期</span></div>`}
+              </div>
+              <div class="comp-card-foot">
+                <div class="meta-counts">
+                  <span class="meta-count-item">📎 ${(c.attachments || []).length} 檔案</span>
+                  <span class="meta-count-item">📷 ${photoCountMap[c.id] || 0} 相片</span>
+                  ${c.members ? `<span class="meta-count-item">👥 ${escapeHtml(c.members.slice(0, 12))}${c.members.length > 12 ? '…' : ''}</span>` : ''}
+                </div>
+                <div class="card-edit-actions">
+                  <button class="btn btn-secondary btn-sm" type="button" data-edit-comp="${escapeHtml(c.id)}">編輯</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('') + `</div>`;
+      }
+
+      /* ==================== Timeline View ==================== */
+
+      function renderTimeline() {
+        const all = getAllMilestones();
+        const monthCounts = Array(13).fill(0);
+        for (const m of all) {
+          if (m.date && /^\d{4}-\d{2}/.test(m.date)) {
+            const mo = Number(m.date.slice(5, 7));
+            if (mo >= 1 && mo <= 12) monthCounts[mo]++;
+          }
+        }
+
+        $('monthBar').innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const m = i + 1;
+          const cnt = monthCounts[m];
+          return `
+            <button class="month-cell ${cnt > 0 ? 'has-events' : ''} ${state.filters.tlMonth === m ? 'active' : ''}" type="button" data-tl-month="${m}">
+              <div class="month-name">${m}月</div>
+              <div class="month-count">${cnt > 0 ? `${cnt} 項` : '—'}</div>
+            </button>`;
+        }).join('');
+
+        const filtered = all.filter((m) => {
+          if (state.filters.tlComp !== 'ALL' && m.compId !== state.filters.tlComp) return false;
+          if (state.filters.tlStatus === 'pending' && m.done) return false;
+          if (state.filters.tlStatus === 'done' && !m.done) return false;
+          if (state.filters.tlMonth && (m.date ? Number(m.date.slice(5, 7)) : 0) !== state.filters.tlMonth) return false;
+          return true;
+        });
+
+        const container = $('timelineContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state"><strong>${all.length === 0 ? '尚未建立任何比賽時間點' : '此篩選條件下沒有時間點'}</strong><p>點擊右上角「+ 新增時間點」或下方比賽項目即可建立 2026 競賽日程。</p></div>`;
+        } else {
+          container.innerHTML = `<div class="timeline-list">` + filtered.map((m) => {
+            const cd = countdownText(m.date, m.done);
+            return `
+              <div class="timeline-item ${m.done ? 'done' : ''} ${cd.soon ? 'upcoming-soon' : ''}">
+                <div>
+                  <div class="tl-date">${escapeHtml(m.date || '日期未定')}</div>
+                  <div class="tl-countdown ${cd.soon ? 'soon' : ''}">${escapeHtml(cd.text)}</div>
+                </div>
+                <div>
+                  <div class="tl-title">${escapeHtml(m.label)}</div>
+                  <div class="tl-comp">
+                    <span class="comp-num">#${String(m.compNumber).padStart(2, '0')}</span>
+                    <a href="javascript:void(0)" data-open-comp="${escapeHtml(m.compId)}">${escapeHtml(m.compTitle)}</a>
+                    ${m.note ? `<span style="color:var(--ink-3);">· ${escapeHtml(m.note)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="tl-actions admin-only">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+                    <input type="checkbox" class="ms-check" data-toggle-ms="${escapeHtml(m.id)}" data-ms-comp="${escapeHtml(m.compId)}" ${m.done ? 'checked' : ''} />
+                    <span>${m.done ? '已完成' : '標記完成'}</span>
+                  </label>
+                  <button class="btn btn-danger btn-sm" type="button" data-del-ms="${escapeHtml(m.id)}" data-ms-comp="${escapeHtml(m.compId)}">刪除</button>
+                </div>
+              </div>`;
+          }).join('') + `</div>`;
+        }
+
+        const unscheduled = state.data.competitions
+          .filter((c) => !(c.milestones && c.milestones.length > 0))
+          .sort((a, b) => a.number - b.number);
+        $('unscheduledPanel').style.display = unscheduled.length ? 'block' : 'none';
+        $('unscheduledList').innerHTML = unscheduled
+          .map((c) => `<button class="chip" type="button" data-quick-ms-comp="${escapeHtml(c.id)}">+ #${String(c.number).padStart(2, '0')} ${escapeHtml(c.title)}</button>`)
+          .join('');
+      }
+
+      /* ==================== Gallery View ==================== */
+
+      function getFilteredPhotos() {
+        const { galleryComp, gallerySort, gallerySearch } = state.filters;
+        const q = gallerySearch.trim().toLowerCase();
+        const compMap = Object.fromEntries(state.data.competitions.map((c) => [c.id, c]));
+
+        const list = state.data.photos.filter((p) => {
+          if (galleryComp === 'UNASSIGNED' && p.competitionId) return false;
+          if (galleryComp !== 'ALL' && galleryComp !== 'UNASSIGNED' && p.competitionId !== galleryComp) return false;
+          if (q) {
+            const compTitle = p.competitionId && compMap[p.competitionId] ? compMap[p.competitionId].title : '';
+            if (!`${p.caption} ${p.name} ${p.date} ${compTitle}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (gallerySort === 'date-desc') list.sort((a, b) => (b.date || '0000-00-00').localeCompare(a.date || '0000-00-00') || b.name.localeCompare(a.name));
+        else if (gallerySort === 'date-asc') list.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99') || a.name.localeCompare(b.name));
+        else list.sort((a, b) => a.name.localeCompare(b.name));
+        return list;
+      }
+
+      function renderGallery() {
+        const container = $('galleryContainer');
+        const list = getFilteredPhotos();
+        const compMap = Object.fromEntries(state.data.competitions.map((c) => [c.id, c]));
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state"><strong>沒有符合條件的活動相片</strong><p>點擊「+ 上傳相片」即可新增小組活動紀錄至 Google Drive。</p></div>`;
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'gallery-grid';
+
+        list.forEach((p, idx) => {
+          const comp = p.competitionId ? compMap[p.competitionId] : null;
+          const card = document.createElement('article');
+          card.className = 'photo-card';
+          card.dataset.openPhoto = String(idx);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'photo-thumb-wrap';
+          const ph = document.createElement('div');
+          ph.className = 'img-loading';
+          ph.textContent = '載入相片中...';
+          const img = document.createElement('img');
+          img.alt = p.caption || p.name;
+          img.loading = 'lazy';
+          const tag = document.createElement('span');
+          tag.className = 'photo-source-tag';
+          tag.textContent = p.source || 'Google Drive';
+
+          wrap.appendChild(ph);
+          wrap.appendChild(img);
+          wrap.appendChild(tag);
+          bindSmartDriveImage(img, p, ph);
+
+          const meta = document.createElement('div');
+          meta.className = 'photo-meta';
+          meta.innerHTML = `
+            <div class="photo-caption" title="${escapeHtml(p.caption)}">${escapeHtml(p.caption || p.name)}</div>
+            <div class="photo-sub">
+              <span>${escapeHtml(p.date || p.name)}</span>
+              ${comp ? `<span class="photo-comp-pill" title="${escapeHtml(comp.title)}">${escapeHtml(comp.title)}</span>` : ''}
+            </div>`;
+
+          card.appendChild(wrap);
+          card.appendChild(meta);
+          grid.appendChild(card);
+        });
+
+        container.innerHTML = '';
+        container.appendChild(grid);
+      }
+
+      /* ==================== Detail Modal ==================== */
+
+      function openCompDetail(compId) {
+        const comp = state.data.competitions.find((c) => c.id === compId);
+        if (!comp) return;
+        state.currentDetailCompId = compId;
+
+        $('detailModalBadges').innerHTML = `
+          <span class="comp-num">#${String(comp.number).padStart(2, '0')}</span>
+          <span class="badge badge-cat">${escapeHtml(comp.category)}</span>
+          <span class="badge ${statusBadgeClass(comp.status)}">${statusIcon(comp.status)} ${escapeHtml(comp.status)}</span>`;
+        $('detailModalTitle').textContent = comp.title;
+
+        const ms = [...(comp.milestones || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const atts = comp.attachments || [];
+        const linkedPhotos = state.data.photos.filter((p) => p.competitionId === comp.id);
+
+        $('detailModalBody').innerHTML = `
+          <div class="detail-section">
+            <div class="comp-result-box ${comp.result ? '' : 'muted'}" style="margin-bottom:14px; display:flex;">
+              <span>${comp.result ? '🏆 成績 / 榮譽：' + escapeHtml(comp.result) : '⏳ 成績尚未填寫（可點右上角「編輯資訊」更新）'}</span>
+            </div>
+            <div class="form-grid" style="background:var(--surface-2); padding:14px 16px; border-radius:12px; border:1px solid var(--border); font-size:13.5px;">
+              <div>
+                <strong style="color:var(--ink-2); display:block; font-size:12px;">參賽成員 / 備註</strong>
+                <span>${comp.members ? escapeHtml(comp.members) : '<span style="color:var(--ink-3);">尚未填寫</span>'}</span>
+              </div>
+              <div>
+                <strong style="color:var(--ink-2); display:block; font-size:12px;">官方網站 / 作品連結</strong>
+                <span>${comp.link ? `<a href="${escapeHtml(comp.link)}" target="_blank" rel="noopener">${escapeHtml(comp.link)}</a>` : '<span style="color:var(--ink-3);">尚未填寫</span>'}</span>
+              </div>
+              <div style="grid-column:1/-1;">
+                <strong style="color:var(--ink-2); display:block; font-size:12px;">比賽簡介與備賽說明</strong>
+                <div style="white-space:pre-wrap;">${comp.summary ? escapeHtml(comp.summary) : '<span style="color:var(--ink-3);">尚未填寫比賽簡介</span>'}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-section-head"><h4>📅 比賽時間點與重要節點 (${ms.length})</h4></div>
+            <div class="milestone-list">
+              ${ms.length === 0 ? `<div style="font-size:13.5px; color:var(--ink-3); padding:8px 2px;">尚未設定時間點，可在下方直接新增報名、交件或決賽日期。</div>` :
+                ms.map((m) => {
+                  const cd = countdownText(m.date, m.done);
+                  return `
+                    <div class="milestone-row ${m.done ? 'done' : ''}">
+                      <input type="checkbox" class="ms-check admin-only" data-toggle-ms="${escapeHtml(m.id)}" data-ms-comp="${escapeHtml(comp.id)}" ${m.done ? 'checked' : ''} />
+                      <div class="ms-date">${escapeHtml(m.date || '待定')}</div>
+                      <div class="ms-info">
+                        <div class="ms-label">${escapeHtml(m.label)} <span style="font-size:11.5px; font-weight:500; color:var(--ink-3);">(${escapeHtml(cd.text)})</span></div>
+                        ${m.note ? `<div class="ms-note">${escapeHtml(m.note)}</div>` : ''}
+                      </div>
+                      <button class="btn btn-danger btn-sm admin-only" type="button" data-del-ms="${escapeHtml(m.id)}" data-ms-comp="${escapeHtml(comp.id)}">刪除</button>
+                    </div>`;
+                }).join('')}
+            </div>
+            <form class="inline-add-bar admin-only" id="detailAddMsForm">
+              <input type="date" id="detailMsDate" required />
+              <input type="text" id="detailMsLabel" placeholder="時間點名稱（如：初賽提交）" required />
+              <input type="text" id="detailMsNote" placeholder="備註／地點（選填）" />
+              <button class="btn btn-primary btn-sm" type="submit">+ 新增</button>
+            </form>
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-section-head">
+              <h4>📎 已上傳比賽資料與附件 (${atts.length})</h4>
+              <button class="btn btn-soft btn-sm admin-only" type="button" id="detailUploadAttBtn">+ 上傳檔案</button>
+              <input type="file" id="detailAttInput" multiple hidden />
+            </div>
+            ${atts.length === 0 ? `<div style="font-size:13.5px; color:var(--ink-3);">尚未上傳章程、簡報或作品檔案。</div>` :
+              `<div class="attachment-list">` + atts.map((a) => {
+                const ext = (a.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+                return `
+                  <div class="attachment-card">
+                    <div class="att-icon">${escapeHtml(ext)}</div>
+                    <div class="att-info">
+                      <div class="att-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
+                      <div class="att-meta">${formatBytes(a.size)} · ${escapeHtml(a.uploadedAt || '')}</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-dl-att="${escapeHtml(a.id)}">下載</button>
+                    <button class="btn btn-danger btn-icon admin-only" type="button" data-del-att="${escapeHtml(a.id)}" title="刪除附件">✕</button>
+                  </div>`;
+              }).join('') + `</div>`}
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-section-head">
+              <h4>📷 關聯活動相片 (${linkedPhotos.length})</h4>
+              <button class="btn btn-soft btn-sm admin-only" type="button" id="detailUploadPhotoBtn">+ 上傳比賽相片</button>
+              <input type="file" id="detailPhotoInput" accept="image/*" multiple hidden />
+            </div>
+            <div id="detailLinkedPhotosHost"></div>
+          </div>`;
+
+        const lpHost = $('detailLinkedPhotosHost');
+        if (linkedPhotos.length === 0) {
+          lpHost.innerHTML = `<div style="font-size:13.5px; color:var(--ink-3);">尚未關聯相片，可在「活動相片集」點選相片編輯關聯，或直接按右上角上傳。</div>`;
+        } else {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;';
+          linkedPhotos.forEach((p) => {
+            const box = document.createElement('div');
+            box.style.cssText = 'position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);cursor:pointer;aspect-ratio:4/3;background:var(--surface-2);';
+            box.dataset.openLinkedPhoto = p.id;
+            const img = document.createElement('img');
+            img.alt = p.caption;
+            img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+            box.appendChild(img);
+            bindSmartDriveImage(img, p, null);
+            row.appendChild(box);
+          });
+          lpHost.appendChild(row);
+        }
+
+        $('detailAddMsForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const date = $('detailMsDate').value;
+          const label = $('detailMsLabel').value.trim();
+          const note = $('detailMsNote').value.trim();
+          if (!date || !label) return;
+          comp.milestones.push({ id: uid('ms'), date, label, note, done: false });
+          comp.updatedAt = todayStr();
+          await persistData();
+          renderAll();
+          openCompDetail(comp.id);
+          showToast('已新增比賽時間點', 'success');
+        });
+
+        $('detailUploadAttBtn').addEventListener('click', () => $('detailAttInput').click());
+        $('detailAttInput').addEventListener('change', async (e) => {
+          await handleAttachmentUpload(comp.id, e.target.files);
+          e.target.value = '';
+          openCompDetail(comp.id);
+        });
+
+        $('detailUploadPhotoBtn').addEventListener('click', () => $('detailPhotoInput').click());
+        $('detailPhotoInput').addEventListener('change', async (e) => {
+          await handlePhotoUpload(e.target.files, comp.id, todayStr(), comp.title);
+          e.target.value = '';
+          openCompDetail(comp.id);
+        });
+
+        openModal('detailModal');
+      }
+
+      /* ==================== Modals & Lightbox ==================== */
+
+      function openCompEditModal(compId = null) {
+        const comp = compId ? state.data.competitions.find((c) => c.id === compId) : null;
+        const maxNum = state.data.competitions.reduce((m, c) => Math.max(m, Number(c.number) || 0), 0);
+        $('compFormTitle').textContent = comp ? '編輯比賽資訊' : '新增比賽項目';
+        $('efId').value = comp ? comp.id : '';
+        $('efNumber').value = comp ? comp.number : maxNum + 1;
+        $('efCategory').value = comp ? comp.category : '程式與軟件開發';
+        $('efTitle').value = comp ? comp.title : '';
+        $('efStatus').value = comp ? comp.status : '進行中';
+        $('efResult').value = comp ? comp.result : '';
+        $('efMembers').value = comp ? comp.members : '';
+        $('efLink').value = comp ? comp.link : '';
+        $('efSummary').value = comp ? comp.summary : '';
+        openModal('compFormModal');
+      }
+
+      function openMilestoneModal(preselectCompId = '') {
+        if (preselectCompId) $('msCompSelect').value = preselectCompId;
+        $('msDate').value = todayStr();
+        $('msLabel').value = '';
+        $('msNote').value = '';
+        openModal('milestoneModal');
+      }
+
+      function openLightbox(photoList, index) {
+        state.lightboxList = photoList;
+        state.lightboxIndex = Math.max(0, Math.min(index, photoList.length - 1));
+        renderLightboxFrame();
+        $('lightbox').classList.add('open');
+      }
+
+      async function renderLightboxFrame() {
+        const p = state.lightboxList[state.lightboxIndex];
+        if (!p) return;
+        const comp = p.competitionId ? state.data.competitions.find((c) => c.id === p.competitionId) : null;
+        $('lbCounter').textContent = `${state.lightboxIndex + 1} / ${state.lightboxList.length}`;
+        $('lbCaption').textContent = p.caption || p.name;
+        $('lbMeta').textContent = [p.date ? `拍攝日期：${p.date}` : null, `檔名：${p.name}`, `來源：${p.source || 'Google Drive'}`].filter(Boolean).join(' · ');
+
+        const img = $('lbImage');
+        img.dataset.fallbackTried = '';
+        bindSmartDriveImage(img, { ...p, thumbUrl: p.webUrl || p.thumbUrl }, null);
+
+        $('lbCompBadge').innerHTML = comp
+          ? `<button class="btn btn-gold btn-sm" type="button" id="lbJumpCompBtn">關聯比賽：${escapeHtml(comp.title)} →</button>`
+          : `<button class="btn btn-secondary btn-sm admin-only" type="button" id="lbAssignCompBtn">+ 關聯到比賽項目</button>`;
+
+        const jumpBtn = $('lbJumpCompBtn');
+        if (jumpBtn) jumpBtn.addEventListener('click', () => { closeLightbox(); openCompDetail(comp.id); });
+        const assignBtn = $('lbAssignCompBtn');
+        if (assignBtn) assignBtn.addEventListener('click', () => openPhotoEditModal(p.id));
+      }
+
+      function closeLightbox() { $('lightbox').classList.remove('open'); }
+
+      function openPhotoEditModal(photoId) {
+        const p = state.data.photos.find((x) => x.id === photoId);
+        if (!p) return;
+        $('peId').value = p.id;
+        $('peCaption').value = p.caption || p.name;
+        $('peDate').value = p.date || '';
+        $('peComp').value = p.competitionId || '';
+        openModal('photoEditModal');
+      }
+
+      /* ==================== Cloud Uploads ==================== */
+
+      async function handlePhotoUpload(files, compId, dateStr, captionPrefix) {
+        const arr = Array.from(files || []).filter((f) => f.type.startsWith('image/'));
+        if (arr.length === 0) { showToast('請選擇圖片檔案（JPG / PNG / WebP）', 'error'); return; }
+
+        showToast(`正在處理並上傳 ${arr.length} 張相片...`);
+        let uploaded = 0;
+
+        for (let i = 0; i < arr.length; i++) {
+          const file = arr[i];
+          try {
+            const webRes = await resizeImageFile(file, 1600, 0.85);
+            const baseTitle = file.name.replace(/\.[^.]+$/, '');
+            const caption = captionPrefix ? (arr.length > 1 ? `${captionPrefix} (${i + 1})` : captionPrefix) : baseTitle;
+            const dateVal = dateStr || todayStr();
+
+            if (state.gasUrl) {
+              const res = await gasPost({
+                action: 'uploadPhoto',
+                filename: file.name.replace(/\.[^.]+$/, '.jpg'),
+                mimeType: 'image/jpeg',
+                base64: webRes.dataUrl,
+                caption,
+                date: dateVal,
+                competitionId: compId || ''
+              });
+              if (res.photo) {
+                await idbSet(IMG_STORE, res.photo.driveId, webRes.dataUrl);
+                state.data.photos.unshift(res.photo);
+                uploaded++;
+              }
+            } else {
+              state.data.photos.unshift({
+                id: uid('photo'),
+                driveId: '',
+                name: file.name,
+                caption,
+                date: dateVal,
+                competitionId: compId || '',
+                source: '本機暫存',
+                localDataUrl: webRes.dataUrl,
+                webUrl: webRes.dataUrl,
+                thumbUrl: webRes.dataUrl
+              });
+              uploaded++;
+            }
+          } catch (err) {
+            console.error(err);
+            showToast(`相片 ${file.name} 上傳失敗：${err.message}`, 'error');
+          }
+        }
+
+        if (uploaded > 0) {
+          await persistData(false);
+          renderAll();
+          showToast(state.gasUrl ? `已成功上傳 ${uploaded} 張相片至 Google Drive！` : `已暫存 ${uploaded} 張相片（設定 GAS 後可直傳 Drive）`, 'success');
+        }
+      }
+
+      async function handleAttachmentUpload(compId, files) {
+        const comp = state.data.competitions.find((c) => c.id === compId);
+        if (!comp) { showToast('請先選擇所屬比賽項目', 'error'); return; }
+        const arr = Array.from(files || []);
+        if (arr.length === 0) return;
+
+        showToast(`正在上傳 ${arr.length} 份比賽檔案...`);
+        let count = 0;
+
+        for (const file of arr) {
+          if (file.size > 12 * 1024 * 1024) {
+            showToast(`${file.name} 超過 12MB 雲端上傳上限，已略過`, 'error');
+            continue;
+          }
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            if (state.gasUrl) {
+              const res = await gasPost({
+                action: 'uploadAttachment',
+                competitionId: comp.id,
+                filename: file.name,
+                mimeType: file.type || 'application/octet-stream',
+                base64: dataUrl
+              });
+              if (res.attachment) {
+                comp.attachments.push(res.attachment);
+                count++;
+              }
+            } else {
+              comp.attachments.push({
+                id: uid('att'),
+                driveId: '',
+                name: file.name,
+                mimeType: file.type || 'application/octet-stream',
+                size: file.size,
+                url: dataUrl,
+                uploadedAt: todayStr()
+              });
+              count++;
+            }
+          } catch (err) {
+            console.error(err);
+            showToast(`檔案 ${file.name} 上傳失敗：${err.message}`, 'error');
+          }
+        }
+
+        if (count > 0) {
+          comp.updatedAt = todayStr();
+          await persistData(true);
+          renderAll();
+          showToast(`已上傳 ${count} 份資料至「${comp.title}」！`, 'success');
+        }
+      }
+
+      async function downloadAttachment(att) {
+        if (!att) return;
+        if (att.url && att.url.startsWith('data:')) {
+          downloadDataUrl(att.url, att.name);
+          return;
+        }
+        if (att.driveId && state.gasUrl) {
+          try {
+            showToast('正在從 Google Drive 準備檔案...');
+            const res = await gasGet({ action: 'download', id: att.driveId });
+            if (res && res.ok && res.dataUrl) {
+              downloadDataUrl(res.dataUrl, att.name);
+              return;
+            }
+          } catch (_) {}
+        }
+        if (att.driveLink || att.url) {
+          window.open(att.driveLink || att.url, '_blank', 'noopener');
+        } else {
+          showToast('找不到可下載的檔案來源', 'error');
+        }
+      }
+
+      /* ==================== CSV / JSON ==================== */
+
+      function parseCsv(text) {
+        const rows = []; let row = []; let field = ''; let inQuotes = false;
+        const clean = text.replace(/^\uFEFF/, '');
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (inQuotes) {
+            if (ch === '"' && clean[i + 1] === '"') { field += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else field += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(field.trim()); field = ''; }
+            else if (ch === '\n' || ch === '\r') {
+              if (ch === '\r' && clean[i + 1] === '\n') i++;
+              row.push(field.trim());
+              if (row.some((v) => v !== '')) rows.push(row);
+              row = []; field = '';
+            } else field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) { row.push(field.trim()); if (row.some((v) => v !== '')) rows.push(row); }
+        return rows;
+      }
+
+      function inferStatusFromResult(r) {
+        const s = (r || '').trim();
+        if (!s) return '進行中';
+        return /[奬獎名]|通過|決賽/.test(s) ? '已獲獎' : '已完成';
+      }
+
+      async function importCsvFile(file) {
+        const rows = parseCsv(await file.text());
+        if (rows.length < 2) { showToast('CSV 內容不足', 'error'); return; }
+        let added = 0, updated = 0;
+        for (let i = 1; i < rows.length; i++) {
+          const [numRaw, titleRaw, resultRaw] = rows[i];
+          const title = (titleRaw || '').trim();
+          if (!title) continue;
+          const number = Number(numRaw) || i;
+          const result = (resultRaw || '').trim();
+          const ex = state.data.competitions.find((c) => c.title === title || c.number === number);
+          if (ex) {
+            ex.title = title;
+            if (result) { ex.result = result; ex.status = inferStatusFromResult(result); }
+            ex.updatedAt = todayStr();
+            updated++;
+          } else {
+            state.data.competitions.push({
+              id: uid('comp'), number, title, category: '綜合競賽', status: inferStatusFromResult(result),
+              result, summary: '', members: '', link: '', milestones: [], attachments: [], updatedAt: todayStr()
+            });
+            added++;
+          }
+        }
+        await persistData(true);
+        renderAll();
+        showToast(`CSV 匯入完成：更新 ${updated} 項、新增 ${added} 項`, 'success');
+      }
+
+      function exportCsv() {
+        const esc = (v) => /[",\n\r]/.test(String(v ?? '')) ? `"${String(v ?? '').replace(/"/g, '""')}"` : String(v ?? '');
+        const lines = [['編號', '項目', '成績', '類別', '狀態', '參賽成員', '時間點摘要'].join(',')];
+        [...state.data.competitions].sort((a, b) => a.number - b.number).forEach((c) => {
+          const msSummary = (c.milestones || []).map((m) => `${m.date} ${m.label}`).join(' / ');
+          lines.push([c.number, c.title, c.result, c.category, c.status, c.members, msSummary].map(esc).join(','));
+        });
+        downloadBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `小白苗競賽小組2026_比賽項目_${todayStr()}.csv`);
+        showToast('已匯出比賽項目 CSV', 'success');
+      }
+
+      /* ==================== Navigation & Events ==================== */
+
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      function switchTab(tab) {
+        if (tab === 'upload' && !state.adminUnlocked) return;
+        state.activeTab = tab;
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const act = btn.dataset.tab === tab;
+          btn.classList.toggle('active', act);
+          btn.setAttribute('aria-selected', String(act));
+        });
+        document.querySelectorAll('.view-panel').forEach((sec) => sec.classList.toggle('active', sec.id === `view-${tab}`));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function toggleAdminUploadMode(forceState) {
+        const next = typeof forceState === 'boolean' ? forceState : !state.adminUnlocked;
+        if (next) {
+          state.adminUnlocked = true;
+          document.body.classList.add('admin-unlocked');
+          switchTab('upload');
+          showToast('已開啟資料上傳與管理頁面（再按 Ctrl+B 可隱藏）', 'success');
+        } else {
+          state.adminUnlocked = false;
+          state.editMode = false;
+          document.body.classList.remove('admin-unlocked', 'edit-mode');
+          $('editModeToggle').classList.remove('active');
+          $('editModeLabel').textContent = '瀏覽模式';
+          if (state.activeTab === 'upload') switchTab('competitions');
+          showToast('已隱藏資料上傳頁面');
+        }
+      }
+
+      function toggleGasCollapse() {
+        const card = $('gasCollapseCard');
+        const header = $('gasCollapseHeader');
+        const btn = $('gasCollapseToggle');
+        const expanded = card.classList.toggle('expanded');
+        header.setAttribute('aria-expanded', String(expanded));
+        btn.textContent = expanded ? '－' : '＋';
+        btn.title = expanded ? '收起設定' : '展開設定';
+      }
+
+      function bindDropzone(zoneId, inputId, onFiles) {
+        const zone = $(zoneId), input = $(inputId);
+        zone.addEventListener('click', () => input.click());
+        input.addEventListener('change', (e) => { if (e.target.files.length) { onFiles(e.target.files); e.target.value = ''; } });
+        ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('dragover'); }));
+        ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('dragover'); }));
+        zone.addEventListener('drop', (e) => { if (e.dataTransfer.files?.length) onFiles(e.dataTransfer.files); });
+      }
+
+      function bindEvents() {
+        $('brandHome').addEventListener('click', () => switchTab('competitions'));
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        $('topUploadBtn').addEventListener('click', () => switchTab('upload'));
+        $('hideUploadBtn').addEventListener('click', () => toggleAdminUploadMode(false));
+        $('gasCollapseHeader').addEventListener('click', toggleGasCollapse);
+        $('gasCollapseHeader').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleGasCollapse(); }
+        });
+        $('bannerConfigBtn').addEventListener('click', () => {
+          switchTab('upload');
+          if (!$('gasCollapseCard').classList.contains('expanded')) toggleGasCollapse();
+        });
+        $('topSyncBtn').addEventListener('click', () => syncFromCloud(false));
+        $('jumpTimelineBtn').addEventListener('click', () => switchTab('timeline'));
+        $('jumpGalleryBtn').addEventListener('click', () => switchTab('gallery'));
+        $('heroAddCompBtn').addEventListener('click', () => openCompEditModal(null));
+        $('heroAddMilestoneBtn').addEventListener('click', () => openMilestoneModal());
+        $('heroUploadPhotoBtn').addEventListener('click', () => switchTab('upload'));
+        $('tlAddBtn').addEventListener('click', () => openMilestoneModal());
+        $('galleryQuickUploadBtn').addEventListener('click', () => switchTab('upload'));
+
+        $('editModeToggle').addEventListener('click', () => {
+          state.editMode = !state.editMode;
+          document.body.classList.toggle('edit-mode', state.editMode);
+          $('editModeToggle').classList.toggle('active', state.editMode);
+          $('editModeLabel').textContent = state.editMode ? '管理編輯中' : '瀏覽模式';
+        });
+
+        $('statusFilterChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-status]');
+          if (!chip) return;
+          state.filters.status = chip.dataset.status;
+          document.querySelectorAll('#statusFilterChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
+          renderCompetitions();
+        });
+        $('categoryFilter').addEventListener('change', (e) => { state.filters.category = e.target.value; renderCompetitions(); });
+        $('compSearchInput').addEventListener('input', (e) => { state.filters.search = e.target.value; renderCompetitions(); });
+        document.querySelectorAll('.view-switcher button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.layout = btn.dataset.layout;
+            document.querySelectorAll('.view-switcher button').forEach((b) => b.classList.toggle('active', b === btn));
+            renderCompetitions();
+          });
+        });
+
+        $('tlCompFilter').addEventListener('change', (e) => { state.filters.tlComp = e.target.value; renderTimeline(); });
+        $('tlStatusFilter').addEventListener('change', (e) => { state.filters.tlStatus = e.target.value; renderTimeline(); });
+        $('galleryCompFilter').addEventListener('change', (e) => { state.filters.galleryComp = e.target.value; renderGallery(); });
+        $('gallerySortSelect').addEventListener('change', (e) => { state.filters.gallerySort = e.target.value; renderGallery(); });
+        $('gallerySearchInput').addEventListener('input', (e) => { state.filters.gallerySearch = e.target.value; renderGallery(); });
+
+        document.addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('[data-edit-comp]');
+          if (editBtn) { e.stopPropagation(); openCompEditModal(editBtn.dataset.editComp); return; }
+
+          const openCompEl = e.target.closest('[data-open-comp]');
+          if (openCompEl) { openCompDetail(openCompEl.dataset.openComp); return; }
+
+          const monthBtn = e.target.closest('[data-tl-month]');
+          if (monthBtn) {
+            const m = Number(monthBtn.dataset.tlMonth);
+            state.filters.tlMonth = state.filters.tlMonth === m ? null : m;
+            renderTimeline();
+            return;
+          }
+
+          const quickMs = e.target.closest('[data-quick-ms-comp]');
+          if (quickMs) { openMilestoneModal(quickMs.dataset.quickMsComp); return; }
+
+          const delMs = e.target.closest('[data-del-ms]');
+          if (delMs) {
+            const comp = state.data.competitions.find((c) => c.id === delMs.dataset.msComp);
+            if (comp) {
+              comp.milestones = comp.milestones.filter((m) => m.id !== delMs.dataset.delMs);
+              await persistData(true);
+              renderAll();
+              if ($('detailModal').classList.contains('open') && state.currentDetailCompId === comp.id) openCompDetail(comp.id);
+              showToast('已刪除該時間點');
+            }
+            return;
+          }
+
+          const dlAtt = e.target.closest('[data-dl-att]');
+          if (dlAtt && state.currentDetailCompId) {
+            const comp = state.data.competitions.find((c) => c.id === state.currentDetailCompId);
+            const att = comp?.attachments.find((a) => a.id === dlAtt.dataset.dlAtt);
+            if (att) downloadAttachment(att);
+            return;
+          }
+
+          const delAtt = e.target.closest('[data-del-att]');
+          if (delAtt && state.currentDetailCompId) {
+            const comp = state.data.competitions.find((c) => c.id === state.currentDetailCompId);
+            const att = comp?.attachments.find((a) => a.id === delAtt.dataset.delAtt);
+            if (comp && att) {
+              comp.attachments = comp.attachments.filter((a) => a.id !== att.id);
+              if (att.driveId && state.gasUrl) {
+                gasPost({ action: 'deleteDriveFile', fileId: att.driveId }).catch(() => {});
+              }
+              await persistData(true);
+              renderAll();
+              openCompDetail(comp.id);
+              showToast('已移除附件');
+            }
+            return;
+          }
+
+          const photoCard = e.target.closest('[data-open-photo]');
+          if (photoCard) { openLightbox(getFilteredPhotos(), Number(photoCard.dataset.openPhoto)); return; }
+
+          const linkedPhoto = e.target.closest('[data-open-linked-photo]');
+          if (linkedPhoto) {
+            const linked = state.data.photos.filter((p) => p.competitionId === state.currentDetailCompId);
+            openLightbox(linked, Math.max(0, linked.findIndex((p) => p.id === linkedPhoto.dataset.openLinkedPhoto)));
+            return;
+          }
+
+          const closeBtn = e.target.closest('[data-close-modal]');
+          if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+          if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
+        });
+
+        document.addEventListener('change', async (e) => {
+          const cb = e.target.closest('[data-toggle-ms]');
+          if (!cb) return;
+          const comp = state.data.competitions.find((c) => c.id === cb.dataset.msComp);
+          const ms = comp?.milestones.find((m) => m.id === cb.dataset.toggleMs);
+          if (!ms) return;
+          ms.done = cb.checked;
+          await persistData(true);
+          renderAll();
+          if ($('detailModal').classList.contains('open') && state.currentDetailCompId === comp.id) openCompDetail(comp.id);
+        });
+
+        $('detailEditBtn').addEventListener('click', () => {
+          if (!state.currentDetailCompId) return;
+          closeModal('detailModal');
+          openCompEditModal(state.currentDetailCompId);
+        });
+
+        $('detailDeleteCompBtn').addEventListener('click', async () => {
+          const comp = state.data.competitions.find((c) => c.id === state.currentDetailCompId);
+          if (!comp || !confirm(`確定要刪除比賽項目「${comp.title}」嗎？`)) return;
+          state.data.competitions = state.data.competitions.filter((c) => c.id !== comp.id);
+          state.data.photos.forEach((p) => { if (p.competitionId === comp.id) p.competitionId = ''; });
+          await persistData(true);
+          closeModal('detailModal');
+          renderAll();
+          showToast('已刪除比賽項目');
+        });
+
+        $('compEditForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = $('efId').value;
+          const payload = {
+            number: Number($('efNumber').value) || 1,
+            category: $('efCategory').value,
+            title: $('efTitle').value.trim(),
+            status: $('efStatus').value,
+            result: $('efResult').value.trim(),
+            members: $('efMembers').value.trim(),
+            link: $('efLink').value.trim(),
+            summary: $('efSummary').value.trim(),
+            updatedAt: todayStr()
+          };
+          if (!payload.title) return;
+          if (id) {
+            const comp = state.data.competitions.find((c) => c.id === id);
+            if (comp) Object.assign(comp, payload);
+            showToast('比賽資訊已更新並同步', 'success');
+          } else {
+            state.data.competitions.push({ id: uid('comp'), ...payload, milestones: [], attachments: [] });
+            showToast('已新增比賽項目並同步！', 'success');
+          }
+          await persistData(true);
+          closeModal('compFormModal');
+          renderAll();
+        });
+
+        $('quickAddCompForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = $('qcTitle').value.trim();
+          if (!title) return;
+          const fd = $('qcFirstDate').value, fl = $('qcFirstLabel').value.trim();
+          state.data.competitions.push({
+            id: uid('comp'),
+            number: Number($('qcNumber').value) || state.data.competitions.length + 1,
+            title,
+            category: $('qcCategory').value,
+            status: $('qcStatus').value,
+            result: $('qcResult').value.trim(),
+            members: $('qcMembers').value.trim(),
+            summary: $('qcSummary').value.trim(),
+            link: '',
+            milestones: fd && fl ? [{ id: uid('ms'), date: fd, label: fl, note: '', done: false }] : [],
+            attachments: [],
+            updatedAt: todayStr()
+          });
+          await persistData(true);
+          e.target.reset();
+          renderAll();
+          showToast(`已成功新增「${title}」！`, 'success');
+        });
+
+        $('milestoneForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const comp = state.data.competitions.find((c) => c.id === $('msCompSelect').value);
+          const date = $('msDate').value, label = $('msLabel').value.trim(), note = $('msNote').value.trim();
+          if (!comp || !date || !label) return;
+          comp.milestones.push({ id: uid('ms'), date, label, note, done: false });
+          comp.updatedAt = todayStr();
+          await persistData(true);
+          closeModal('milestoneModal');
+          renderAll();
+          showToast('已新增比賽時間點！', 'success');
+        });
+
+        $('photoEditForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const p = state.data.photos.find((x) => x.id === $('peId').value);
+          if (!p) return;
+          p.caption = $('peCaption').value.trim() || p.name;
+          p.date = $('peDate').value;
+          p.competitionId = $('peComp').value;
+          await persistData(true);
+          closeModal('photoEditModal');
+          renderAll();
+          if ($('lightbox').classList.contains('open')) renderLightboxFrame();
+          showToast('相片資訊已更新並同步', 'success');
+        });
+
+        $('peDeleteBtn').addEventListener('click', async () => {
+          const p = state.data.photos.find((x) => x.id === $('peId').value);
+          if (!p || !confirm(`確定要移除相片「${p.caption || p.name}」嗎？（Google Drive 內的檔案將移至垃圾桶）`)) return;
+          state.data.photos = state.data.photos.filter((x) => x.id !== p.id);
+          if (p.driveId && state.gasUrl) {
+            gasPost({ action: 'deleteDriveFile', fileId: p.driveId }).catch(() => {});
+          }
+          await persistData(true);
+          closeModal('photoEditModal');
+          closeLightbox();
+          renderAll();
+          showToast('已移除相片');
+        });
+
+        $('lbCloseBtn').addEventListener('click', closeLightbox);
+        $('lbPrevBtn').addEventListener('click', () => {
+          state.lightboxIndex = (state.lightboxIndex - 1 + state.lightboxList.length) % state.lightboxList.length;
+          renderLightboxFrame();
+        });
+        $('lbNextBtn').addEventListener('click', () => {
+          state.lightboxIndex = (state.lightboxIndex + 1) % state.lightboxList.length;
+          renderLightboxFrame();
+        });
+        $('lbEditBtn').addEventListener('click', () => {
+          const p = state.lightboxList[state.lightboxIndex];
+          if (p) openPhotoEditModal(p.id);
+        });
+        $('lbDownloadBtn').addEventListener('click', async () => {
+          const p = state.lightboxList[state.lightboxIndex];
+          if (!p) return;
+          const imgSrc = $('lbImage').src;
+          if (imgSrc && imgSrc.startsWith('data:')) {
+            downloadDataUrl(imgSrc, p.name || 'photo.jpg');
+            return;
+          }
+          if (p.driveId && state.gasUrl) {
+            const dataUrl = await fetchPrivateDriveImage(p.driveId);
+            if (dataUrl) { downloadDataUrl(dataUrl, p.name || 'photo.jpg'); return; }
+          }
+          if (p.driveLink) window.open(p.driveLink, '_blank', 'noopener');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          // Ctrl + B (或 Mac Cmd + B) 切換顯示／隱藏上傳管理頁面
+          if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) {
+            e.preventDefault();
+            if (!state.adminUnlocked) {
+              toggleAdminUploadMode(true);
+            } else if (state.activeTab !== 'upload') {
+              switchTab('upload');
+            } else {
+              toggleAdminUploadMode(false);
+            }
+            return;
+          }
+          if ($('lightbox').classList.contains('open')) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') $('lbPrevBtn').click();
+            if (e.key === 'ArrowRight') $('lbNextBtn').click();
+          } else if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+          }
+        });
+
+        bindDropzone('photoDropzone', 'photoFileInput', (files) => {
+          handlePhotoUpload(files, $('upPhotoComp').value, $('upPhotoDate').value, $('upPhotoCaption').value.trim());
+        });
+        bindDropzone('attachDropzone', 'attachFileInput', (files) => {
+          handleAttachmentUpload($('upAttachComp').value, files);
+        });
+
+        $('importCsvBtn').addEventListener('click', () => $('importCsvInput').click());
+        $('importCsvInput').addEventListener('change', async (e) => { if (e.target.files[0]) { await importCsvFile(e.target.files[0]); e.target.value = ''; } });
+        $('exportCsvBtn').addEventListener('click', exportCsv);
+        $('exportJsonBtn').addEventListener('click', () => {
+          downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json;charset=utf-8' }), `小白苗競賽小組2026_備份_${todayStr()}.json`);
+          showToast('已下載完整資料備份', 'success');
+        });
+        $('importJsonBtn').addEventListener('click', () => $('importJsonInput').click());
+        $('importJsonInput').addEventListener('change', async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!Array.isArray(parsed.competitions)) throw new Error('檔案格式不正確');
+            state.data = normalizeData(parsed);
+            await persistData(true);
+            renderAll();
+            showToast('已從備份檔還原全部資料！', 'success');
+          } catch (err) { showToast(`還原失敗：${err.message}`, 'error'); }
+          e.target.value = '';
+        });
+
+        $('resetInitialBtn').addEventListener('click', async () => {
+          if (!confirm('確定要清除本機瀏覽器快取並重新載入資料嗎？')) return;
+          await idbClearAll();
+          if (state.gasUrl) {
+            await syncFromCloud(false);
+          } else {
+            state.data = normalizeData(deepClone(SEED_DATA));
+            renderAll();
+            showToast('已重設回初始資料');
+          }
+        });
+
+        $('saveGasUrlBtn').addEventListener('click', async () => {
+          const url = $('gasUrlInput').value.trim();
+          const pass = $('gasPasscodeInput').value;
+          state.passcode = pass;
+          localStorage.setItem(GAS_PASS_KEY, pass);
+
+          if (!url) {
+            localStorage.removeItem(GAS_URL_KEY);
+            state.gasUrl = (DEFAULT_GAS_URL || '').trim();
+            $('gasUrlInput').value = state.gasUrl;
+            if (state.gasUrl) {
+              showToast('已還原使用預設 GAS 網址，正在重新同步...');
+              await syncFromCloud(false);
+            } else {
+              state.cloudConnected = false;
+              updateCloudUI();
+              showToast('已清除 GAS 網址');
+            }
+            return;
+          }
+          state.gasUrl = url;
+          localStorage.setItem(GAS_URL_KEY, url);
+          try {
+            showToast('正在測試 GAS 連線...');
+            const ping = await gasGet({ action: 'ping' });
+            if (!ping || !ping.ok) throw new Error(ping?.error || '回應異常');
+            showToast('連線成功！正在載入 Google Drive 最新資料...', 'success');
+            await syncFromCloud(false);
+          } catch (err) {
+            state.cloudConnected = false;
+            updateCloudUI(err.message);
+            showToast(`連線測試失敗：${err.message}`, 'error');
+          }
+        });
+
+        $('pullFromDriveBtn').addEventListener('click', () => syncFromCloud(false));
+        $('pushToDriveBtn').addEventListener('click', async () => {
+          if (!state.gasUrl) { showToast('請先設定 GAS 網址', 'error'); return; }
+          await persistData(true);
+          showToast('已將目前資料同步上傳至 Google Drive！', 'success');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        initLoad();
+      });
+    })();
+  </script>
+</body>
+</html>
