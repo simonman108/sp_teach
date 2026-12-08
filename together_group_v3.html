@@ -2936,9 +2936,9 @@ body:not(.admin-unlocked) .admin-only {
 
       async function gasGet(paramsObj) {
         if (!state.gasUrl) throw new Error('尚未設定 GAS 後端網址');
-        const qs = new URLSearchParams(paramsObj).toString();
+        const qs = new URLSearchParams(Object.assign({}, paramsObj, { _t: Date.now() })).toString();
         const url = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}${qs}`;
-        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       }
@@ -3088,7 +3088,20 @@ body:not(.admin-unlocked) .admin-only {
           attachments: Array.isArray(c.attachments) ? c.attachments : [],
           updatedAt: c.updatedAt || todayStr()
         }));
-        d.photos = Array.isArray(d.photos) ? d.photos : [];
+        const prevPhotoMap = Object.fromEntries(
+          ((state.data && state.data.photos) || []).filter((p) => p.driveId).map((p) => [p.driveId, p])
+        );
+        d.photos = (Array.isArray(d.photos) ? d.photos : []).map((p) => {
+          const cleanDriveName = (p.name || '').replace(/\.[^.]+$/, '');
+          const prev = p.driveId ? prevPhotoMap[p.driveId] : null;
+          const driveRenamed = Boolean(prev && prev.name && p.name && prev.name !== p.name);
+          const isOldAutoCaption = !p.caption || /^活動(紀錄|相片)\s*·/.test(p.caption);
+          const useDriveName = Boolean(cleanDriveName) && (driveRenamed || !p.customCaption || isOldAutoCaption);
+          return Object.assign({}, p, {
+            caption: useDriveName ? cleanDriveName : (p.caption || cleanDriveName),
+            customCaption: driveRenamed ? false : Boolean(p.customCaption)
+          });
+        });
         return d;
       }
 
@@ -4337,7 +4350,9 @@ body:not(.admin-unlocked) .admin-only {
           e.preventDefault();
           const p = state.data.photos.find((x) => x.id === $('peId').value);
           if (!p) return;
-          p.caption = $('peCaption').value.trim() || p.name;
+          const newCap = $('peCaption').value.trim();
+          p.caption = newCap || (p.name || '').replace(/\.[^.]+$/, '');
+          p.customCaption = Boolean(newCap && newCap !== (p.name || '').replace(/\.[^.]+$/, ''));
           p.date = $('peDate').value;
           p.competitionId = $('peComp').value;
           await persistData(true);
