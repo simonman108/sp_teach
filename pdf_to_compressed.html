@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF 壓縮工具 — 快速、安全、本地端處理</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PDF.js (用於讀取與渲染 PDF 頁面) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- pdf-lib (用於重新封裝與輸出壓縮後的 PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">PDF 壓縮工具</h1>
+                    <p class="text-xs text-slate-500">純瀏覽器本地運算</p>
+                </div>
+            </div>
+            <!-- 隱私安全徽章 -->
+            <div class="hidden sm:flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-3 py-1.5 rounded-full">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                <span>100% 本地處理・不上傳伺服器</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區域 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+        <!-- 標題與簡介 -->
+        <div class="text-center mb-8">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
+                輕鬆縮小 PDF 檔案體積
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+                將 PDF 拖曳至此處，自由選擇壓縮等級或自訂畫質，快速產出輕量版 PDF 並立即下載。
+            </p>
+        </div>
+
+        <!-- 系統訊息提示框 (取代原生 alert) -->
+        <div id="messageBox" class="hidden mb-6 rounded-xl p-4 border flex items-start gap-3 transition-all duration-200" role="alert">
+            <div id="messageIcon" class="shrink-0 mt-0.5"></div>
+            <div class="flex-1 text-sm" id="messageText"></div>
+            <button id="closeMessageBtn" type="button" class="shrink-0 p-1 rounded-lg opacity-70 hover:opacity-100 transition-opacity" aria-label="關閉提示">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 主卡片容器 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+
+            <!-- 步驟 1：檔案上傳區 -->
+            <section id="uploadSection" class="p-6 sm:p-10">
+                <div id="dropZone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/30 rounded-2xl p-8 sm:p-14 text-center cursor-pointer transition-all duration-200 group">
+                    <input type="file" id="fileInput" accept="application/pdf,.pdf" class="hidden">
+                    
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-indigo-100 transition-all duration-200">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                    </div>
+
+                    <p class="text-base sm:text-lg font-semibold text-slate-800 mb-1">
+                        點擊選擇 PDF 檔案，或將檔案拖曳至此
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-500 mb-5">
+                        支援標準 PDF 文件（特別適合含圖片、掃描件或簡報類型的 PDF）
+                    </p>
+
+                    <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium shadow-sm shadow-indigo-200 group-hover:bg-indigo-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        選擇 PDF 檔案
+                    </span>
+                </div>
+            </section>
+
+            <!-- 步驟 2：壓縮設定區 (上傳後顯示) -->
+            <section id="settingsSection" class="hidden p-6 sm:p-8 space-y-6">
+                
+                <!-- 已選檔案資訊列 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-xs">
+                            PDF
+                        </div>
+                        <div class="min-w-0">
+                            <h3 id="fileNameDisplay" class="text-sm sm:text-base font-semibold text-slate-900 truncate">document.pdf</h3>
+                            <div class="flex items-center gap-3 text-xs text-slate-500 mt-0.5">
+                                <span id="fileSizeDisplay">0 MB</span>
+                                <span>•</span>
+                                <span id="filePagesDisplay">讀取頁數中...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="changeFileBtn" type="button" class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                        更換檔案
+                    </button>
+                </div>
+
+                <!-- 壓縮模式選擇 -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-800 mb-3">選擇壓縮等級</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="presetGrid">
+                        <!-- 極致壓縮 -->
+                        <button type="button" data-preset="extreme" class="preset-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-sm text-slate-900">極致壓縮</span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">最小體積</span>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">大幅縮減檔案大小，畫質較低，適合 Email 附件或快速預覽。</p>
+                        </button>
+
+                        <!-- 推薦壓縮 -->
+                        <button type="button" data-preset="recommended" class="preset-card text-left p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 transition-all">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-sm text-indigo-950">推薦壓縮</span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">平衡首選</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">在清晰度與檔案體積之間取得最佳平衡，適合大多數文件。</p>
+                        </button>
+
+                        <!-- 高畫質壓縮 -->
+                        <button type="button" data-preset="high" class="preset-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-sm text-slate-900">高畫質壓縮</span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">清晰優先</span>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">保留較高解析度與細節，壓縮幅度較溫和，適合閱讀或列印。</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 進階自訂選項 (折疊面板) -->
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 overflow-hidden">
+                    <button id="toggleAdvancedBtn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100/70 transition-colors">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                            </svg>
+                            進階參數微調（畫質、解析度、灰階模式）
+                        </span>
+                        <svg id="advancedChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div id="advancedPanel" class="hidden px-4 pb-4 pt-2 border-t border-slate-200/70 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- JPEG 畫質滑桿 -->
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                    <label for="qualitySlider">圖片壓縮畫質</label>
+                                    <span id="qualityValue" class="text-indigo-600 font-semibold">65%</span>
+                                </div>
+                                <input type="range" id="qualitySlider" min="20" max="95" step="5" value="65" class="w-full accent-indigo-600 cursor-pointer">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-0.5">
+                                    <span>檔案更小 (20%)</span>
+                                    <span>畫質更佳 (95%)</span>
+                                </div>
+                            </div>
+
+                            <!-- 渲染解析度倍率滑桿 -->
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                    <label for="scaleSlider">頁面解析度倍率</label>
+                                    <span id="scaleValue" class="text-indigo-600 font-semibold">1.3x (~94 DPI)</span>
+                                </div>
+                                <input type="range" id="scaleSlider" min="0.7" max="2.0" step="0.1" value="1.3" class="w-full accent-indigo-600 cursor-pointer">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-0.5">
+                                    <span>低解析度 (0.7x)</span>
+                                    <span>高解析度 (2.0x)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 灰階模式開關 -->
+                        <label class="flex items-center gap-3 pt-1 cursor-pointer select-none">
+                            <input type="checkbox" id="grayscaleCheckbox" class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500 cursor-pointer">
+                            <div>
+                                <span class="text-xs sm:text-sm font-medium text-slate-800 block">轉換為黑白灰階模式</span>
+                                <span class="text-xs text-slate-500">移除色彩資訊，適合黑白文字掃描件，可進一步縮小檔案體積。</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 開始壓縮按鈕 -->
+                <div class="pt-2">
+                    <button id="compressBtn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm sm:text-base shadow-md shadow-indigo-200/80 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        開始壓縮 PDF
+                    </button>
+                </div>
+            </section>
+
+            <!-- 步驟 3：處理進度區 -->
+            <section id="progressSection" class="hidden p-8 sm:p-12 text-center space-y-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+
+                <div class="space-y-1">
+                    <h3 id="progressTitle" class="text-lg font-bold text-slate-900">正在壓縮您的 PDF...</h3>
+                    <p id="progressDetail" class="text-sm text-slate-500">準備處理中...</p>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="max-w-md mx-auto">
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs font-medium text-slate-500 mt-2">
+                        <span id="progressPageText">0 / 0 頁</span>
+                        <span id="progressPercentText">0%</span>
+                    </div>
+                </div>
+
+                <button id="cancelBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                    取消壓縮
+                </button>
+            </section>
+
+            <!-- 步驟 4：壓縮結果與下載區 -->
+            <section id="resultSection" class="hidden p-6 sm:p-8 space-y-6">
+                
+                <!-- 成功橫幅 -->
+                <div id="resultBanner" class="rounded-2xl p-5 sm:p-6 bg-emerald-50/80 border border-emerald-200/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 text-center sm:text-left">
+                        <div id="resultBadgeIcon" class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="resultHeadline" class="text-base sm:text-lg font-bold text-slate-900">壓縮完成！</h3>
+                            <p id="resultSubtext" class="text-xs sm:text-sm text-slate-600">您的 PDF 已成功縮小體積，現在可以下載。</p>
+                        </div>
+                    </div>
+                    <div id="savedPercentPill" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-base sm:text-lg shadow-sm shrink-0">
+                        -0%
+                    </div>
+                </div>
+
+                <!-- 檔案大小對比卡片 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                        <span class="text-xs font-medium text-slate-500 block mb-1">原始檔案大小</span>
+                        <span id="originalSizeResult" class="text-lg font-bold text-slate-700">0 MB</span>
+                    </div>
+                    <div class="hidden sm:flex justify-center text-slate-300">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200/80 text-center">
+                        <span class="text-xs font-medium text-indigo-600 block mb-1">壓縮後大小</span>
+                        <span id="compressedSizeResult" class="text-lg font-bold text-indigo-700">0 MB</span>
+                    </div>
+                </div>
+
+                <!-- 首頁畫質預覽 -->
+                <div class="rounded-xl border border-slate-200/80 p-4 bg-slate-50/50">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-700">第 1 頁壓縮效果預覽</span>
+                        <span class="text-[11px] text-slate-400">可確認文字是否清晰可讀</span>
+                    </div>
+                    <div class="flex justify-center bg-slate-200/50 rounded-lg p-3 max-h-64 overflow-hidden">
+                        <img id="previewImage" src="" alt="壓縮後首頁預覽" class="max-h-56 w-auto rounded shadow-sm object-contain bg-white">
+                    </div>
+                </div>
+
+                <!-- 操作按鈕列 -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                    <a id="downloadBtn" href="#" download="compressed.pdf" class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm sm:text-base shadow-md shadow-indigo-200/80 transition-all flex items-center justify-center gap-2 text-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        下載壓縮後的 PDF
+                    </a>
+                    <button id="recompressBtn" type="button" class="px-5 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition-colors">
+                        調整參數重壓
+                    </button>
+                    <button id="resetBtn" type="button" class="px-5 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition-colors">
+                        壓縮其他檔案
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- 底部使用說明與注意事項 -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-500">
+            <div class="bg-white/70 rounded-xl p-4 border border-slate-200/60">
+                <h4 class="font-semibold text-slate-700 mb-1">🔒 隱私無虞</h4>
+                <p class="leading-relaxed">所有壓縮過程皆於您的裝置記憶體中完成，檔案絕不會傳輸到任何外部伺服器。</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-slate-200/60">
+                <h4 class="font-semibold text-slate-700 mb-1">⚡ 壓縮原理</h4>
+                <p class="leading-relaxed">透過重新渲染頁面並採用高效 JPEG 壓縮封裝，對含大量圖片或掃描件的 PDF 效果最為顯著。</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-slate-200/60">
+                <h4 class="font-semibold text-slate-700 mb-1">💡 小提醒</h4>
+                <p class="leading-relaxed">壓縮後的頁面會轉為圖片格式（文字將無法選取）。若原檔已極小（如純文字檔），建議調低倍率或使用灰階。</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200/60 mt-auto">
+        PDF 檔案壓縮工具 • 支援桌面與行動裝置瀏覽器
+    </footer>
+
+    <!-- 核心 JavaScript 邏輯 -->
+    <script>
+        (function () {
+            'use strict';
+
+            // 設定 PDF.js Worker 路徑
+            if (window.pdfjsLib) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+
+            // ==========================================
+            // 狀態管理變數
+            // ==========================================
+            let currentFile = null;
+            let currentPdfBuffer = null;
+            let totalPages = 0;
+            let isCompressing = false;
+            let cancelRequested = false;
+            let compressedBlobUrl = null;
+
+            // 預設壓縮等級設定表
+            const PRESETS = {
+                extreme: { quality: 45, scale: 1.0 },
+                recommended: { quality: 65, scale: 1.3 },
+                high: { quality: 82, scale: 1.7 }
+            };
+
+            // ==========================================
+            // DOM 元素參考
+            // ==========================================
+            const uploadSection = document.getElementById('uploadSection');
+            const settingsSection = document.getElementById('settingsSection');
+            const progressSection = document.getElementById('progressSection');
+            const resultSection = document.getElementById('resultSection');
+
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const changeFileBtn = document.getElementById('changeFileBtn');
+
+            const fileNameDisplay = document.getElementById('fileNameDisplay');
+            const fileSizeDisplay = document.getElementById('fileSizeDisplay');
+            const filePagesDisplay = document.getElementById('filePagesDisplay');
+
+            const presetCards = document.querySelectorAll('.preset-card');
+            const toggleAdvancedBtn = document.getElementById('toggleAdvancedBtn');
+            const advancedPanel = document.getElementById('advancedPanel');
+            const advancedChevron = document.getElementById('advancedChevron');
+
+            const qualitySlider = document.getElementById('qualitySlider');
+            const qualityValue = document.getElementById('qualityValue');
+            const scaleSlider = document.getElementById('scaleSlider');
+            const scaleValue = document.getElementById('scaleValue');
+            const grayscaleCheckbox = document.getElementById('grayscaleCheckbox');
+
+            const compressBtn = document.getElementById('compressBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+
+            const progressTitle = document.getElementById('progressTitle');
+            const progressDetail = document.getElementById('progressDetail');
+            const progressBar = document.getElementById('progressBar');
+            const progressPageText = document.getElementById('progressPageText');
+            const progressPercentText = document.getElementById('progressPercentText');
+
+            const resultBanner = document.getElementById('resultBanner');
+            const resultBadgeIcon = document.getElementById('resultBadgeIcon');
+            const resultHeadline = document.getElementById('resultHeadline');
+            const resultSubtext = document.getElementById('resultSubtext');
+            const savedPercentPill = document.getElementById('savedPercentPill');
+            const originalSizeResult = document.getElementById('originalSizeResult');
+            const compressedSizeResult = document.getElementById('compressedSizeResult');
+            const previewImage = document.getElementById('previewImage');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const recompressBtn = document.getElementById('recompressBtn');
+            const resetBtn = document.getElementById('resetBtn');
+
+            const messageBox = document.getElementById('messageBox');
+            const messageIcon = document.getElementById('messageIcon');
+            const messageText = document.getElementById('messageText');
+            const closeMessageBtn = document.getElementById('closeMessageBtn');
+
+            // ==========================================
+            // 工具函式
+            // ==========================================
+
+            /**
+             * 將位元組數格式化為易讀的檔案大小字串
+             * @param {number} bytes
+             * @returns {string}
+             */
+            function formatBytes(bytes) {
+                if (bytes === 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            /**
+             * 顯示頂部訊息提示框
+             * @param {string} text 訊息文字
+             * @param {'error'|'warning'|'info'} type 提示類型
+             */
+            function showMessage(text, type = 'error') {
+                messageBox.classList.remove(
+                    'hidden',
+                    'bg-rose-50', 'border-rose-200', 'text-rose-800',
+                    'bg-amber-50', 'border-amber-200', 'text-amber-800',
+                    'bg-indigo-50', 'border-indigo-200', 'text-indigo-800'
+                );
+
+                if (type === 'error') {
+                    messageBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                    messageIcon.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                } else if (type === 'warning') {
+                    messageBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                    messageIcon.innerHTML = `<svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                } else {
+                    messageBox.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+                    messageIcon.innerHTML = `<svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                }
+
+                messageText.textContent = text;
+            }
+
+            /**
+             * 隱藏訊息提示框
+             */
+            function hideMessage() {
+                messageBox.classList.add('hidden');
+            }
+
+            /**
+             * 切換顯示的步驟區塊
+             * @param {'upload'|'settings'|'progress'|'result'} step
+             */
+            function showStep(step) {
+                uploadSection.classList.toggle('hidden', step !== 'upload');
+                settingsSection.classList.toggle('hidden', step !== 'settings');
+                progressSection.classList.toggle('hidden', step !== 'progress');
+                resultSection.classList.toggle('hidden', step !== 'result');
+            }
+
+            /**
+             * 更新進階滑桿數值顯示
+             */
+            function updateSliderLabels() {
+                const q = parseInt(qualitySlider.value, 10);
+                const s = parseFloat(scaleSlider.value);
+                const approxDpi = Math.round(72 * s);
+                qualityValue.textContent = `${q}%`;
+                scaleValue.textContent = `${s.toFixed(1)}x (~${approxDpi} DPI)`;
+            }
+
+            /**
+             * 設定選中的預設壓縮卡片樣式
+             * @param {string|null} activePreset
+             */
+            function setActivePresetUI(activePreset) {
+                presetCards.forEach(card => {
+                    const isSelected = card.dataset.preset === activePreset;
+                    if (isSelected) {
+                        card.classList.remove('border-slate-200', 'bg-white');
+                        card.classList.add('border-indigo-600', 'bg-indigo-50/40');
+                    } else {
+                        card.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+                        card.classList.add('border-slate-200', 'bg-white');
+                    }
+                });
+            }
+
+            /**
+             * 釋放舊的下載 Blob URL，避免記憶體洩漏
+             */
+            function revokeDownloadUrl() {
+                if (compressedBlobUrl) {
+                    URL.revokeObjectURL(compressedBlobUrl);
+                    compressedBlobUrl = null;
+                }
+            }
+
+            /**
+             * 將 Canvas 內容轉為灰階
+             * @param {CanvasRenderingContext2D} ctx
+             * @param {number} width
+             * @param {number} height
+             */
+            function applyGrayscale(ctx, width, height) {
+                const imageData = ctx.getImageData(0, 0, width, height);
+                const data = imageData.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    // 標準亮度權重公式
+                    const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                    data[i] = gray;
+                    data[i + 1] = gray;
+                    data[i + 2] = gray;
+                }
+                ctx.putImageData(imageData, 0, 0);
+            }
+
+            /**
+             * 將 Canvas 轉換為 JPEG 的 ArrayBuffer
+             * @param {HTMLCanvasElement} canvas
+             * @param {number} quality 0.1 ~ 1.0
+             * @returns {Promise<{arrayBuffer: ArrayBuffer, dataUrl: string|null}>}
+             */
+            function canvasToJpegBytes(canvas, quality, needPreview = false) {
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob(async (blob) => {
+                        if (!blob) {
+                            reject(new Error('無法將頁面轉換為圖片格式'));
+                            return;
+                        }
+                        try {
+                            const arrayBuffer = await blob.arrayBuffer();
+                            const dataUrl = needPreview ? URL.createObjectURL(blob) : null;
+                            resolve({ arrayBuffer, dataUrl });
+                        } catch (err) {
+                            reject(err);
+                        }
+                    }, 'image/jpeg', quality);
+                });
+            }
+
+            // ==========================================
+            // 檔案載入處理
+            // ==========================================
+
+            /**
+             * 處理使用者選擇或拖曳的檔案
+             * @param {File} file
+             */
+            async function handleFileSelect(file) {
+                hideMessage();
+
+                if (!file) return;
+
+                // 檢查檔案類型
+                const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                if (!isPdf) {
+                    showMessage('請選擇有效的 PDF 檔案（副檔名需為 .pdf）。', 'error');
+                    return;
+                }
+
+                // 檢查外部函式庫是否正確載入
+                if (!window.pdfjsLib || !window.PDFLib) {
+                    showMessage('PDF 處理函式庫尚未載入完成，請檢查網路連線後重新整理頁面。', 'error');
+                    return;
+                }
+
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+
+                    // 使用 PDF.js 預先驗證檔案是否可讀取並取得頁數
+                    // 複製一份 Uint8Array 傳給 pdf.js，避免原 buffer 被 worker detached
+                    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) });
+                    const pdfDoc = await loadingTask.promise;
+
+                    currentFile = file;
+                    currentPdfBuffer = arrayBuffer;
+                    totalPages = pdfDoc.numPages;
+
+                    // 釋放預檢用文件資源
+                    await pdfDoc.destroy();
+
+                    // 更新 UI 資訊
+                    fileNameDisplay.textContent = file.name;
+                    fileSizeDisplay.textContent = formatBytes(file.size);
+                    filePagesDisplay.textContent = `共 ${totalPages} 頁`;
+
+                    showStep('settings');
+                } catch (error) {
+                    console.error('PDF 讀取錯誤:', error);
+                    if (error && error.name === 'PasswordException') {
+                        showMessage('此 PDF 檔案受密碼保護，請先移除密碼保護後再進行壓縮。', 'error');
+                    } else {
+                        showMessage('無法讀取此 PDF 檔案，檔案可能已損毀或格式不受支援。', 'error');
+                    }
+                } finally {
+                    // 清空 input 值以允許重複選取同一檔案
+                    fileInput.value = '';
+                }
+            }
+
+            // ==========================================
+            // 核心 PDF 壓縮流程
+            // ==========================================
+            async function startCompression() {
+                if (!currentFile || !currentPdfBuffer || isCompressing) return;
+
+                hideMessage();
+                revokeDownloadUrl();
+
+                isCompressing = true;
+                cancelRequested = false;
+
+                const quality = parseInt(qualitySlider.value, 10) / 100;
+                const renderScale = parseFloat(scaleSlider.value);
+                const useGrayscale = grayscaleCheckbox.checked;
+
+                // 初始化進度條畫面
+                progressTitle.textContent = '正在壓縮您的 PDF...';
+                progressDetail.textContent = '正在解析文件結構...';
+                progressBar.style.width = '0%';
+                progressPageText.textContent = `0 / ${totalPages} 頁`;
+                progressPercentText.textContent = '0%';
+                showStep('progress');
+
+                let srcPdf = null;
+                let previewUrl = null;
+
+                try {
+                    // 1. 載入來源 PDF
+                    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(currentPdfBuffer.slice(0)) });
+                    srcPdf = await loadingTask.promise;
+
+                    // 2. 建立全新的目標 PDF 文件 (使用 pdf-lib)
+                    const outPdf = await PDFLib.PDFDocument.create();
+
+                    // 建立共用的離屏 Canvas
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d', { willReadFrequently: useGrayscale });
+
+                    // 3. 逐頁渲染並壓縮嵌入
+                    for (let pageNum = 1; pageNum <= srcPdf.numPages; pageNum++) {
+                        if (cancelRequested) {
+                            throw new Error('USER_CANCELLED');
+                        }
+
+                        progressDetail.textContent = `正在處理第 ${pageNum} 頁，共 ${srcPdf.numPages} 頁...`;
+
+                        const page = await srcPdf.getPage(pageNum);
+
+                        // 取得原始 1:1 尺寸 (點 / pt)，確保輸出 PDF 的紙張大小與方向不變
+                        const origViewport = page.getViewport({ scale: 1.0 });
+                        // 取得壓縮渲染尺寸
+                        const renderViewport = page.getViewport({ scale: renderScale });
+
+                        canvas.width = Math.max(1, Math.floor(renderViewport.width));
+                        canvas.height = Math.max(1, Math.floor(renderViewport.height));
+
+                        // 填充白色背景（防止透明背景在轉成 JPEG 時變黑）
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        // 渲染 PDF 頁面至 Canvas
+                        await page.render({
+                            canvasContext: ctx,
+                            viewport: renderViewport
+                        }).promise;
+
+                        // 若開啟灰階模式則轉換色彩
+                        if (useGrayscale) {
+                            applyGrayscale(ctx, canvas.width, canvas.height);
+                        }
+
+                        // 轉為 JPEG 位元組 (第 1 頁額外產生預覽圖)
+                        const { arrayBuffer: jpgBytes, dataUrl } = await canvasToJpegBytes(
+                            canvas,
+                            quality,
+                            pageNum === 1
+                        );
+
+                        if (pageNum === 1 && dataUrl) {
+                            previewUrl = dataUrl;
+                        }
+
+                        // 嵌入至目標 PDF 並繪製滿版
+                        const embeddedJpg = await outPdf.embedJpg(jpgBytes);
+                        const newPage = outPdf.addPage([origViewport.width, origViewport.height]);
+                        newPage.drawImage(embeddedJpg, {
+                            x: 0,
+                            y: 0,
+                            width: origViewport.width,
+                            height: origViewport.height
+                        });
+
+                        // 清理單頁資源
+                        page.cleanup();
+
+                        // 更新進度條
+                        const percent = Math.round((pageNum / srcPdf.numPages) * 92);
+                        progressBar.style.width = `${percent}%`;
+                        progressPageText.textContent = `${pageNum} / ${srcPdf.numPages} 頁`;
+                        progressPercentText.textContent = `${percent}%`;
+
+                        // 短暫讓出主執行緒，讓 UI 保持流暢並能即時回應取消按鈕
+                        await new Promise(resolve => setTimeout(resolve, 15));
+                    }
+
+                    // 釋放 Canvas 記憶體
+                    canvas.width = 0;
+                    canvas.height = 0;
+
+                    if (cancelRequested) {
+                        throw new Error('USER_CANCELLED');
+                    }
+
+                    // 4. 封裝輸出最終 PDF (啟用 Object Streams 進一步節省結構空間)
+                    progressTitle.textContent = '正在封裝檔案...';
+                    progressDetail.textContent = '即將完成，請稍候...';
+                    progressBar.style.width = '96%';
+                    progressPercentText.textContent = '96%';
+
+                    const compressedBytes = await outPdf.save({ useObjectStreams: true });
+                    const compressedBlob = new Blob([compressedBytes], { type: 'application/pdf' });
+                    compressedBlobUrl = URL.createObjectURL(compressedBlob);
+
+                    progressBar.style.width = '100%';
+                    progressPercentText.textContent = '100%';
+
+                    // 5. 顯示結果畫面
+                    renderResultUI(currentFile.size, compressedBlob.size, previewUrl);
+                    showStep('result');
+
+                } catch (error) {
+                    if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+                    if (error && error.message === 'USER_CANCELLED') {
+                        showMessage('已取消壓縮作業，您可以重新調整參數或更換檔案。', 'info');
+                        showStep('settings');
+                    } else {
+                        console.error('壓縮過程發生錯誤:', error);
+                        showMessage('壓縮過程發生錯誤，可能是檔案過大導致瀏覽器記憶體不足，建議調低解析度倍率後重試。', 'error');
+                        showStep('settings');
+                    }
+                } finally {
+                    if (srcPdf) {
+                        try { await srcPdf.destroy(); } catch (_) {}
+                    }
+                    isCompressing = false;
+                }
+            }
+
+            /**
+             * 渲染壓縮完成後的統計資訊與下載連結
+             * @param {number} originalSize
+             * @param {number} compressedSize
+             * @param {string|null} previewUrl
+             */
+            function renderResultUI(originalSize, compressedSize, previewUrl) {
+                originalSizeResult.textContent = formatBytes(originalSize);
+                compressedSizeResult.textContent = formatBytes(compressedSize);
+
+                const diff = originalSize - compressedSize;
+                const percentChange = ((diff / originalSize) * 100);
+
+                // 設定輸出檔名 (例如：報告.pdf -> 報告_compressed.pdf)
+                const baseName = currentFile.name.replace(/\.pdf$/i, '');
+                downloadBtn.href = compressedBlobUrl;
+                downloadBtn.download = `${baseName}_compressed.pdf`;
+
+                // 釋放舊的預覽圖並設定新預覽圖
+                if (previewImage.dataset.blobUrl) {
+                    URL.revokeObjectURL(previewImage.dataset.blobUrl);
+                }
+                if (previewUrl) {
+                    previewImage.src = previewUrl;
+                    previewImage.dataset.blobUrl = previewUrl;
+                }
+
+                // 判斷是否成功縮小體積，動態調整結果橫幅樣式
+                if (diff > 0) {
+                    resultBanner.className = 'rounded-2xl p-5 sm:p-6 bg-emerald-50/80 border border-emerald-200/70 flex flex-col sm:flex-row items-center justify-between gap-4';
+                    resultBadgeIcon.className = 'w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0';
+                    resultBadgeIcon.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>`;
+                    resultHeadline.textContent = '壓縮完成！';
+                    resultSubtext.textContent = `已為您節省 ${formatBytes(diff)} 的儲存空間。`;
+                    savedPercentPill.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-base sm:text-lg shadow-sm shrink-0';
+                    savedPercentPill.textContent = `減少 ${percentChange.toFixed(1)}%`;
+                } else {
+                    // 若原檔為極精簡的純文字向量 PDF，轉圖後可能反而略大，給予友善提示
+                    resultBanner.className = 'rounded-2xl p-5 sm:p-6 bg-amber-50/90 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4';
+                    resultBadgeIcon.className = 'w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0';
+                    resultBadgeIcon.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                    resultHeadline.textContent = '檔案已處理（體積未縮小）';
+                    resultSubtext.textContent = '原始檔案已高度最佳化（可能以純文字為主）。建議點擊「調整參數重壓」選擇極致壓縮或開啟灰階模式。';
+                    savedPercentPill.className = 'px-4 py-2 rounded-xl bg-amber-500 text-white font-bold text-base sm:text-lg shadow-sm shrink-0';
+                    savedPercentPill.textContent = `+${Math.abs(percentChange).toFixed(1)}%`;
+                }
+            }
+
+            /**
+             * 重設所有狀態回到上傳畫面
+             */
+            function resetAll() {
+                hideMessage();
+                revokeDownloadUrl();
+                if (previewImage.dataset.blobUrl) {
+                    URL.revokeObjectURL(previewImage.dataset.blobUrl);
+                    previewImage.dataset.blobUrl = '';
+                    previewImage.src = '';
+                }
+                currentFile = null;
+                currentPdfBuffer = null;
+                totalPages = 0;
+                showStep('upload');
+            }
+
+            // ==========================================
+            // 事件監聽綁定
+            // ==========================================
+
+            // 點擊上傳區觸發檔案選擇
+            dropZone.addEventListener('click', () => fileInput.click());
+
+            // 檔案選擇變更事件
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            // 拖曳上傳互動樣式與事件
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('border-indigo-500', 'bg-indigo-50/70');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/70');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer && e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            // 更換檔案按鈕
+            changeFileBtn.addEventListener('click', () => fileInput.click());
+
+            // 預設壓縮等級卡片點擊
+            presetCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const presetKey = card.dataset.preset;
+                    const preset = PRESETS[presetKey];
+                    if (!preset) return;
+
+                    qualitySlider.value = preset.quality;
+                    scaleSlider.value = preset.scale;
+                    updateSliderLabels();
+                    setActivePresetUI(presetKey);
+                });
+            });
+
+            // 進階面板展開／收合
+            toggleAdvancedBtn.addEventListener('click', () => {
+                const isHidden = advancedPanel.classList.toggle('hidden');
+                advancedChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+            });
+
+            // 滑桿手動微調時更新數值並取消預設卡片選中狀態
+            qualitySlider.addEventListener('input', () => {
+                updateSliderLabels();
+                setActivePresetUI(null);
+            });
+
+            scaleSlider.addEventListener('input', () => {
+                updateSliderLabels();
+                setActivePresetUI(null);
+            });
+
+            // 開始壓縮與取消壓縮
+            compressBtn.addEventListener('click', startCompression);
+            cancelBtn.addEventListener('click', () => {
+                cancelRequested = true;
+                progressDetail.textContent = '正在取消作業...';
+            });
+
+            // 結果頁操作按鈕
+            recompressBtn.addEventListener('click', () => {
+                hideMessage();
+                showStep('settings');
+            });
+
+            resetBtn.addEventListener('click', resetAll);
+            closeMessageBtn.addEventListener('click', hideMessage);
+
+            // 初始化滑桿文字
+            updateSliderLabels();
+        })();
+    </script>
+</body>
+</html>
