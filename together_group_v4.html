@@ -2023,6 +2023,54 @@ body:not(.admin-unlocked) .admin-only {
   color: var(--brand);
 }
 
+/* ==================== Upload Progress Bar ==================== */
+
+.upload-progress-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  border: 1px solid #bfe0ce;
+  display: none;
+}
+
+.upload-progress-box.active {
+  display: block;
+  animation: fadeUp 0.18s ease;
+}
+
+.upload-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+  margin-bottom: 8px;
+}
+
+.upload-progress-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(27, 104, 76, 0.16);
+  overflow: hidden;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand) 0%, #44b588 100%);
+  transition: width 0.15s linear;
+}
+
 .footer {
   text-align: center;
   padding: 32px 20px 46px;
@@ -2534,8 +2582,17 @@ body:not(.admin-unlocked) .admin-only {
               </svg>
             </div>
             <strong>拖放比賽資料到這裡，或點擊選擇檔案</strong>
-            <span>支援 PDF、Word、PPT、Excel、圖片、ZIP（單檔建議 10MB 內）</span>
+            <span>支援 PDF、Word、PPT、Excel、影片、圖片、ZIP 等格式（單檔最高 200MB）</span>
             <input type="file" id="attachFileInput" multiple hidden />
+          </div>
+          <div class="upload-progress-box" id="attachProgressBox">
+            <div class="upload-progress-head">
+              <span class="upload-progress-name" id="attachProgressName">準備上傳...</span>
+              <span id="attachProgressPct">0%</span>
+            </div>
+            <div class="upload-progress-bar">
+              <div class="upload-progress-fill" id="attachProgressFill"></div>
+            </div>
           </div>
         </div>
 
@@ -3719,8 +3776,17 @@ body:not(.admin-unlocked) .admin-only {
           <div class="detail-section">
             <div class="detail-section-head">
               <h4>📎 已上傳比賽資料與附件 (${atts.length})</h4>
-              <button class="btn btn-soft btn-sm admin-only" type="button" id="detailUploadAttBtn">+ 上傳檔案</button>
+              <button class="btn btn-soft btn-sm admin-only" type="button" id="detailUploadAttBtn">+ 上傳檔案（最高 200MB）</button>
               <input type="file" id="detailAttInput" multiple hidden />
+            </div>
+            <div class="upload-progress-box" id="detailAttachProgressBox">
+              <div class="upload-progress-head">
+                <span class="upload-progress-name" id="detailAttachProgressName">準備上傳...</span>
+                <span id="detailAttachProgressPct">0%</span>
+              </div>
+              <div class="upload-progress-bar">
+                <div class="upload-progress-fill" id="detailAttachProgressFill"></div>
+              </div>
             </div>
             ${atts.length === 0 ? `<div style="font-size:13.5px; color:var(--ink-3);">尚未上傳章程、簡報或作品檔案。</div>` :
               `<div class="attachment-list">` + atts.map((a) => {
@@ -3925,57 +3991,150 @@ body:not(.admin-unlocked) .admin-only {
         }
       }
 
+      function putFileToDriveResumable(uploadUrl, file, onProgress) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('PUT', uploadUrl, true);
+          xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable && typeof onProgress === 'function') {
+              onProgress(ev.loaded, ev.total);
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try { resolve(JSON.parse(xhr.responseText || '{}')); }
+              catch (_) { resolve({}); }
+            } else {
+              reject(new Error(`Google Drive 直傳失敗 (HTTP ${xhr.status})`));
+            }
+          };
+          xhr.onerror = () => reject(new Error('網路中斷或瀏覽器 CORS 限制（請確認透過 GitHub Pages https:// 網址開啟並已更新 GAS 部署版本）'));
+          xhr.send(file);
+        });
+      }
+
+      function setAttachProgress(active, label, pct) {
+        const pairs = [
+          ['attachProgressBox', 'attachProgressName', 'attachProgressPct', 'attachProgressFill'],
+          ['detailAttachProgressBox', 'detailAttachProgressName', 'detailAttachProgressPct', 'detailAttachProgressFill']
+        ];
+        for (const [boxId, nameId, pctId, fillId] of pairs) {
+          const box = $(boxId);
+          if (!box) continue;
+          box.classList.toggle('active', Boolean(active));
+          if (active) {
+            if ($(nameId)) $(nameId).textContent = label || '上傳中...';
+            const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
+            if ($(pctId)) $(pctId).textContent = `${clamped}%`;
+            if ($(fillId)) $(fillId).style.width = `${clamped}%`;
+          }
+        }
+      }
+
       async function handleAttachmentUpload(compId, files) {
+        const MAX_BYTES = 200 * 1024 * 1024; // 200MB
+        const DIRECT_THRESHOLD = 8 * 1024 * 1024; // >8MB 走 Google Drive 續傳直傳
         const comp = state.data.competitions.find((c) => c.id === compId);
         if (!comp) { showToast('請先選擇所屬比賽項目', 'error'); return; }
         const arr = Array.from(files || []);
         if (arr.length === 0) return;
 
-        showToast(`正在上傳 ${arr.length} 份比賽檔案...`);
+        showToast(`準備上傳 ${arr.length} 份比賽檔案...`);
         let count = 0;
 
-        for (const file of arr) {
-          if (file.size > 12 * 1024 * 1024) {
-            showToast(`${file.name} 超過 12MB 雲端上傳上限，已略過`, 'error');
-            continue;
-          }
-          try {
-            const dataUrl = await readFileAsDataUrl(file);
-            if (state.gasUrl) {
-              const res = await gasPost({
-                action: 'uploadAttachment',
-                competitionId: comp.id,
-                filename: file.name,
-                mimeType: file.type || 'application/octet-stream',
-                base64: dataUrl
-              });
-              if (res.attachment) {
-                comp.attachments.push(res.attachment);
+        try {
+          for (let i = 0; i < arr.length; i++) {
+            const file = arr[i];
+            if (file.size > MAX_BYTES) {
+              showToast(`${file.name} 超過 200MB 上限，已略過`, 'error');
+              continue;
+            }
+            const prefix = arr.length > 1 ? `[${i + 1}/${arr.length}] ` : '';
+            try {
+              if (state.gasUrl) {
+                const canUseResumable = file.size > DIRECT_THRESHOLD || /^https?:$/i.test(location.protocol);
+                if (file.size > DIRECT_THRESHOLD) {
+                  setAttachProgress(true, `${prefix}建立雲端通道：${file.name} (${formatBytes(file.size)})`, 3);
+                  const initRes = await gasPost({
+                    action: 'initResumableUpload',
+                    competitionId: comp.id,
+                    filename: file.name,
+                    mimeType: file.type || 'application/octet-stream',
+                    size: file.size,
+                    origin: location.origin
+                  });
+                  if (!initRes || !initRes.uploadUrl) {
+                    throw new Error('GAS 未回傳大檔上傳網址，請確認 GAS Code.gs 已更新並建立新版本部署');
+                  }
+                  const uploadedMeta = await putFileToDriveResumable(initRes.uploadUrl, file, (loaded, total) => {
+                    const pct = total ? (loaded / total) * 92 + 5 : 50;
+                    setAttachProgress(true, `${prefix}上傳中：${file.name} (${formatBytes(loaded)} / ${formatBytes(total)})`, pct);
+                  });
+                  if (!uploadedMeta || !uploadedMeta.id) {
+                    throw new Error('Google Drive 未回傳檔案 ID');
+                  }
+                  setAttachProgress(true, `${prefix}寫入比賽紀錄：${file.name}`, 98);
+                  const finRes = await gasPost({
+                    action: 'finalizeAttachment',
+                    fileId: uploadedMeta.id,
+                    mimeType: file.type || 'application/octet-stream'
+                  });
+                  if (finRes && finRes.attachment) {
+                    comp.attachments.push(finRes.attachment);
+                    count++;
+                  }
+                } else {
+                  setAttachProgress(true, `${prefix}上傳中：${file.name} (${formatBytes(file.size)})`, 35);
+                  const dataUrl = await readFileAsDataUrl(file);
+                  const res = await gasPost({
+                    action: 'uploadAttachment',
+                    competitionId: comp.id,
+                    filename: file.name,
+                    mimeType: file.type || 'application/octet-stream',
+                    base64: dataUrl
+                  });
+                  if (res && res.attachment) {
+                    comp.attachments.push(res.attachment);
+                    count++;
+                  }
+                }
+              } else {
+                if (file.size > 25 * 1024 * 1024) {
+                  showToast(`未連結 GAS 時無法暫存超過 25MB 的檔案：${file.name}`, 'error');
+                  continue;
+                }
+                const dataUrl = await readFileAsDataUrl(file);
+                comp.attachments.push({
+                  id: uid('att'),
+                  driveId: '',
+                  name: file.name,
+                  mimeType: file.type || 'application/octet-stream',
+                  size: file.size,
+                  url: dataUrl,
+                  uploadedAt: todayStr()
+                });
                 count++;
               }
-            } else {
-              comp.attachments.push({
-                id: uid('att'),
-                driveId: '',
-                name: file.name,
-                mimeType: file.type || 'application/octet-stream',
-                size: file.size,
-                url: dataUrl,
-                uploadedAt: todayStr()
-              });
-              count++;
+            } catch (err) {
+              console.error(err);
+              const msg = String(err.message || err);
+              if (msg.includes('initResumableUpload')) {
+                showToast('請先更新 Google Apps Script (Code.gs) 並建立新版本部署，才能上傳超過 8MB 的大檔！', 'error');
+              } else {
+                showToast(`檔案 ${file.name} 上傳失敗：${msg}`, 'error');
+              }
             }
-          } catch (err) {
-            console.error(err);
-            showToast(`檔案 ${file.name} 上傳失敗：${err.message}`, 'error');
           }
+        } finally {
+          setAttachProgress(false);
         }
 
         if (count > 0) {
           comp.updatedAt = todayStr();
           await persistData(true);
           renderAll();
-          showToast(`已上傳 ${count} 份資料至「${comp.title}」！`, 'success');
+          showToast(`已成功上傳 ${count} 份資料至「${comp.title}」！`, 'success');
         }
       }
 
@@ -3983,6 +4142,12 @@ body:not(.admin-unlocked) .admin-only {
         if (!att) return;
         if (att.url && att.url.startsWith('data:')) {
           downloadDataUrl(att.url, att.name);
+          return;
+        }
+        // 超過 12MB 的大檔直接開啟 Google Drive 下載／預覽頁，避免受 GAS 記憶體上限影響
+        if (att.driveId && Number(att.size) > 12 * 1024 * 1024) {
+          showToast('大檔案將直接於 Google Drive 開啟預覽／下載');
+          window.open(att.driveLink || `https://drive.google.com/file/d/${att.driveId}/view`, '_blank', 'noopener');
           return;
         }
         if (att.driveId && state.gasUrl) {
