@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python 一級考試模擬測驗</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== 頂部導覽與進度條（測驗中顯示） ==================== -->
+    <header id="exam-header" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- 測驗標題 -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Python 軟體編程等級考試（一級）模擬測驗</h1>
+                        <p id="header-student-info" class="text-xs text-slate-500">考生：F5A_01</p>
+                    </div>
+                </div>
+
+                <!-- 計時器與交卷按鈕 -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div id="timer-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-mono font-semibold text-sm sm:text-base border border-slate-200 transition-colors">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="timer-display">20:00</span>
+                    </div>
+                    <button id="btn-open-submit" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-semibold shadow-sm transition">
+                        提交試卷
+                    </button>
+                </div>
+            </div>
+
+            <!-- 答題進度條 -->
+            <div class="mt-3">
+                <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+                    <span>答題進度：<strong id="progress-count" class="text-indigo-600">0 / 25</strong> 題</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主要內容容器 ==================== -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1. 開始畫面 (Start Screen) -->
+        <section id="start-screen" class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- 頂部視覺橫幅 -->
+                <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-600 px-6 sm:px-8 py-8 text-white">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-semibold tracking-wide mb-3 backdrop-blur-sm">
+                        中國電子學會 · 全國青少年軟體編程等級考試
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Python 一級模擬考試系統</h2>
+                    <p class="mt-2 text-blue-100 text-sm sm:text-base">
+                        涵蓋 Python 基礎語法、變數與資料型別、輸入輸出、運算子優先順序、邏輯運算及 Turtle 繪圖等一級核心考點。
+                    </p>
+                </div>
+
+                <!-- 測驗資訊與考生資料 -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- 資訊卡片網格 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500">測驗時間</p>
+                            <p class="text-lg font-bold text-slate-900 mt-0.5">20 分鐘</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500">題目總數</p>
+                            <p class="text-lg font-bold text-slate-900 mt-0.5">25 題</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500">試卷滿分</p>
+                            <p class="text-lg font-bold text-slate-900 mt-0.5">100 分</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500">及格標準</p>
+                            <p class="text-lg font-bold text-emerald-600 mt-0.5">60 分</p>
+                        </div>
+                    </div>
+
+                    <!-- 題型說明 -->
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-sm text-indigo-900 space-y-1.5">
+                        <p class="font-semibold flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            試卷結構與計分規則
+                        </p>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-indigo-800/90 space-y-1">
+                            <li><strong>單選題（10 題）</strong>：每題 2 分，共 20 分。</li>
+                            <li><strong>多選題（5 題）</strong>：每題 4 分，共 20 分（須完全正確方可得分）。</li>
+                            <li><strong>判斷題（5 題）</strong>：每題 2 分，共 10 分。</li>
+                            <li><strong>編程題（5 題，第 21～25 題）</strong>：每題 10 分，共 50 分（佔總分 50%，系統自動評分）。</li>
+                            <li>提交試卷後可立即查看分數與詳細解析，並下載答題紙 <code id="preview-filename" class="px-1.5 py-0.5 rounded bg-white text-indigo-700 font-mono text-xs">F5A_01_simTest.json</code>。</li>
+                        </ul>
+                    </div>
+
+                    <!-- 考生資訊選擇（只需填選班別與學號） -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="select-class" class="block text-xs font-semibold text-slate-700 mb-1.5">班別</label>
+                            <select id="select-class"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium transition">
+                                <option value="F5A">F5A</option>
+                                <option value="F5B">F5B</option>
+                                <option value="F5C">F5C</option>
+                                <option value="F5D">F5D</option>
+                                <option value="F5E">F5E</option>
+                                <option value="F5F">F5F</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="select-student-no" class="block text-xs font-semibold text-slate-700 mb-1.5">學號（1～40）</label>
+                            <select id="select-student-no"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium transition">
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 開始按鈕 -->
+                    <button id="btn-start-exam" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <span>開始模擬測驗</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 測驗作答畫面 (Exam Screen) -->
+        <section id="exam-screen" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 左側：題目卡片 -->
+            <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <!-- 題目標籤列 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span id="q-number-badge" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-bold">第 1 / 25 題</span>
+                        <span id="q-type-badge" class="px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-semibold">單選題</span>
+                        <span id="q-score-badge" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-medium">2 分</span>
+                    </div>
+                    <button id="btn-flag-question" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                        </svg>
+                        <span id="flag-text">標記覆核</span>
+                    </button>
+                </div>
+
+                <!-- 題目文字與作答提示 -->
+                <div class="mt-5">
+                    <h3 id="q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed whitespace-pre-line"></h3>
+                    <p id="q-hint" class="hidden mt-2 text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-2 rounded-xl"></p>
+                </div>
+
+                <!-- 題目輔助程式碼區塊 -->
+                <div id="q-code-container" class="hidden mt-4 rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 overflow-x-auto border border-slate-800 shadow-inner">
+                    <div class="flex items-center gap-1.5 mb-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span class="ml-2 text-[11px] font-mono text-slate-400">Python 參考程式</span>
+                    </div>
+                    <pre class="font-mono text-sm leading-relaxed"><code id="q-code-text"></code></pre>
+                </div>
+
+                <!-- 選項列表（單選/多選/判斷） -->
+                <div id="q-options" class="mt-6 space-y-3"></div>
+
+                <!-- 編程題作答區（OnlineGDB Python 3 風格，第 21～25 題顯示） -->
+                <div id="q-code-editor-container" class="hidden mt-6">
+                    <div class="rounded-2xl overflow-hidden border border-neutral-700 bg-[#1e1e1e] shadow-lg text-neutral-200">
+                        <!-- OnlineGDB 頂部功能工具列 -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#2d2d30] border-b border-neutral-700">
+                            <div class="flex items-center gap-2">
+                                <button id="btn-run-code" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+                                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                                    </svg>
+                                    <span>Run</span>
+                                </button>
+                                <button id="btn-clear-code" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-700 hover:bg-neutral-600 text-neutral-200 text-xs font-medium transition">
+                                    <span>清空程式</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="text-neutral-400 hidden sm:inline">Language</span>
+                                <span class="px-2.5 py-1 rounded-md bg-[#1e1e1e] border border-neutral-600 text-sky-400 font-mono font-semibold">Python 3</span>
+                            </div>
+                        </div>
+
+                        <!-- 檔案分頁列 -->
+                        <div class="flex items-center justify-between bg-[#252526] border-b border-neutral-700 px-2 pt-1.5">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#1e1e1e] border-t border-x border-neutral-700 rounded-t-lg text-xs font-mono text-neutral-100">
+                                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                <span>main.py</span>
+                            </div>
+                            <span id="ide-run-status" class="text-[11px] font-mono text-neutral-400 pr-2">Ready</span>
+                        </div>
+
+                        <!-- 程式碼編輯主區域（左側同步行號 + 右側無任何提示之輸入區） -->
+                        <div class="flex bg-[#1e1e1e] h-64 sm:h-72 relative">
+                            <div id="code-line-numbers" aria-hidden="true"
+                                class="w-11 sm:w-12 py-3 pr-2.5 text-right font-mono text-xs sm:text-sm leading-6 text-neutral-500 bg-[#252526] border-r border-neutral-800 select-none overflow-hidden shrink-0">1</div>
+                            <textarea id="q-code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                                class="flex-1 w-full h-full bg-[#1e1e1e] text-[#d4d4d4] font-mono text-xs sm:text-sm leading-6 p-3 outline-none resize-none whitespace-pre overflow-auto caret-sky-400"></textarea>
+                        </div>
+
+                        <!-- IDE 狀態列 -->
+                        <div class="flex items-center justify-between px-3 py-1 bg-[#007acc] text-white text-[11px] font-mono">
+                            <div class="flex items-center gap-3">
+                                <span id="ide-cursor-pos">Ln 1, Col 1</span>
+                                <span class="hidden sm:inline">Spaces: 4</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span>UTF-8</span>
+                                <span>Python 3</span>
+                            </div>
+                        </div>
+
+                        <!-- 底部 Console 終端輸出區（仿 OnlineGDB 下方執行面板） -->
+                        <div class="bg-[#141414] border-t border-neutral-700">
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#252526] border-b border-neutral-800">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-neutral-200">Console Output</span>
+                                    <span class="text-[11px] text-neutral-400">（點擊 Run 可測試程式執行結果）</span>
+                                </div>
+                                <button id="btn-clear-console" type="button" class="text-[11px] text-neutral-400 hover:text-white px-2 py-0.5 rounded hover:bg-neutral-700 transition">清除輸出</button>
+                            </div>
+
+                            <!-- Standard Input (供 input() 測試使用) -->
+                            <div class="flex items-center gap-2 px-3 py-1.5 bg-[#1b1b1b] border-b border-neutral-800">
+                                <label for="code-stdin" class="text-[11px] font-mono text-neutral-400 shrink-0">stdin:</label>
+                                <input id="code-stdin" type="text" autocomplete="off"
+                                    class="flex-1 bg-[#111111] border border-neutral-700 focus:border-sky-500 rounded px-2 py-1 text-xs font-mono text-neutral-200 outline-none">
+                            </div>
+
+                            <!-- 終端輸出文字與 Turtle 畫布 -->
+                            <div class="p-3 space-y-3">
+                                <pre id="code-console-output" class="font-mono text-xs text-neutral-300 leading-relaxed min-h-[72px] max-h-40 overflow-auto whitespace-pre-wrap"></pre>
+                                <div id="turtle-canvas-wrap" class="hidden rounded-xl overflow-hidden border border-neutral-700 bg-white">
+                                    <div class="px-2.5 py-1 bg-neutral-200 text-neutral-700 text-[11px] font-mono flex items-center justify-between">
+                                        <span>Python Turtle Graphics Preview</span>
+                                        <span>320 × 200</span>
+                                    </div>
+                                    <canvas id="turtle-canvas" width="320" height="200" class="w-full max-w-[320px] h-auto block mx-auto bg-white"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="q-code-requirement" class="mt-2.5 text-xs text-slate-500 leading-relaxed"></p>
+                </div>
+
+                <!-- 上一題 / 下一題控制列 -->
+                <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <button id="btn-prev" type="button" class="px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        上一題
+                    </button>
+
+                    <button id="btn-next" type="button" class="px-5 sm:px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition flex items-center gap-1.5">
+                        <span id="btn-next-label">下一題</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側：答題卡導覽面板 -->
+            <aside class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-900 text-sm sm:text-base">答題卡導覽</h4>
+                    <span id="nav-answered-summary" class="text-xs font-medium text-slate-500">已答 0 題</span>
+                </div>
+
+                <!-- 題號按鈕網格 -->
+                <div id="question-nav-grid" class="grid grid-cols-5 gap-2.5"></div>
+
+                <!-- 圖例說明 -->
+                <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
+                        <span>已作答</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                        <span>未作答</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
+                        <span>已標記</span>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- 3. 結束與成績畫面 (Result Screen) -->
+        <section id="result-screen" class="hidden space-y-6">
+            <!-- 成績總覽卡片 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div id="result-banner" class="px-6 sm:px-8 py-7 text-white bg-gradient-to-r from-indigo-600 to-blue-600">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span id="result-status-badge" class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-2">測驗完成</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold">Python 一級模擬測驗成績單</h2>
+                            <p id="result-meta-info" class="text-sm text-white/85 mt-1"></p>
+                        </div>
+                        <!-- 分數圓環顯示 -->
+                        <div class="flex items-center gap-4 bg-white/15 backdrop-blur-sm rounded-2xl px-5 py-3.5 border border-white/20">
+                            <div class="text-right">
+                                <p class="text-xs text-white/80 font-medium">最終得分</p>
+                                <p class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                                    <span id="result-score">0</span><span class="text-lg font-medium text-white/80"> / 100</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 數據統計與操作按鈕 -->
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                            <p class="text-xs font-medium text-emerald-700">答對題數</p>
+                            <p id="stat-correct" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-center">
+                            <p class="text-xs font-medium text-rose-700">答錯題數</p>
+                            <p id="stat-wrong" class="text-2xl font-bold text-rose-700 mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <p class="text-xs font-medium text-slate-600">未答題數</p>
+                            <p id="stat-unanswered" class="text-2xl font-bold text-slate-700 mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-center">
+                            <p class="text-xs font-medium text-indigo-700">作答用時</p>
+                            <p id="stat-time-used" class="text-2xl font-bold text-indigo-700 mt-1">00:00</p>
+                        </div>
+                    </div>
+
+                    <!-- 下載答題紙與重新測驗按鈕 -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <button id="btn-download-json" type="button" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span id="btn-download-label">下載答題紙（F5A_01_simTest.json）</span>
+                        </button>
+                        <button id="btn-restart" type="button" class="py-3.5 px-6 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>重新測驗</span>
+                        </button>
+                    </div>
+                    <p id="download-feedback" class="hidden mt-3 text-center text-xs font-medium text-emerald-600"></p>
+                </div>
+            </div>
+
+            <!-- 試題詳細解析區塊 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <h3 class="text-lg font-bold text-slate-900">試題詳細解析</h3>
+                    <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+                        <button id="filter-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">全部試題</button>
+                        <button id="filter-wrong" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">只看錯題</button>
+                    </div>
+                </div>
+                <div id="review-list" class="space-y-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 自訂確認交卷彈窗（取代 alert/confirm） ==================== -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">確定要提交試卷嗎？</h3>
+            <p id="modal-submit-message" class="mt-2 text-sm text-slate-600 leading-relaxed"></p>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button id="btn-cancel-submit" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                    繼續作答
+                </button>
+                <button id="btn-confirm-submit" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                    確認交卷
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 時間到提示彈窗 ==================== -->
+    <div id="timeout-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">測驗時間已到</h3>
+            <p class="mt-2 text-sm text-slate-600">20 分鐘作答時間已結束，系統已自動為你提交試卷並計算分數。</p>
+            <button id="btn-timeout-ok" type="button" class="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                查看成績與下載答題紙
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 核心邏輯腳本 ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // ==================== 題庫資料（Python 一級模擬試題：共 25 題，滿分 100 分） ====================
+            // 配分：單選 10 題 × 2 分 (20分) + 多選 5 題 × 4 分 (20分) + 判斷 5 題 × 2 分 (10分) + 編程 5 題 × 10 分 (50分) = 100 分
+            const EXAM_DURATION_SECONDS = 20 * 60; // 20 分鐘
+
+            // 去除 Python 單行註解以利語法比對
+            function stripPythonComments(code) {
+                return (code || '')
+                    .split('\n')
+                    .map(line => line.replace(/#.*$/, '').trim())
+                    .filter(Boolean)
+                    .join('\n');
+            }
+
+            // 跳脫 HTML 特殊字元，避免使用者程式碼影響頁面顯示
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            const QUESTIONS = [
+                // ===== 單選題 (1-10，每題 2 分，共 20 分) =====
+                {
+                    id: 1,
+                    type: 'single',
+                    score: 2,
+                    question: '使用 Python 編寫並儲存的程式碼檔案，其預設副檔名是什麼？',
+                    options: [
+                        { key: 'A', text: '.py' },
+                        { key: 'B', text: '.python' },
+                        { key: 'C', text: '.pt' },
+                        { key: 'D', text: '.txt' }
+                    ],
+                    answer: ['A'],
+                    explanation: 'Python 原始碼檔案的標準副檔名為 .py。'
+                },
+                {
+                    id: 2,
+                    type: 'single',
+                    score: 2,
+                    question: '在 Python 中，下列哪一個變數名稱符合命名規則？',
+                    options: [
+                        { key: 'A', text: '2name' },
+                        { key: 'B', text: 'class' },
+                        { key: 'C', text: 'student_1' },
+                        { key: 'D', text: 'my-age' }
+                    ],
+                    answer: ['C'],
+                    explanation: '變數名稱只能包含字母、數字與底線，不能以數字開頭（排除 A），不能是保留關鍵字（排除 B），也不能包含減號（排除 D）。'
+                },
+                {
+                    id: 3,
+                    type: 'single',
+                    score: 2,
+                    question: '執行以下 Python 程式碼後，螢幕上輸出的結果是什麼？',
+                    code: 'print(10 // 3, 10 % 3)',
+                    options: [
+                        { key: 'A', text: '3.33 1' },
+                        { key: 'B', text: '3 1' },
+                        { key: 'C', text: '1 3' },
+                        { key: 'D', text: '3 3' }
+                    ],
+                    answer: ['B'],
+                    explanation: '「//」是整除運算子（10 // 3 等於 3），「%」是取餘數運算子（10 % 3 等於 1），print 以空格分隔輸出 3 1。'
+                },
+                {
+                    id: 4,
+                    type: 'single',
+                    score: 2,
+                    question: '在 Python 中，使用 input() 函式接收使用者從鍵盤輸入的內容，其回傳值的資料型別一定是？',
+                    options: [
+                        { key: 'A', text: '整數（int）' },
+                        { key: 'B', text: '浮點數（float）' },
+                        { key: 'C', text: '字串（str）' },
+                        { key: 'D', text: '布林值（bool）' }
+                    ],
+                    answer: ['C'],
+                    explanation: '無論使用者輸入數字或文字，input() 函式回傳的結果一律是字串（str）型別，如需數值運算必須使用 int() 或 float() 轉換。'
+                },
+                {
+                    id: 5,
+                    type: 'single',
+                    score: 2,
+                    question: '在 Python 中，表達式 2 ** 3 的計算結果是多少？',
+                    options: [
+                        { key: 'A', text: '5' },
+                        { key: 'B', text: '6' },
+                        { key: 'C', text: '8' },
+                        { key: 'D', text: '9' }
+                    ],
+                    answer: ['C'],
+                    explanation: '「**」是次方（冪）運算子，2 ** 3 表示 2 的 3 次方，結果為 8。'
+                },
+                {
+                    id: 6,
+                    type: 'single',
+                    score: 2,
+                    question: '執行以下 Python 程式碼，輸出結果為何？',
+                    code: 'print("Hi" * 3)',
+                    options: [
+                        { key: 'A', text: 'HiHiHi' },
+                        { key: 'B', text: 'Hi3' },
+                        { key: 'C', text: 'Hi Hi Hi' },
+                        { key: 'D', text: '程式會發生語法錯誤' }
+                    ],
+                    answer: ['A'],
+                    explanation: '字串乘以正整數 n 會將該字串重複拼接 n 次，中間不會自動加空格，因此輸出 HiHiHi。'
+                },
+                {
+                    id: 7,
+                    type: 'single',
+                    score: 2,
+                    question: '在 Python 的 turtle（海龜繪圖）函式庫中，執行 turtle.circle(50) 會畫出什麼圖形？',
+                    options: [
+                        { key: 'A', text: '直徑為 50 像素的圓' },
+                        { key: 'B', text: '半徑為 50 像素的圓' },
+                        { key: 'C', text: '邊長為 50 像素的正方形' },
+                        { key: 'D', text: '長度為 50 像素的直線' }
+                    ],
+                    answer: ['B'],
+                    explanation: 'turtle.circle(radius) 的第一個參數代表圓的半徑，因此 turtle.circle(50) 會繪製一個半徑為 50 像素的圓。'
+                },
+                {
+                    id: 8,
+                    type: 'single',
+                    score: 2,
+                    question: '閱讀以下 Python 程式碼，請問最終輸出結果是什麼？',
+                    code: 'a = 5\nb = 2\nprint(a + b * 3)',
+                    options: [
+                        { key: 'A', text: '21' },
+                        { key: 'B', text: '11' },
+                        { key: 'C', text: '10' },
+                        { key: 'D', text: '17' }
+                    ],
+                    answer: ['B'],
+                    explanation: '依據先乘除後加減的運算優先順序，先計算 2 * 3 = 6，再加上 5，結果為 11。'
+                },
+                {
+                    id: 9,
+                    type: 'single',
+                    score: 2,
+                    question: '在 turtle 繪圖中，若想移動海龜的位置但不留下任何畫筆軌跡，應該先呼叫哪個指令？',
+                    options: [
+                        { key: 'A', text: 'turtle.penup()' },
+                        { key: 'B', text: 'turtle.pendown()' },
+                        { key: 'C', text: 'turtle.clear()' },
+                        { key: 'D', text: 'turtle.hideturtle()' }
+                    ],
+                    answer: ['A'],
+                    explanation: 'turtle.penup()（簡寫 pu() 或 up()）代表抬起畫筆，移動時不會畫出線條。'
+                },
+                {
+                    id: 10,
+                    type: 'single',
+                    score: 2,
+                    question: '在 Python 程式碼中，用來撰寫「單行註解」的符號是哪一個？',
+                    options: [
+                        { key: 'A', text: '//' },
+                        { key: 'B', text: '#' },
+                        { key: 'C', text: '<!-- -->' },
+                        { key: 'D', text: '%' }
+                    ],
+                    answer: ['B'],
+                    explanation: 'Python 使用井字號 # 作為單行註解的開頭，# 後方同一行的內容會被直譯器忽略。'
+                },
+
+                // ===== 多選題 (11-15，每題 4 分，共 20 分) =====
+                {
+                    id: 11,
+                    type: 'multiple',
+                    score: 4,
+                    question: '【多選】下列哪些屬於 Python 常見的基本資料型別？',
+                    options: [
+                        { key: 'A', text: 'int（整數）' },
+                        { key: 'B', text: 'float（浮點數）' },
+                        { key: 'C', text: 'str（字串）' },
+                        { key: 'D', text: 'char（字元型別）' }
+                    ],
+                    answer: ['A', 'B', 'C'],
+                    explanation: 'Python 常見基本資料型別有 int、float、str、bool；Python 中並沒有獨立的 char 型別。'
+                },
+                {
+                    id: 12,
+                    type: 'multiple',
+                    score: 4,
+                    question: '【多選】下列哪些是 Python 中合法的邏輯運算子？',
+                    options: [
+                        { key: 'A', text: 'and' },
+                        { key: 'B', text: 'or' },
+                        { key: 'C', text: 'not' },
+                        { key: 'D', text: '&&' }
+                    ],
+                    answer: ['A', 'B', 'C'],
+                    explanation: 'Python 使用英文單字 and、or、not 作為邏輯運算子，不使用 && 或 ||。'
+                },
+                {
+                    id: 13,
+                    type: 'multiple',
+                    score: 4,
+                    question: '【多選】在 turtle 繪圖中，下列哪些指令可以讓海龜朝目前面對的方向「前進」100 像素？',
+                    options: [
+                        { key: 'A', text: 'turtle.forward(100)' },
+                        { key: 'B', text: 'turtle.fd(100)' },
+                        { key: 'C', text: 'turtle.backward(-100)' },
+                        { key: 'D', text: 'turtle.right(100)' }
+                    ],
+                    answer: ['A', 'B', 'C'],
+                    explanation: 'forward(100)、fd(100) 與 backward(-100) 皆為前進 100 像素；right(100) 是向右旋轉 100 度。'
+                },
+                {
+                    id: 14,
+                    type: 'multiple',
+                    score: 4,
+                    question: '【多選】在 Python 中，下列哪些寫法可以正確建立一個字串？',
+                    options: [
+                        { key: 'A', text: '"Python"' },
+                        { key: 'B', text: "'Python'" },
+                        { key: 'C', text: '"""Python"""' },
+                        { key: 'D', text: '(Python)' }
+                    ],
+                    answer: ['A', 'B', 'C'],
+                    explanation: 'Python 支援使用單引號、雙引號以及三引號來建立字串，括號 (Python) 並非字串語法。'
+                },
+                {
+                    id: 15,
+                    type: 'multiple',
+                    score: 4,
+                    question: '【多選】在 Python 中，下列哪些表達式的運算結果為 True？',
+                    options: [
+                        { key: 'A', text: '5 > 3' },
+                        { key: 'B', text: '4 == 4.0' },
+                        { key: 'C', text: '10 != 8' },
+                        { key: 'D', text: '3 >= 5' }
+                    ],
+                    answer: ['A', 'B', 'C'],
+                    explanation: '5 > 3、4 == 4.0 與 10 != 8 結果皆為 True；3 >= 5 結果為 False。'
+                },
+
+                // ===== 判斷題 (16-20，每題 2 分，共 10 分) =====
+                {
+                    id: 16,
+                    type: 'boolean',
+                    score: 2,
+                    question: '【判斷】Python 語言嚴格區分英文字母的大小寫，因此變數名 Age 與 age 代表兩個不同的變數。',
+                    options: [
+                        { key: 'T', text: '正確' },
+                        { key: 'F', text: '錯誤' }
+                    ],
+                    answer: ['T'],
+                    explanation: '正確。Python 是區分大小寫（Case-sensitive）的程式語言，Age 與 age 是兩個不同的變數。'
+                },
+                {
+                    id: 17,
+                    type: 'boolean',
+                    score: 2,
+                    question: '【判斷】在 Python 中，單等號「=」用來判斷兩個值是否相等，雙等號「==」用來給變數賦值。',
+                    options: [
+                        { key: 'T', text: '正確' },
+                        { key: 'F', text: '錯誤' }
+                    ],
+                    answer: ['F'],
+                    explanation: '錯誤。單等號「=」是賦值運算子，雙等號「==」才是比較是否相等的運算子。'
+                },
+                {
+                    id: 18,
+                    type: 'boolean',
+                    score: 2,
+                    question: '【判斷】執行 print(type(3.0)) 時，螢幕上會輸出 <class \'int\'>。',
+                    options: [
+                        { key: 'T', text: '正確' },
+                        { key: 'F', text: '錯誤' }
+                    ],
+                    answer: ['F'],
+                    explanation: '錯誤。3.0 帶有小數點，屬於浮點數，輸出結果為 <class \'float\'>。'
+                },
+                {
+                    id: 19,
+                    type: 'boolean',
+                    score: 2,
+                    question: '【判斷】在 turtle 繪圖中，可以使用 turtle.pensize(5) 來將畫筆線條的粗細設定為 5。',
+                    options: [
+                        { key: 'T', text: '正確' },
+                        { key: 'F', text: '錯誤' }
+                    ],
+                    answer: ['T'],
+                    explanation: '正確。turtle.pensize() 或 turtle.width() 用於設定畫筆寬度。'
+                },
+                {
+                    id: 20,
+                    type: 'boolean',
+                    score: 2,
+                    question: '【判斷】在 Python 中，執行 "5" + "3" 的運算結果是字串 "53"。',
+                    options: [
+                        { key: 'T', text: '正確' },
+                        { key: 'F', text: '錯誤' }
+                    ],
+                    answer: ['T'],
+                    explanation: '正確。兩個字串使用「+」會進行字串拼接，結果為 "53"。'
+                },
+
+                // ===== 編程題 (21-25，每題 10 分，共 50 分，佔總分 50%) =====
+                {
+                    id: 21,
+                    type: 'programming',
+                    score: 10,
+                    question: '【編程題 1】螢幕輸出\n請撰寫一段 Python 程式碼，使用 print() 函式在螢幕上輸出文字：Hello Python!',
+                    requirement: '評分標準：正確呼叫 print() 且輸出字串內容為 Hello Python!（單引號或雙引號皆可）。',
+                    sampleAnswer: 'print("Hello Python!")',
+                    explanation: '使用 print("Hello Python!") 或 print(\'Hello Python!\') 即可在螢幕上輸出指定字串。',
+                    gradeCode: (rawCode) => {
+                        const code = stripPythonComments(rawCode);
+                        if (!code) return { score: 0, isCorrect: false, feedback: '未作答' };
+                        const hasPrint = /\bprint\s*\(/.test(code);
+                        const hasExactStr = /print\s*\(\s*(['"])Hello Python!\1\s*\)/.test(code);
+                        if (hasExactStr) return { score: 10, isCorrect: true, feedback: '完全正確！' };
+                        if (hasPrint && /hello\s*python/i.test(code)) {
+                            return { score: 5, isCorrect: false, feedback: '部分得分（5/10）：已使用 print()，但請留意大小寫與驚嘆號須完全符合 Hello Python!。' };
+                        }
+                        return { score: 0, isCorrect: false, feedback: '未符合題目輸出要求，請使用 print("Hello Python!")。' };
+                    }
+                },
+                {
+                    id: 22,
+                    type: 'programming',
+                    score: 10,
+                    question: '【編程題 2】長方形面積計算\n已知長方形的長為 8、寬為 5，請定義變數 a = 8 與 b = 5，計算面積並使用 print() 輸出結果。',
+                    requirement: '評分標準：定義變數 a = 8、b = 5（5 分），使用乘法計算並透過 print() 輸出面積（5 分）。',
+                    sampleAnswer: 'a = 8\nb = 5\narea = a * b\nprint(area)',
+                    explanation: '先將長與寬分別指派給變數 a = 8、b = 5，再利用 a * b 計算面積並透過 print() 輸出。',
+                    gradeCode: (rawCode) => {
+                        const code = stripPythonComments(rawCode);
+                        if (!code) return { score: 0, isCorrect: false, feedback: '未作答' };
+                        const hasA = /\ba\s*=\s*8\b/.test(code);
+                        const hasB = /\bb\s*=\s*5\b/.test(code);
+                        const hasMul = /(a\s*\*\s*b|b\s*\*\s*a)/.test(code);
+                        const hasPrint = /\bprint\s*\(/.test(code);
+                        if (hasA && hasB && hasMul && hasPrint) {
+                            return { score: 10, isCorrect: true, feedback: '完全正確！變數定義與面積輸出皆正確。' };
+                        }
+                        if ((hasA && hasB) || (hasMul && hasPrint)) {
+                            return { score: 5, isCorrect: false, feedback: '部分得分（5/10）：請確認已定義 a = 8、b = 5，並使用 print() 輸出 a * b。' };
+                        }
+                        return { score: 0, isCorrect: false, feedback: '尚未符合題目要求，請定義 a = 8、b = 5 並輸出 a * b。' };
+                    }
+                },
+                {
+                    id: 23,
+                    type: 'programming',
+                    score: 10,
+                    question: '【編程題 3】輸入與型別轉換\n請撰寫程式，使用 input() 接收使用者輸入的一個整數，透過 int() 轉換為整數型別後，使用 print() 輸出該數字的 2 倍。',
+                    requirement: '評分標準：使用 input() 與 int() 取得整數（5 分），乘以 2 並用 print() 輸出（5 分）。',
+                    sampleAnswer: 'n = int(input("請輸入一個整數："))\nprint(n * 2)',
+                    explanation: 'input() 回傳值為字串，必須先以 int() 轉換為整數，再乘以 2 並透過 print() 輸出。',
+                    gradeCode: (rawCode) => {
+                        const code = stripPythonComments(rawCode);
+                        if (!code) return { score: 0, isCorrect: false, feedback: '未作答' };
+                        const hasInput = /\binput\s*\(/.test(code);
+                        const hasInt = /\bint\s*\(/.test(code);
+                        const hasDouble = /(\*\s*2\b|\b2\s*\*|\+\s*[a-zA-Z_]\w*)/.test(code);
+                        const hasPrint = /\bprint\s*\(/.test(code);
+                        if (hasInput && hasInt && hasDouble && hasPrint) {
+                            return { score: 10, isCorrect: true, feedback: '完全正確！已正確使用 input()、int() 與 print() 輸出 2 倍值。' };
+                        }
+                        if ((hasInput && hasInt) || (hasInput && hasPrint && hasDouble)) {
+                            return { score: 5, isCorrect: false, feedback: '部分得分（5/10）：請檢查是否同時包含 input()、int() 轉型、乘以 2 與 print() 輸出。' };
+                        }
+                        return { score: 0, isCorrect: false, feedback: '尚未符合題目要求，請使用 int(input()) 讀取整數並輸出其 2 倍。' };
+                    }
+                },
+                {
+                    id: 24,
+                    type: 'programming',
+                    score: 10,
+                    question: '【編程題 4】Turtle 基礎移動與轉向\n請匯入 turtle 模組，讓小海龜先向前移動 100 像素，接著向右旋轉 90 度。',
+                    requirement: '評分標準：匯入 turtle（2 分）、前進 100 像素（4 分）、右轉 90 度（4 分）。',
+                    sampleAnswer: 'import turtle\nturtle.forward(100)\nturtle.right(90)',
+                    explanation: '匯入 turtle 後，可使用 forward(100) 或 fd(100) 前進 100 像素，再以 right(90) 或 rt(90) 向右轉 90 度。',
+                    gradeCode: (rawCode) => {
+                        const code = stripPythonComments(rawCode);
+                        if (!code) return { score: 0, isCorrect: false, feedback: '未作答' };
+                        const hasImport = /(import\s+turtle|from\s+turtle\s+import)/.test(code);
+                        const hasForward = /(forward|fd)\s*\(\s*100\s*\)/.test(code);
+                        const hasRight = /(right|rt)\s*\(\s*90\s*\)/.test(code);
+                        let pts = 0;
+                        if (hasImport) pts += 2;
+                        if (hasForward) pts += 4;
+                        if (hasRight) pts += 4;
+                        if (pts === 10) return { score: 10, isCorrect: true, feedback: '完全正確！Turtle 匯入、前進 100 與右轉 90 度皆正確。' };
+                        if (pts > 0) return { score: pts, isCorrect: false, feedback: `部分得分（${pts}/10）：請確認包含 import turtle、forward(100) 與 right(90)。` };
+                        return { score: 0, isCorrect: false, feedback: '尚未符合題目要求，請匯入 turtle 並呼叫 forward(100) 與 right(90)。' };
+                    }
+                },
+                {
+                    id: 25,
+                    type: 'programming',
+                    score: 10,
+                    question: '【編程題 5】Turtle 繪製紅色圓形\n請匯入 turtle 模組，將畫筆顏色設為紅色（"red"），並繪製一個半徑為 50 像素的圓。',
+                    requirement: '評分標準：匯入 turtle（2 分）、設定紅色畫筆 color("red") 或 pencolor("red")（4 分）、繪製半徑 50 的圓 circle(50)（4 分）。',
+                    sampleAnswer: 'import turtle\nturtle.pencolor("red")\nturtle.circle(50)',
+                    explanation: '匯入 turtle 後，以 pencolor("red") 或 color("red") 設定紅色畫筆，再呼叫 circle(50) 畫出半徑為 50 的圓。',
+                    gradeCode: (rawCode) => {
+                        const code = stripPythonComments(rawCode);
+                        if (!code) return { score: 0, isCorrect: false, feedback: '未作答' };
+                        const hasImport = /(import\s+turtle|from\s+turtle\s+import)/.test(code);
+                        const hasRed = /(pencolor|color)\s*\(\s*(['"])red\2\s*\)/i.test(code);
+                        const hasCircle = /\bcircle\s*\(\s*50\s*\)/.test(code);
+                        let pts = 0;
+                        if (hasImport) pts += 2;
+                        if (hasRed) pts += 4;
+                        if (hasCircle) pts += 4;
+                        if (pts === 10) return { score: 10, isCorrect: true, feedback: '完全正確！成功設定紅色畫筆並繪製半徑 50 的圓。' };
+                        if (pts > 0) return { score: pts, isCorrect: false, feedback: `部分得分（${pts}/10）：請確認包含 import turtle、pencolor("red")/color("red") 與 circle(50)。` };
+                        return { score: 0, isCorrect: false, feedback: '尚未符合題目要求，請匯入 turtle、設定紅色並呼叫 circle(50)。' };
+                    }
+                }
+            ];
+
+            // ==================== 應用程式狀態 ====================
+            const state = {
+                currentIndex: 0,
+                answers: {},       // 客觀題: ['A']；編程題: 'print("Hello Python!")'
+                flagged: new Set(),
+                remainingSeconds: EXAM_DURATION_SECONDS,
+                timerId: null,
+                startTimeISO: null,
+                endTimeISO: null,
+                studentClass: 'F5A',
+                studentNo: '01',
+                studentId: 'F5A_01',
+                submitted: false,
+                lastResultPayload: null,
+                reviewFilter: 'all' // 'all' | 'wrong'
+            };
+
+            // ==================== DOM 參照 ====================
+            const el = {
+                examHeader: document.getElementById('exam-header'),
+                headerStudentInfo: document.getElementById('header-student-info'),
+                timerBadge: document.getElementById('timer-badge'),
+                timerDisplay: document.getElementById('timer-display'),
+                progressCount: document.getElementById('progress-count'),
+                progressPercent: document.getElementById('progress-percent'),
+                progressBarFill: document.getElementById('progress-bar-fill'),
+                btnOpenSubmit: document.getElementById('btn-open-submit'),
+
+                startScreen: document.getElementById('start-screen'),
+                selectClass: document.getElementById('select-class'),
+                selectStudentNo: document.getElementById('select-student-no'),
+                previewFilename: document.getElementById('preview-filename'),
+                btnStartExam: document.getElementById('btn-start-exam'),
+
+                examScreen: document.getElementById('exam-screen'),
+                qNumberBadge: document.getElementById('q-number-badge'),
+                qTypeBadge: document.getElementById('q-type-badge'),
+                qScoreBadge: document.getElementById('q-score-badge'),
+                btnFlagQuestion: document.getElementById('btn-flag-question'),
+                flagText: document.getElementById('flag-text'),
+                qText: document.getElementById('q-text'),
+                qHint: document.getElementById('q-hint'),
+                qCodeContainer: document.getElementById('q-code-container'),
+                qCodeText: document.getElementById('q-code-text'),
+                qOptions: document.getElementById('q-options'),
+                qCodeEditorContainer: document.getElementById('q-code-editor-container'),
+                qCodeInput: document.getElementById('q-code-input'),
+                qCodeRequirement: document.getElementById('q-code-requirement'),
+                codeLineNumbers: document.getElementById('code-line-numbers'),
+                btnRunCode: document.getElementById('btn-run-code'),
+                btnClearCode: document.getElementById('btn-clear-code'),
+                btnClearConsole: document.getElementById('btn-clear-console'),
+                codeStdin: document.getElementById('code-stdin'),
+                codeConsoleOutput: document.getElementById('code-console-output'),
+                turtleCanvasWrap: document.getElementById('turtle-canvas-wrap'),
+                turtleCanvas: document.getElementById('turtle-canvas'),
+                ideCursorPos: document.getElementById('ide-cursor-pos'),
+                ideRunStatus: document.getElementById('ide-run-status'),
+                btnPrev: document.getElementById('btn-prev'),
+                btnNext: document.getElementById('btn-next'),
+                btnNextLabel: document.getElementById('btn-next-label'),
+                navAnsweredSummary: document.getElementById('nav-answered-summary'),
+                questionNavGrid: document.getElementById('question-nav-grid'),
+
+                resultScreen: document.getElementById('result-screen'),
+                resultBanner: document.getElementById('result-banner'),
+                resultStatusBadge: document.getElementById('result-status-badge'),
+                resultMetaInfo: document.getElementById('result-meta-info'),
+                resultScore: document.getElementById('result-score'),
+                statCorrect: document.getElementById('stat-correct'),
+                statWrong: document.getElementById('stat-wrong'),
+                statUnanswered: document.getElementById('stat-unanswered'),
+                statTimeUsed: document.getElementById('stat-time-used'),
+                btnDownloadJson: document.getElementById('btn-download-json'),
+                btnDownloadLabel: document.getElementById('btn-download-label'),
+                btnRestart: document.getElementById('btn-restart'),
+                downloadFeedback: document.getElementById('download-feedback'),
+                filterAll: document.getElementById('filter-all'),
+                filterWrong: document.getElementById('filter-wrong'),
+                reviewList: document.getElementById('review-list'),
+
+                submitModal: document.getElementById('submit-modal'),
+                modalSubmitMessage: document.getElementById('modal-submit-message'),
+                btnCancelSubmit: document.getElementById('btn-cancel-submit'),
+                btnConfirmSubmit: document.getElementById('btn-confirm-submit'),
+                timeoutModal: document.getElementById('timeout-modal'),
+                btnTimeoutOk: document.getElementById('btn-timeout-ok')
+            };
+
+            // ==================== 通用工具函式 ====================
+            function getFilename() {
+                return `${state.studentClass}_${state.studentNo}_simTest.json`;
+            }
+
+            function formatTime(totalSeconds) {
+                const sec = Math.max(0, Math.floor(totalSeconds));
+                const mins = Math.floor(sec / 60);
+                const rem = sec % 60;
+                return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+            }
+
+            function isQuestionAnswered(q) {
+                const ans = state.answers[q.id];
+                if (q.type === 'programming') {
+                    return typeof ans === 'string' && ans.trim().length > 0;
+                }
+                return Array.isArray(ans) && ans.length > 0;
+            }
+
+            function getAnsweredCount() {
+                return QUESTIONS.filter(isQuestionAnswered).length;
+            }
+
+            function arraysEqualSorted(a, b) {
+                if (!Array.isArray(a) || !Array.isArray(b)) return false;
+                if (a.length !== b.length) return false;
+                const sa = [...a].sort();
+                const sb = [...b].sort();
+                return sa.every((val, idx) => val === sb[idx]);
+            }
+
+            // ==================== 初始化班別與學號下拉選單 ====================
+            function initStudentSelectors() {
+                el.selectStudentNo.innerHTML = '';
+                for (let i = 1; i <= 40; i++) {
+                    const padded = String(i).padStart(2, '0');
+                    const opt = document.createElement('option');
+                    opt.value = padded;
+                    opt.textContent = `${padded} 號`;
+                    el.selectStudentNo.appendChild(opt);
+                }
+                syncStudentPreview();
+            }
+
+            function syncStudentPreview() {
+                state.studentClass = el.selectClass.value || 'F5A';
+                state.studentNo = el.selectStudentNo.value || '01';
+                state.studentId = `${state.studentClass}_${state.studentNo}`;
+                el.previewFilename.textContent = getFilename();
+            }
+
+            // ==================== OnlineGDB 風格編輯器輔助函式 ====================
+            function updateCodeLineNumbers() {
+                const lines = (el.qCodeInput.value || '').split('\n').length;
+                const nums = [];
+                for (let i = 1; i <= Math.max(lines, 1); i++) {
+                    nums.push(i);
+                }
+                el.codeLineNumbers.textContent = nums.join('\n');
+                el.codeLineNumbers.scrollTop = el.qCodeInput.scrollTop;
+            }
+
+            function updateCursorPosition() {
+                const pos = el.qCodeInput.selectionStart || 0;
+                const textBefore = el.qCodeInput.value.slice(0, pos);
+                const lines = textBefore.split('\n');
+                const lineNum = lines.length;
+                const colNum = lines[lines.length - 1].length + 1;
+                el.ideCursorPos.textContent = `Ln ${lineNum}, Col ${colNum}`;
+            }
+
+            function resetConsolePanel() {
+                el.codeConsoleOutput.textContent = '';
+                el.codeConsoleOutput.className = 'font-mono text-xs text-neutral-300 leading-relaxed min-h-[72px] max-h-40 overflow-auto whitespace-pre-wrap';
+                el.turtleCanvasWrap.classList.add('hidden');
+                el.ideRunStatus.textContent = 'Ready';
+            }
+
+            // 簡易 Python 3 瀏覽器執行模擬器（支援 print、變數、運算、input、turtle 繪圖）
+            function runSimulatedPython() {
+                const rawCode = el.qCodeInput.value || '';
+                const stdinTokens = (el.codeStdin.value || '').split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                let stdinIdx = 0;
+
+                const outputs = [];
+                const vars = {};
+                let usesTurtle = false;
+                const turtleOps = [];
+
+                // 安全求值基本 Python 表達式
+                function evalPythonExpr(expr) {
+                    const trimmed = expr.trim();
+                    if (!trimmed) return '';
+
+                    // 處理 int(input(...)) / float(input(...)) / input(...)
+                    const intInputMatch = trimmed.match(/^int\s*\(\s*input\s*\(([^)]*)\)\s*\)$/);
+                    if (intInputMatch) {
+                        const val = stdinTokens[stdinIdx++] ?? '5';
+                        const num = parseInt(val, 10);
+                        if (Number.isNaN(num)) throw new Error(`ValueError: invalid literal for int() with base 10: '${val}'`);
+                        return num;
+                    }
+                    const floatInputMatch = trimmed.match(/^float\s*\(\s*input\s*\(([^)]*)\)\s*\)$/);
+                    if (floatInputMatch) {
+                        const val = stdinTokens[stdinIdx++] ?? '5';
+                        const num = parseFloat(val);
+                        if (Number.isNaN(num)) throw new Error(`ValueError: could not convert string to float: '${val}'`);
+                        return num;
+                    }
+                    const rawInputMatch = trimmed.match(/^input\s*\(([^)]*)\)$/);
+                    if (rawInputMatch) {
+                        return stdinTokens[stdinIdx++] ?? '5';
+                    }
+
+                    // 處理字串重複，如 "Hi" * 3
+                    const strMulMatch = trimmed.match(/^(['"])(.*)\1\s*\*\s*(\d+)$/);
+                    if (strMulMatch) {
+                        return strMulMatch[2].repeat(parseInt(strMulMatch[3], 10));
+                    }
+
+                    // 處理單純字串
+                    const strMatch = trimmed.match(/^(['"])([\s\S]*)\1$/);
+                    if (strMatch) {
+                        return strMatch[2];
+                    }
+
+                    // 轉換 // 整除與變數代入後求值
+                    const jsExpr = trimmed
+                        .replace(/\bTrue\b/g, 'true')
+                        .replace(/\bFalse\b/g, 'false')
+                        .replace(/\band\b/g, '&&')
+                        .replace(/\bor\b/g, '||')
+                        .replace(/\bnot\b/g, '!')
+                        .replace(/(\w+|\([^)]+\))\s*\/\/\s*(\w+|\([^)]+\))/g, 'Math.floor(($1)/($2))');
+
+                    // 支援 int(var) 與 float(var)
+                    const scopeKeys = Object.keys(vars);
+                    const scopeVals = Object.values(vars);
+                    const fn = new Function(
+                        'int', 'float', 'str', 'abs', 'round', ...scopeKeys,
+                        `"use strict"; return (${jsExpr});`
+                    );
+                    return fn(
+                        v => parseInt(v, 10),
+                        v => parseFloat(v),
+                        v => String(v),
+                        Math.abs,
+                        Math.round,
+                        ...scopeVals
+                    );
+                }
+
+                // 拆分 print 參數（避免切斷引號內的逗號）
+                function splitArgs(argStr) {
+                    const args = [];
+                    let current = '';
+                    let quote = null;
+                    let depth = 0;
+                    for (let i = 0; i < argStr.length; i++) {
+                        const ch = argStr[i];
+                        if (quote) {
+                            current += ch;
+                            if (ch === quote && argStr[i - 1] !== '\\') quote = null;
+                        } else {
+                            if (ch === '"' || ch === "'") {
+                                quote = ch;
+                                current += ch;
+                            } else if (ch === '(') {
+                                depth++;
+                                current += ch;
+                            } else if (ch === ')') {
+                                depth--;
+                                current += ch;
+                            } else if (ch === ',' && depth === 0) {
+                                args.push(current.trim());
+                                current = '';
+                            } else {
+                                current += ch;
+                            }
+                        }
+                    }
+                    if (current.trim()) args.push(current.trim());
+                    return args;
+                }
+
+                try {
+                    const lines = rawCode.split('\n');
+                    lines.forEach((rawLine, index) => {
+                        const lineNo = index + 1;
+                        const line = rawLine.replace(/#.*$/, '').trim();
+                        if (!line) return;
+
+                        // import turtle
+                        if (/^(import\s+turtle|from\s+turtle\s+import)/.test(line)) {
+                            usesTurtle = true;
+                            return;
+                        }
+
+                        // turtle 指令解析
+                        const tMatch = line.match(/^(?:turtle\.)?(forward|fd|backward|bk|back|right|rt|left|lt|circle|pencolor|color|pensize|width|penup|pu|up|pendown|pd|down|done)\s*\((.*)\)$/);
+                        if (tMatch) {
+                            usesTurtle = true;
+                            const cmd = tMatch[1];
+                            const argRaw = tMatch[2].trim();
+                            const argVal = argRaw ? evalPythonExpr(argRaw) : null;
+                            turtleOps.push({ cmd, argVal });
+                            return;
+                        }
+
+                        // print(...)
+                        const printMatch = line.match(/^print\s*\(([\s\S]*)\)$/);
+                        if (printMatch) {
+                            const args = splitArgs(printMatch[1]);
+                            const evaluated = args.map(a => {
+                                const res = evalPythonExpr(a);
+                                return res === true ? 'True' : res === false ? 'False' : String(res);
+                            });
+                            outputs.push(evaluated.join(' '));
+                            return;
+                        }
+
+                        // 變數賦值：var = expr
+                        const assignMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*([\s\S]+)$/);
+                        if (assignMatch) {
+                            const varName = assignMatch[1];
+                            const varExpr = assignMatch[2];
+                            vars[varName] = evalPythonExpr(varExpr);
+                            return;
+                        }
+
+                        throw new Error(`SyntaxError (line ${lineNo}): 無法解析語句 "${line}"`);
+                    });
+
+                    // 繪製 Turtle 預覽畫布
+                    if (usesTurtle && turtleOps.length > 0) {
+                        el.turtleCanvasWrap.classList.remove('hidden');
+                        const ctx = el.turtleCanvas.getContext('2d');
+                        ctx.clearRect(0, 0, el.turtleCanvas.width, el.turtleCanvas.height);
+
+                        let x = el.turtleCanvas.width / 2;
+                        let y = el.turtleCanvas.height / 2;
+                        let angleDeg = 0; // 0 度朝右
+                        let penDown = true;
+                        ctx.strokeStyle = '#111827';
+                        ctx.lineWidth = 2;
+                        ctx.lineCap = 'round';
+
+                        turtleOps.forEach(({ cmd, argVal }) => {
+                            if (cmd === 'pencolor' || cmd === 'color') {
+                                if (typeof argVal === 'string') ctx.strokeStyle = argVal;
+                            } else if (cmd === 'pensize' || cmd === 'width') {
+                                if (!Number.isNaN(Number(argVal))) ctx.lineWidth = Number(argVal);
+                            } else if (cmd === 'penup' || cmd === 'pu' || cmd === 'up') {
+                                penDown = false;
+                            } else if (cmd === 'pendown' || cmd === 'pd' || cmd === 'down') {
+                                penDown = true;
+                            } else if (cmd === 'right' || cmd === 'rt') {
+                                angleDeg += Number(argVal) || 0;
+                            } else if (cmd === 'left' || cmd === 'lt') {
+                                angleDeg -= Number(argVal) || 0;
+                            } else if (cmd === 'forward' || cmd === 'fd' || cmd === 'backward' || cmd === 'bk' || cmd === 'back') {
+                                const dist = (cmd === 'backward' || cmd === 'bk' || cmd === 'back') ? -(Number(argVal) || 0) : (Number(argVal) || 0);
+                                const rad = (angleDeg * Math.PI) / 180;
+                                const nx = x + Math.cos(rad) * dist;
+                                const ny = y + Math.sin(rad) * dist;
+                                if (penDown) {
+                                    ctx.beginPath();
+                                    ctx.moveTo(x, y);
+                                    ctx.lineTo(nx, ny);
+                                    ctx.stroke();
+                                }
+                                x = nx;
+                                y = ny;
+                            } else if (cmd === 'circle') {
+                                const r = Number(argVal) || 0;
+                                if (penDown && r !== 0) {
+                                    const rad = ((angleDeg - 90) * Math.PI) / 180;
+                                    const cx = x + Math.cos(rad) * r;
+                                    const cy = y + Math.sin(rad) * r;
+                                    ctx.beginPath();
+                                    ctx.arc(cx, cy, Math.abs(r), 0, Math.PI * 2);
+                                    ctx.stroke();
+                                }
+                            }
+                        });
+
+                        // 繪製小海龜三角形指標
+                        const rad = (angleDeg * Math.PI) / 180;
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(rad);
+                        ctx.fillStyle = '#059669';
+                        ctx.beginPath();
+                        ctx.moveTo(7, 0);
+                        ctx.lineTo(-5, -4);
+                        ctx.lineTo(-5, 4);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    } else {
+                        el.turtleCanvasWrap.classList.add('hidden');
+                    }
+
+                    const outText = outputs.length > 0 ? outputs.join('\n') + '\n\n' : '';
+                    el.codeConsoleOutput.className = 'font-mono text-xs text-emerald-300 leading-relaxed min-h-[72px] max-h-40 overflow-auto whitespace-pre-wrap';
+                    el.codeConsoleOutput.textContent = `${outText}...Program finished with exit code 0`;
+                    el.ideRunStatus.textContent = 'Finished (exit code 0)';
+                } catch (err) {
+                    el.turtleCanvasWrap.classList.add('hidden');
+                    el.codeConsoleOutput.className = 'font-mono text-xs text-rose-400 leading-relaxed min-h-[72px] max-h-40 overflow-auto whitespace-pre-wrap';
+                    el.codeConsoleOutput.textContent = `Traceback (most recent call last):\n  File "main.py"\n${err.message}\n\n...Program finished with exit code 1`;
+                    el.ideRunStatus.textContent = 'Error (exit code 1)';
+                }
+            }
+
+            // ==================== 進度條與計時器更新 ====================
+            function updateProgressUI() {
+                const total = QUESTIONS.length;
+                const answered = getAnsweredCount();
+                const pct = Math.round((answered / total) * 100);
+                el.progressCount.textContent = `${answered} / ${total}`;
+                el.progressPercent.textContent = `${pct}%`;
+                el.progressBarFill.style.width = `${pct}%`;
+                el.navAnsweredSummary.textContent = `已答 ${answered} 題`;
+            }
+
+            function updateTimerUI() {
+                el.timerDisplay.textContent = formatTime(state.remainingSeconds);
+                if (state.remainingSeconds <= 180) {
+                    el.timerBadge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-mono font-semibold text-sm sm:text-base border border-rose-200 animate-pulse transition-colors';
+                } else {
+                    el.timerBadge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-mono font-semibold text-sm sm:text-base border border-slate-200 transition-colors';
+                }
+            }
+
+            function stopTimer() {
+                if (state.timerId !== null) {
+                    clearInterval(state.timerId);
+                    state.timerId = null;
+                }
+            }
+
+            function startTimer() {
+                stopTimer();
+                updateTimerUI();
+                state.timerId = setInterval(() => {
+                    state.remainingSeconds -= 1;
+                    updateTimerUI();
+                    if (state.remainingSeconds <= 0) {
+                        stopTimer();
+                        if (!state.submitted) {
+                            finalizeExam(true);
+                        }
+                    }
+                }, 1000);
+            }
+
+            // ==================== 題目與答題卡渲染 ====================
+            function getTypeMeta(type) {
+                switch (type) {
+                    case 'single':
+                        return { label: '單選題', badgeClass: 'bg-indigo-100 text-indigo-700', hint: '' };
+                    case 'multiple':
+                        return { label: '多選題', badgeClass: 'bg-violet-100 text-violet-700', hint: '提示：本題為多選題，可點選多個正確選項，須完全正確方可得分。' };
+                    case 'boolean':
+                        return { label: '判斷題', badgeClass: 'bg-sky-100 text-sky-700', hint: '' };
+                    case 'programming':
+                        return { label: '編程題', badgeClass: 'bg-emerald-100 text-emerald-700', hint: '提示：請在下方 Python 3 編輯區撰寫程式碼，可點擊 Run 測試執行結果。' };
+                    default:
+                        return { label: '試題', badgeClass: 'bg-slate-100 text-slate-700', hint: '' };
+                }
+            }
+
+            function renderNavGrid() {
+                el.questionNavGrid.innerHTML = '';
+                QUESTIONS.forEach((q, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = q.id;
+
+                    const isCurrent = idx === state.currentIndex;
+                    const answered = isQuestionAnswered(q);
+                    const flagged = state.flagged.has(q.id);
+
+                    let cls = 'h-10 rounded-xl text-xs font-bold transition flex items-center justify-center relative ';
+                    if (flagged) {
+                        cls += 'bg-amber-400 text-amber-950 hover:bg-amber-500 ';
+                    } else if (answered) {
+                        cls += 'bg-indigo-600 text-white hover:bg-indigo-700 ';
+                    } else {
+                        cls += 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 ';
+                    }
+
+                    if (isCurrent) {
+                        cls += 'ring-2 ring-offset-2 ring-slate-900';
+                    }
+
+                    btn.className = cls;
+                    btn.addEventListener('click', () => {
+                        state.currentIndex = idx;
+                        renderQuestion();
+                    });
+                    el.questionNavGrid.appendChild(btn);
+                });
+            }
+
+            function renderQuestion() {
+                const q = QUESTIONS[state.currentIndex];
+                if (!q) return;
+
+                const meta = getTypeMeta(q.type);
+                el.qNumberBadge.textContent = `第 ${state.currentIndex + 1} / ${QUESTIONS.length} 題`;
+                el.qTypeBadge.textContent = meta.label;
+                el.qTypeBadge.className = `px-2.5 py-1 rounded-xl text-xs font-semibold ${meta.badgeClass}`;
+                el.qScoreBadge.textContent = `${q.score} 分`;
+
+                // 標記按鈕狀態
+                const isFlagged = state.flagged.has(q.id);
+                el.flagText.textContent = isFlagged ? '已標記' : '標記覆核';
+                el.btnFlagQuestion.className = isFlagged
+                    ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-700 transition'
+                    : 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition';
+
+                // 題目文字與提示
+                el.qText.textContent = q.question;
+                if (meta.hint) {
+                    el.qHint.textContent = meta.hint;
+                    el.qHint.classList.remove('hidden');
+                } else {
+                    el.qHint.classList.add('hidden');
+                }
+
+                // 輔助程式碼區塊
+                if (q.code) {
+                    el.qCodeText.textContent = q.code;
+                    el.qCodeContainer.classList.remove('hidden');
+                } else {
+                    el.qCodeContainer.classList.add('hidden');
+                }
+
+                // 依題型渲染選項或程式碼編輯區
+                if (q.type === 'programming') {
+                    el.qOptions.innerHTML = '';
+                    el.qOptions.classList.add('hidden');
+                    el.qCodeEditorContainer.classList.remove('hidden');
+                    el.qCodeInput.value = typeof state.answers[q.id] === 'string' ? state.answers[q.id] : '';
+                    el.qCodeInput.removeAttribute('placeholder');
+                    el.qCodeRequirement.textContent = q.requirement || '';
+                    updateCodeLineNumbers();
+                    updateCursorPosition();
+                    resetConsolePanel();
+                } else {
+                    el.qCodeEditorContainer.classList.add('hidden');
+                    el.qOptions.classList.remove('hidden');
+                    el.qOptions.innerHTML = '';
+
+                    const selected = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+                    q.options.forEach(opt => {
+                        const isSelected = selected.includes(opt.key);
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = isSelected
+                            ? 'w-full text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-slate-900 font-medium transition flex items-center gap-3.5 shadow-sm'
+                            : 'w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700 transition flex items-center gap-3.5';
+
+                        const keyBadge = document.createElement('span');
+                        keyBadge.className = isSelected
+                            ? 'w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0'
+                            : 'w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0';
+                        keyBadge.textContent = opt.key;
+
+                        const textSpan = document.createElement('span');
+                        textSpan.className = 'text-sm sm:text-base leading-snug';
+                        textSpan.textContent = opt.text;
+
+                        btn.appendChild(keyBadge);
+                        btn.appendChild(textSpan);
+
+                        btn.addEventListener('click', () => {
+                            if (q.type === 'multiple') {
+                                const next = new Set(Array.isArray(state.answers[q.id]) ? state.answers[q.id] : []);
+                                if (next.has(opt.key)) {
+                                    next.delete(opt.key);
+                                } else {
+                                    next.add(opt.key);
+                                }
+                                state.answers[q.id] = Array.from(next).sort();
+                            } else {
+                                state.answers[q.id] = [opt.key];
+                            }
+                            renderQuestion();
+                            updateProgressUI();
+                        });
+
+                        el.qOptions.appendChild(btn);
+                    });
+                }
+
+                // 上一題 / 下一題按鈕狀態
+                el.btnPrev.disabled = state.currentIndex === 0;
+                const isLast = state.currentIndex === QUESTIONS.length - 1;
+                el.btnNextLabel.textContent = isLast ? '提交試卷' : '下一題';
+                el.btnNext.className = isLast
+                    ? 'px-5 sm:px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition flex items-center gap-1.5'
+                    : 'px-5 sm:px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition flex items-center gap-1.5';
+
+                renderNavGrid();
+                updateProgressUI();
+            }
+
+            // ==================== 交卷、批改與結果畫面 ====================
+            function openSubmitModal() {
+                const unanswered = QUESTIONS.length - getAnsweredCount();
+                if (unanswered > 0) {
+                    el.modalSubmitMessage.textContent = `你目前還有 ${unanswered} 題尚未作答，確定要提前提交試卷並計算分數嗎？`;
+                } else {
+                    el.modalSubmitMessage.textContent = '你已完成全部 25 題作答，確定要提交試卷並查看成績嗎？';
+                }
+                el.submitModal.classList.remove('hidden');
+            }
+
+            function closeSubmitModal() {
+                el.submitModal.classList.add('hidden');
+            }
+
+            function finalizeExam(isTimeout) {
+                if (state.submitted) return;
+                state.submitted = true;
+                stopTimer();
+                closeSubmitModal();
+
+                state.endTimeISO = new Date().toISOString();
+                const usedSeconds = EXAM_DURATION_SECONDS - Math.max(0, state.remainingSeconds);
+
+                let totalScore = 0;
+                let correctCount = 0;
+                let wrongCount = 0;
+                let unansweredCount = 0;
+
+                const detailedAnswers = QUESTIONS.map(q => {
+                    const answered = isQuestionAnswered(q);
+                    if (q.type === 'programming') {
+                        const rawCode = typeof state.answers[q.id] === 'string' ? state.answers[q.id] : '';
+                        const graded = q.gradeCode(rawCode);
+                        totalScore += graded.score;
+                        if (!answered) {
+                            unansweredCount += 1;
+                        } else if (graded.isCorrect) {
+                            correctCount += 1;
+                        } else {
+                            wrongCount += 1;
+                        }
+                        return {
+                            questionId: q.id,
+                            type: q.type,
+                            maxScore: q.score,
+                            earnedScore: graded.score,
+                            isCorrect: graded.isCorrect,
+                            isAnswered: answered,
+                            studentAnswer: rawCode,
+                            correctAnswer: q.sampleAnswer,
+                            feedback: graded.feedback,
+                            explanation: q.explanation
+                        };
+                    } else {
+                        const userAns = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+                        const isCorrect = answered && arraysEqualSorted(userAns, q.answer);
+                        const earnedScore = isCorrect ? q.score : 0;
+                        totalScore += earnedScore;
+                        if (!answered) {
+                            unansweredCount += 1;
+                        } else if (isCorrect) {
+                            correctCount += 1;
+                        } else {
+                            wrongCount += 1;
+                        }
+                        return {
+                            questionId: q.id,
+                            type: q.type,
+                            maxScore: q.score,
+                            earnedScore,
+                            isCorrect,
+                            isAnswered: answered,
+                            studentAnswer: userAns,
+                            correctAnswer: q.answer,
+                            feedback: isCorrect ? '答對' : (answered ? '答錯' : '未作答'),
+                            explanation: q.explanation
+                        };
+                    }
+                });
+
+                const passed = totalScore >= 60;
+                state.lastResultPayload = {
+                    examTitle: 'Python 軟體編程等級考試（一級）模擬測驗',
+                    fileName: getFilename(),
+                    student: {
+                        class: state.studentClass,
+                        studentNo: state.studentNo,
+                        studentId: state.studentId
+                    },
+                    timing: {
+                        durationSeconds: EXAM_DURATION_SECONDS,
+                        usedSeconds,
+                        usedFormatted: formatTime(usedSeconds),
+                        startedAt: state.startTimeISO,
+                        submittedAt: state.endTimeISO,
+                        autoSubmittedOnTimeout: Boolean(isTimeout)
+                    },
+                    summary: {
+                        totalScore,
+                        maxScore: 100,
+                        passed,
+                        totalQuestions: QUESTIONS.length,
+                        correctCount,
+                        wrongCount,
+                        unansweredCount
+                    },
+                    answers: detailedAnswers
+                };
+
+                // 更新結果畫面 UI
+                el.examHeader.classList.add('hidden');
+                el.examScreen.classList.add('hidden');
+                el.resultScreen.classList.remove('hidden');
+
+                el.resultBanner.className = passed
+                    ? 'px-6 sm:px-8 py-7 text-white bg-gradient-to-r from-emerald-600 to-teal-600'
+                    : 'px-6 sm:px-8 py-7 text-white bg-gradient-to-r from-rose-600 to-orange-600';
+                el.resultStatusBadge.textContent = passed ? '恭喜及格（>= 60 分）' : '未達及格標準（< 60 分）';
+                el.resultMetaInfo.textContent = `班別：${state.studentClass} ｜ 學號：${state.studentNo} ｜ 檔名：${getFilename()}`;
+                el.resultScore.textContent = totalScore;
+                el.statCorrect.textContent = correctCount;
+                el.statWrong.textContent = wrongCount;
+                el.statUnanswered.textContent = unansweredCount;
+                el.statTimeUsed.textContent = formatTime(usedSeconds);
+                el.btnDownloadLabel.textContent = `下載答題紙（${getFilename()}）`;
+                el.downloadFeedback.classList.add('hidden');
+
+                state.reviewFilter = 'all';
+                updateFilterButtons();
+                renderReviewList();
+
+                if (isTimeout) {
+                    el.timeoutModal.classList.remove('hidden');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function updateFilterButtons() {
+                if (state.reviewFilter === 'all') {
+                    el.filterAll.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+                    el.filterWrong.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                } else {
+                    el.filterAll.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    el.filterWrong.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+                }
+            }
+
+            function renderReviewList() {
+                if (!state.lastResultPayload) return;
+                const items = state.lastResultPayload.answers.filter(item =>
+                    state.reviewFilter === 'all' ? true : !item.isCorrect
+                );
+
+                if (items.length === 0) {
+                    el.reviewList.innerHTML = '<div class="p-6 text-center text-sm text-emerald-700 bg-emerald-50 rounded-2xl border border-emerald-100 font-medium">太棒了！沒有答錯的題目。</div>';
+                    return;
+                }
+
+                el.reviewList.innerHTML = '';
+                items.forEach(item => {
+                    const q = QUESTIONS.find(x => x.id === item.questionId);
+                    const meta = getTypeMeta(q.type);
+                    const statusBadge = item.isCorrect
+                        ? '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">答對</span>'
+                        : (!item.isAnswered
+                            ? '<span class="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">未作答</span>'
+                            : `<span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">${item.earnedScore > 0 ? '部分得分' : '答錯'}</span>`);
+
+                    const card = document.createElement('div');
+                    card.className = 'p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3';
+
+                    let answerDetailHtml = '';
+                    if (q.type === 'programming') {
+                        const studentCode = item.studentAnswer ? escapeHtml(item.studentAnswer) : '（未作答）';
+                        answerDetailHtml = `
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                <div class="rounded-xl bg-slate-900 text-slate-100 p-3 overflow-x-auto">
+                                    <p class="text-slate-400 font-semibold mb-1.5">你的程式碼</p>
+                                    <pre class="font-mono whitespace-pre-wrap">${studentCode}</pre>
+                                </div>
+                                <div class="rounded-xl bg-emerald-950 text-emerald-100 p-3 overflow-x-auto">
+                                    <p class="text-emerald-300 font-semibold mb-1.5">參考解答</p>
+                                    <pre class="font-mono whitespace-pre-wrap">${escapeHtml(item.correctAnswer)}</pre>
+                                </div>
+                            </div>
+                            <p class="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-2 rounded-xl">批改回饋：${escapeHtml(item.feedback)}</p>
+                        `;
+                    } else {
+                        const stuText = item.studentAnswer.length > 0 ? item.studentAnswer.join(', ') : '未作答';
+                        const corText = item.correctAnswer.join(', ');
+                        answerDetailHtml = `
+                            <div class="flex flex-wrap gap-3 text-xs">
+                                <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200">你的答案：<strong class="${item.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${escapeHtml(stuText)}</strong></span>
+                                <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200">正確答案：<strong class="text-emerald-600">${escapeHtml(corText)}</strong></span>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">第 ${q.id} 題</span>
+                                <span class="px-2 py-0.5 rounded-lg text-xs font-semibold ${meta.badgeClass}">${meta.label}</span>
+                                ${statusBadge}
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">得分：${item.earnedScore} / ${item.maxScore} 分</span>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(q.question)}</p>
+                        ${answerDetailHtml}
+                        <p class="text-xs text-slate-600 leading-relaxed"><strong>解析：</strong>${escapeHtml(item.explanation)}</p>
+                    `;
+                    el.reviewList.appendChild(card);
+                });
+            }
+
+            // ==================== 下載 JSON 答題紙 ====================
+            function downloadAnswerSheetJSON() {
+                if (!state.lastResultPayload) return;
+                try {
+                    const filename = getFilename();
+                    const jsonStr = JSON.stringify(state.lastResultPayload, null, 2);
+                    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+
+                    el.downloadFeedback.textContent = `已下載答題紙：${filename}`;
+                    el.downloadFeedback.classList.remove('hidden');
+                } catch (err) {
+                    el.downloadFeedback.textContent = `下載失敗：${err.message}`;
+                    el.downloadFeedback.classList.remove('hidden');
+                }
+            }
+
+            // ==================== 開始測驗與重新測驗 ====================
+            function startExam() {
+                syncStudentPreview();
+                state.currentIndex = 0;
+                state.answers = {};
+                state.flagged = new Set();
+                state.remainingSeconds = EXAM_DURATION_SECONDS;
+                state.startTimeISO = new Date().toISOString();
+                state.endTimeISO = null;
+                state.submitted = false;
+                state.lastResultPayload = null;
+
+                el.headerStudentInfo.textContent = `考生：${state.studentId}`;
+                el.startScreen.classList.add('hidden');
+                el.resultScreen.classList.add('hidden');
+                el.examHeader.classList.remove('hidden');
+                el.examScreen.classList.remove('hidden');
+
+                renderQuestion();
+                startTimer();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function restartExam() {
+                stopTimer();
+                state.submitted = false;
+                el.examHeader.classList.add('hidden');
+                el.examScreen.classList.add('hidden');
+                el.resultScreen.classList.add('hidden');
+                el.startScreen.classList.remove('hidden');
+                syncStudentPreview();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ==================== 事件綁定 ====================
+            el.selectClass.addEventListener('change', syncStudentPreview);
+            el.selectStudentNo.addEventListener('change', syncStudentPreview);
+            el.btnStartExam.addEventListener('click', startExam);
+
+            el.btnFlagQuestion.addEventListener('click', () => {
+                const q = QUESTIONS[state.currentIndex];
+                if (!q) return;
+                if (state.flagged.has(q.id)) {
+                    state.flagged.delete(q.id);
+                } else {
+                    state.flagged.add(q.id);
+                }
+                renderQuestion();
+            });
+
+            el.btnPrev.addEventListener('click', () => {
+                if (state.currentIndex > 0) {
+                    state.currentIndex -= 1;
+                    renderQuestion();
+                }
+            });
+
+            el.btnNext.addEventListener('click', () => {
+                if (state.currentIndex < QUESTIONS.length - 1) {
+                    state.currentIndex += 1;
+                    renderQuestion();
+                } else {
+                    openSubmitModal();
+                }
+            });
+
+            // 編程題輸入即時儲存、同步行號與進度條更新
+            el.qCodeInput.addEventListener('input', () => {
+                const q = QUESTIONS[state.currentIndex];
+                if (q && q.type === 'programming') {
+                    state.answers[q.id] = el.qCodeInput.value;
+                    updateCodeLineNumbers();
+                    updateCursorPosition();
+                    renderNavGrid();
+                    updateProgressUI();
+                }
+            });
+
+            el.qCodeInput.addEventListener('scroll', () => {
+                el.codeLineNumbers.scrollTop = el.qCodeInput.scrollTop;
+            });
+
+            el.qCodeInput.addEventListener('keyup', updateCursorPosition);
+            el.qCodeInput.addEventListener('click', updateCursorPosition);
+
+            // 編程題支援 Tab 鍵縮排（4 個空白）
+            el.qCodeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = el.qCodeInput.selectionStart;
+                    const end = el.qCodeInput.selectionEnd;
+                    const val = el.qCodeInput.value;
+                    el.qCodeInput.value = val.substring(0, start) + '    ' + val.substring(end);
+                    el.qCodeInput.selectionStart = el.qCodeInput.selectionEnd = start + 4;
+                    el.qCodeInput.dispatchEvent(new Event('input'));
+                }
+            });
+
+            el.btnRunCode.addEventListener('click', runSimulatedPython);
+            el.btnClearConsole.addEventListener('click', resetConsolePanel);
+
+            el.btnClearCode.addEventListener('click', () => {
+                const q = QUESTIONS[state.currentIndex];
+                if (q && q.type === 'programming') {
+                    el.qCodeInput.value = '';
+                    state.answers[q.id] = '';
+                    updateCodeLineNumbers();
+                    updateCursorPosition();
+                    resetConsolePanel();
+                    renderNavGrid();
+                    updateProgressUI();
+                    el.qCodeInput.focus();
+                }
+            });
+
+            el.btnOpenSubmit.addEventListener('click', openSubmitModal);
+            el.btnCancelSubmit.addEventListener('click', closeSubmitModal);
+            el.btnConfirmSubmit.addEventListener('click', () => finalizeExam(false));
+            el.btnTimeoutOk.addEventListener('click', () => el.timeoutModal.classList.add('hidden'));
+
+            el.btnDownloadJson.addEventListener('click', downloadAnswerSheetJSON);
+            el.btnRestart.addEventListener('click', restartExam);
+
+            el.filterAll.addEventListener('click', () => {
+                state.reviewFilter = 'all';
+                updateFilterButtons();
+                renderReviewList();
+            });
+
+            el.filterWrong.addEventListener('click', () => {
+                state.reviewFilter = 'wrong';
+                updateFilterButtons();
+                renderReviewList();
+            });
+
+            // 啟動初始化
+            initStudentSelectors();
+        })();
+    </script>
+</body>
+</html>
