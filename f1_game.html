@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邏輯與編程大冒險｜高二課堂互動挑戰賽</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Fredoka) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂字體與基礎樣式 */
+        body {
+            font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #f3e8ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 遊戲按鈕 3D 立體按壓效果 */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.2) !important;
+        }
+
+        /* 選項按鈕專屬立體陰影 */
+        .opt-a { background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%); box-shadow: 0 6px 0 0 #9f1239; }
+        .opt-b { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 6px 0 0 #1e40af; }
+        .opt-c { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 6px 0 0 #92400e; }
+        .opt-d { background: linear-gradient(180deg, #10b981 0%, #059669 100%); box-shadow: 0 6px 0 0 #065f46; }
+
+        .opt-a:hover:not(:disabled), .opt-b:hover:not(:disabled),
+        .opt-c:hover:not(:disabled), .opt-d:hover:not(:disabled) {
+            filter: brightness(1.07);
+            transform: translateY(-2px);
+        }
+
+        /* Scratch 風格積木樣式 */
+        .scratch-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+        }
+        .scratch-block {
+            padding: 8px 14px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .scratch-hat {
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding-top: 10px;
+        }
+        .scratch-indent {
+            margin-left: 24px;
+            border-left: 6px solid rgba(255,255,255,0.4);
+        }
+        /* Scratch 分類顏色 */
+        .sb-event { background-color: #FFBF00; color: #4a3500; text-shadow: none; }
+        .sb-control { background-color: #FFAB19; }
+        .sb-motion { background-color: #4C97FF; }
+        .sb-looks { background-color: #9966FF; }
+        .sb-var { background-color: #FF8C1A; }
+        .sb-list { background-color: #FF661A; }
+        .sb-pen { background-color: #0FBD8C; }
+        .sb-op { background-color: #59C059; padding: 2px 8px; border-radius: 12px; font-size: 0.85rem; }
+        .sb-input { background-color: #ffffff; color: #334155; padding: 1px 8px; border-radius: 12px; text-shadow: none; font-weight: 800; }
+
+        /* 動畫效果 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+        }
+        .correct-glow {
+            animation: pulseGlow 1.2s infinite;
+            outline: 4px solid #ffffff;
+        }
+
+        /* 旋轉字母演示 */
+        .rotate-demo {
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-block;
+        }
+        .rotate-180-active {
+            transform: rotate(180deg);
+        }
+
+        /* 彩帶畫布 */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+    <!-- 慶祝彩帶 Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full bg-white/85 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="confirmGoHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xl shadow-md">
+                    🧩
+                </div>
+                <div>
+                    <h1 class="font-black text-lg sm:text-xl text-indigo-950 leading-tight">邏輯與編程大冒險</h1>
+                    <p class="text-xs text-indigo-500 font-medium hidden sm:block">高二課堂互動挑戰賽</p>
+                </div>
+            </div>
+
+            <!-- 右側控制按鈕 -->
+            <div class="flex items-center gap-2">
+                <button id="btnQuestionMap" onclick="openQuestionMap()" class="hidden px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm transition flex items-center gap-1.5 border border-indigo-200" title="老師跳題選單">
+                    <span>📋</span><span class="hidden sm:inline">題目導覽</span>
+                </button>
+                <button id="btnBgm" onclick="toggleBgm()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center gap-1 border border-slate-200" title="開關背景音樂">
+                    <span id="bgmIcon">🎵</span><span class="hidden sm:inline text-xs" id="bgmLabel">音樂關</span>
+                </button>
+                <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center gap-1 border border-slate-200" title="開關音效">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button id="btnHome" onclick="confirmGoHome()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm transition border border-rose-200" title="返回主頁">
+                    🏠 <span class="hidden sm:inline">主頁</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- ================= 1. 開始與設定畫面 ================= -->
+        <section id="screenStart" class="animate-pop">
+            <div class="bg-white rounded-3xl shadow-xl border border-indigo-100 p-6 sm:p-10 text-center relative overflow-hidden">
+                <!-- 裝飾背景圓 -->
+                <div class="absolute -top-12 -right-12 w-40 h-40 bg-indigo-100 rounded-full opacity-50 pointer-events-none"></div>
+                <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-purple-100 rounded-full opacity-50 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm mb-4">
+                        ✨ 高二電腦及邏輯思維課堂專用
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-slate-900 mb-3 tracking-tight">
+                        準備好接受挑戰了嗎？
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-8">
+                        包含 <strong class="text-indigo-600">5題邏輯推理題</strong> 與 <strong class="text-purple-600">5題編程演算法題</strong>（共 10 大題型），分組對戰時各組皆獲得<strong class="text-rose-600">同題型、不同題目</strong>，公平又刺激！
+                    </p>
+
+                    <!-- 設定選項格 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left mb-8">
+                        <!-- 遊戲模式 -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <label class="block text-sm font-black text-slate-700 mb-2.5">🎮 1. 選擇遊戲模式</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setMode('solo')" id="modeSoloBtn" class="mode-btn p-2.5 rounded-xl font-bold text-sm border-2 transition text-center bg-indigo-600 text-white border-indigo-600 shadow-sm">
+                                    🚀 個人挑戰
+                                </button>
+                                <button onclick="setMode('team')" id="modeTeamBtn" class="mode-btn p-2.5 rounded-xl font-bold text-sm border-2 transition text-center bg-white text-slate-600 border-slate-200 hover:border-indigo-300">
+                                    🏆 分組對戰
+                                </button>
+                            </div>
+                            <!-- 分組人數設定 (分組模式顯示) -->
+                            <div id="teamCountBox" class="hidden mt-3 pt-3 border-t border-slate-200">
+                                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+                                    <span>組別數量：</span>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="setTeamCount(2)" class="team-cnt-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white" data-cnt="2">2組</button>
+                                        <button onclick="setTeamCount(3)" class="team-cnt-btn px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700" data-cnt="3">3組</button>
+                                        <button onclick="setTeamCount(4)" class="team-cnt-btn px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700" data-cnt="4">4組</button>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">💡 每回合各組題型相同但題目完全不同，不怕偷看答案！</p>
+                            </div>
+                        </div>
+
+                        <!-- 題目範圍 -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <label class="block text-sm font-black text-slate-700 mb-2.5">📚 2. 選擇題目範圍</label>
+                            <div class="flex flex-col gap-2">
+                                <button onclick="setScope('all')" id="scopeAllBtn" class="scope-btn px-3 py-2 rounded-xl font-bold text-sm border-2 text-left transition bg-indigo-600 text-white border-indigo-600">
+                                    🌟 全部挑戰 (10題)
+                                </button>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="setScope('logic')" id="scopeLogicBtn" class="scope-btn px-2 py-2 rounded-xl font-bold text-xs border-2 text-center transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">
+                                        🧠 邏輯推理 (1-5)
+                                    </button>
+                                    <button onclick="setScope('coding')" id="scopeCodingBtn" class="scope-btn px-2 py-2 rounded-xl font-bold text-xs border-2 text-center transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">
+                                        💻 編程演算法 (6-10)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 計時設定 -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <label class="block text-sm font-black text-slate-700 mb-2.5">⏱️ 3. 每題計時器</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setTimer(0)" id="timer0Btn" class="timer-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition bg-indigo-600 text-white border-indigo-600">
+                                    不限時
+                                </button>
+                                <button onclick="setTimer(30)" id="timer30Btn" class="timer-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">
+                                    30秒
+                                </button>
+                                <button onclick="setTimer(60)" id="timer60Btn" class="timer-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">
+                                    60秒
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-3">💡 建議課堂講解使用「不限時」或「60秒」讓同學討論。</p>
+                        </div>
+                    </div>
+
+                    <!-- 開始按鈕 -->
+                    <button onclick="startGame()" class="btn-3d w-full sm:w-auto px-12 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white font-black text-xl sm:text-2xl shadow-[0_6px_0_0_#4338ca] hover:brightness-110">
+                        🚀 開始挑戰！
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. 遊戲作答畫面 ================= -->
+        <section id="screenGame" class="hidden flex-col gap-4">
+            
+            <!-- 計分板 / 進度條 HUD -->
+            <div class="bg-white rounded-2xl shadow-md border border-indigo-100 p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="categoryBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-indigo-100 text-indigo-700">
+                            🧠 邏輯IQ題
+                        </span>
+                        <span id="questionCounter" class="font-black text-slate-700 text-sm sm:text-base">
+                            第 1 / 15 題
+                        </span>
+                    </div>
+
+                    <!-- 計時器顯示 -->
+                    <div id="timerDisplay" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm sm:text-base">
+                        <span>⏱️</span>
+                        <span id="timerSeconds">30</span>s
+                    </div>
+
+                    <!-- 單人分數顯示 -->
+                    <div id="soloScoreHud" class="flex items-center gap-3">
+                        <div class="flex items-center gap-1 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
+                            <span class="text-sm">🔥</span>
+                            <span class="text-xs font-bold text-orange-600">連勝</span>
+                            <span id="streakCount" class="font-black text-orange-700">0</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-200">
+                            <span class="text-sm">⭐</span>
+                            <span id="soloScore" class="font-black text-indigo-700 text-base sm:text-lg">0</span>
+                            <span class="text-xs font-bold text-indigo-500">分</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分組計分板 (僅分組模式顯示) -->
+                <div id="teamScoreHud" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 my-2">
+                    <!-- 動態生成組別卡片 -->
+                </div>
+
+                <!-- 進度條 -->
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500 rounded-full" style="width: 6%;"></div>
+                </div>
+            </div>
+
+            <!-- 題目主卡片 -->
+            <div id="questionCard" class="bg-white rounded-3xl shadow-xl border border-indigo-100 p-5 sm:p-8 animate-pop">
+                <!-- 題型小標 -->
+                <div class="flex items-center justify-between mb-2">
+                    <span id="questionTopic" class="text-xs sm:text-sm font-bold text-indigo-500 uppercase tracking-wider">
+                        第1題・數字規律題
+                    </span>
+                    <span id="turnHint" class="hidden text-xs sm:text-sm font-black px-3 py-1 rounded-full bg-indigo-600 text-white shadow-sm">
+                        輪到：紅隊作答
+                    </span>
+                </div>
+
+                <!-- 題目文字 -->
+                <h3 id="questionText" class="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 leading-snug mb-5">
+                    題目載入中...
+                </h3>
+
+                <!-- 視覺輔助區 (Scratch積木、數列、圖形旋轉、座標等) -->
+                <div id="visualAid" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-dashed border-indigo-200 flex justify-center items-center overflow-x-auto">
+                    <!-- 動態內容 -->
+                </div>
+
+                <!-- 四個選項按鈕 -->
+                <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- 動態生成 A, B, C, D 按鈕 -->
+                </div>
+
+                <!-- 作答後回饋與解題區 -->
+                <div id="feedbackBox" class="hidden mt-6 p-5 rounded-2xl border-2 animate-pop">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span id="feedbackIcon" class="text-2xl">🎉</span>
+                                <h4 id="feedbackTitle" class="text-lg sm:text-xl font-black">答對了！太棒了！</h4>
+                                <span id="pointsBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-200 text-amber-900">+100分</span>
+                            </div>
+                            <p id="feedbackExplain" class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                                解題說明...
+                            </p>
+                        </div>
+                        <button id="btnNext" onclick="nextQuestion()" class="btn-3d shrink-0 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base sm:text-lg shadow-[0_5px_0_0_#3730a3] flex items-center justify-center gap-2">
+                            <span id="btnNextText">下一題</span> ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部快捷鍵提示 (桌面版顯示) -->
+            <div class="hidden sm:flex justify-center items-center gap-4 text-xs text-slate-500 font-medium">
+                <span>⌨️ 快捷鍵：按 <kbd class="px-1.5 py-0.5 bg-white border rounded shadow-sm font-bold">A</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded shadow-sm font-bold">B</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded shadow-sm font-bold">C</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded shadow-sm font-bold">D</kbd> 作答</span>
+                <span>｜</span>
+                <span>按 <kbd class="px-1.5 py-0.5 bg-white border rounded shadow-sm font-bold">Enter</kbd> 或 <kbd class="px-1.5 py-0.5 bg-white border rounded shadow-sm font-bold">空白鍵</kbd> 進入下一題</span>
+            </div>
+        </section>
+
+        <!-- ================= 3. 結算排行榜畫面 ================= -->
+        <section id="screenResult" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl shadow-xl border border-indigo-100 p-6 sm:p-10 text-center">
+                <div id="resultTrophy" class="text-6xl sm:text-7xl mb-3">🏆</div>
+                <h2 id="resultTitle" class="text-3xl sm:text-4xl font-black text-slate-900 mb-2">挑戰完成！</h2>
+                <p id="resultSubtitle" class="text-slate-600 text-base sm:text-lg font-medium mb-6">你的表現非常出色！</p>
+
+                <!-- 單人結算統計 -->
+                <div id="soloResultStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+                    <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
+                        <div class="text-xs font-bold text-indigo-500 mb-1">總得分</div>
+                        <div id="resTotalScore" class="text-2xl sm:text-3xl font-black text-indigo-700">0</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 mb-1">答對題數</div>
+                        <div id="resCorrectCount" class="text-2xl sm:text-3xl font-black text-emerald-700">0/10</div>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 mb-1">🧠 邏輯推理</div>
+                        <div id="resLogicScore" class="text-2xl sm:text-3xl font-black text-amber-700">0/5</div>
+                    </div>
+                    <div class="bg-purple-50 rounded-2xl p-4 border border-purple-100">
+                        <div class="text-xs font-bold text-purple-600 mb-1">💻 編程演算法</div>
+                        <div id="resCodingScore" class="text-2xl sm:text-3xl font-black text-purple-700">0/5</div>
+                    </div>
+                </div>
+
+                <!-- 分組結算頒獎台 -->
+                <div id="teamResultPodium" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                    <!-- 動態生成排名 -->
+                </div>
+
+                <!-- 操作按鈕 -->
+                <div class="flex flex-wrap justify-center gap-3 mb-8">
+                    <button onclick="restartGame()" class="btn-3d px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-lg shadow-[0_5px_0_0_#3730a3]">
+                        🔄 再玩一次
+                    </button>
+                    <button onclick="goHome()" class="btn-3d px-8 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg shadow-[0_5px_0_0_#cbd5e1]">
+                        🏠 返回主頁設定
+                    </button>
+                    <button onclick="toggleReviewList()" class="btn-3d px-6 py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg shadow-[0_5px_0_0_#fcd34d]">
+                        📖 檢視題目與解析
+                    </button>
+                </div>
+
+                <!-- 題目回顧列表 -->
+                <div id="reviewContainer" class="hidden text-left border-t border-slate-200 pt-6 space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                    <!-- 動態生成所有題目的作答紀錄與解析 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= 老師跳題選單 Modal ================= -->
+    <div id="modalMap" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-slate-900">📋 題目導覽（點擊快速跳題）</h3>
+                <button onclick="closeQuestionMap()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+            <div id="mapGrid" class="grid grid-cols-5 gap-2.5 mb-5">
+                <!-- 動態生成 1~15 題號 -->
+            </div>
+            <div class="flex items-center justify-center gap-4 text-xs font-bold text-slate-500">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> 答對</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> 答錯</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> 目前題目</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span> 未作答</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 自訂確認對話框 Modal (取代 confirm) ================= -->
+    <div id="modalConfirm" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center animate-pop">
+            <div class="text-4xl mb-3">🏠</div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">確定要返回主頁嗎？</h3>
+            <p class="text-slate-600 text-sm mb-6">目前的遊戲進度與分數將會重置喔！</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">繼續遊戲</button>
+                <button onclick="goHome()" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 font-bold text-white">返回主頁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. 題庫資料定義 (10 大題型 × 每題型 4 套不重複題目 = 40 題)
+              - 個人挑戰：從每個題型隨機抽取 1 題（共 10 題）
+              - 分組對戰：每回合各組作答相同題型的不同變體（保證不重複）
+           ========================================================= */
+
+        // 視覺輔助元件產生器（維持程式碼簡潔與高度一致性）
+        const VISUALS = {
+            balls: (icons, note) => `
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <div class="bg-white px-4 py-2.5 rounded-2xl border border-indigo-200 text-2xl shadow-sm">${icons}</div>
+                    <span class="text-indigo-600 font-black text-sm">➔ ${note}</span>
+                </div>`,
+            tags: (items) => `
+                <div class="flex flex-wrap items-center justify-center gap-2.5 text-sm font-black">
+                    ${items.map(i => `<span class="px-3.5 py-2 rounded-xl border ${i.cls}">${i.text}</span>`).join('')}
+                </div>`,
+            hex: (d1, d2, hint) => `
+                <div class="flex items-center gap-3">
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-bold text-slate-400 mb-1">× 16¹ (16)</span>
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-black text-2xl flex items-center justify-center shadow-md">${d1}</div>
+                    </div>
+                    <span class="text-slate-400 font-black text-xl mt-4">+</span>
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-bold text-slate-400 mb-1">× 16⁰ (1)</span>
+                        <div class="w-14 h-14 rounded-2xl bg-purple-600 text-white font-black text-2xl flex items-center justify-center shadow-md">${d2}</div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200 mt-4">${hint}</span>
+                </div>`,
+            tournament: (count, emoji, label) => `
+                <div class="flex flex-wrap items-center justify-center gap-2 font-black text-xs sm:text-sm">
+                    ${Array.from({ length: count }, (_, i) => `<span class="px-3 py-1.5 rounded-xl bg-white border-2 border-indigo-200 text-indigo-700 shadow-sm">${emoji} ${label}${i + 1}</span>`).join('')}
+                </div>`,
+            nim: (target, stepText) => `
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-black">
+                    <span class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white">起點 0</span>
+                    <span class="text-slate-400">➔</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-300">每次 ${stepText}</span>
+                    <span class="text-slate-400">➔</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white">先到 ${target} 獲勝 🏆</span>
+                </div>`,
+            whileLoop: (init, cond, expr) => `
+                <div class="scratch-container">
+                    <div class="scratch-block sb-var">將 <span class="sb-input">n</span> 設為 <span class="sb-input">${init}</span></div>
+                    <div class="scratch-block sb-control">🔁 重複直到 <span class="sb-op">${cond}</span></div>
+                    <div class="scratch-block sb-var scratch-indent">將 <span class="sb-input">n</span> 設為 <span class="sb-op">${expr}</span></div>
+                </div>`,
+            stackOps: (ops) => `
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-black">
+                    ${ops.map(op => `<span class="px-2.5 py-1.5 rounded-lg ${op.startsWith('Pop') ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">${op}</span>`).join('')}
+                </div>`,
+            bubble: (arr) => `
+                <div class="flex items-center gap-2">
+                    ${arr.map(n => `<div class="w-12 h-12 rounded-xl bg-white border-2 border-indigo-300 font-black text-indigo-800 text-lg flex items-center justify-center shadow-sm">${n}</div>`).join('')}
+                    <span class="text-xs font-bold text-indigo-600 ml-2">由左至右兩兩比較 ➔</span>
+                </div>`,
+            caesar: (word, shift) => `
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        ${word.split('').map(ch => `<div class="w-11 h-11 rounded-xl bg-indigo-600 text-white font-black text-xl flex items-center justify-center shadow-sm">${ch}</div>`).join('')}
+                    </div>
+                    <div class="text-xs font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-full">🔐 每個字母往後移 +${shift} 位</div>
+                </div>`,
+            logicGate: (xVal, yVal, gateName) => `
+                <svg viewBox="0 0 360 110" class="w-full max-w-md h-auto">
+                    <rect x="10" y="15" width="54" height="28" rx="8" fill="${xVal ? '#4f46e5' : '#64748b'}" />
+                    <text x="37" y="34" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">X = ${xVal}</text>
+                    <rect x="10" y="68" width="54" height="28" rx="8" fill="${yVal ? '#4f46e5' : '#64748b'}" />
+                    <text x="37" y="87" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">Y = ${yVal}</text>
+                    <line x1="64" y1="29" x2="205" y2="29" stroke="#4f46e5" stroke-width="3" />
+                    <line x1="205" y1="29" x2="205" y2="42" stroke="#4f46e5" stroke-width="3" />
+                    <line x1="64" y1="82" x2="105" y2="82" stroke="#64748b" stroke-width="3" />
+                    <line x1="168" y1="82" x2="205" y2="82" stroke="#f59e0b" stroke-width="3" />
+                    <line x1="205" y1="82" x2="205" y2="68" stroke="#f59e0b" stroke-width="3" />
+                    <line x1="275" y1="55" x2="310" y2="55" stroke="#10b981" stroke-width="3" />
+                    <rect x="105" y="66" width="58" height="32" rx="10" fill="#f59e0b" />
+                    <text x="134" y="87" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">NOT</text>
+                    <circle cx="167" cy="82" r="5" fill="#fff" stroke="#f59e0b" stroke-width="3" />
+                    <rect x="205" y="35" width="70" height="40" rx="14" fill="${gateName === 'AND' ? '#10b981' : '#8b5cf6'}" />
+                    <text x="240" y="60" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">${gateName}</text>
+                    <circle cx="328" cy="55" r="18" fill="#ecfdf5" stroke="#10b981" stroke-width="3" />
+                    <text x="328" y="61" text-anchor="middle" fill="#047857" font-size="16" font-weight="900">?</text>
+                </svg>`
+        };
+
+        const QUESTION_BANK = [
+            // ================= 一、邏輯推理題（第 1～5 題型） =================
+            {
+                id: 1,
+                category: 'logic',
+                topic: '條件機率題',
+                variants: [
+                    {
+                        question: '袋中有 3 顆紅球與 2 顆藍球，連續抽兩球且「不放回」。已知第一球抽到紅球，請問第二球也抽到紅球的機率是多少？',
+                        options: ['1/4', '2/5', '1/2', '3/5'],
+                        answer: 2,
+                        explain: '第一球抽走 1 顆紅球後，袋中剩 2 紅 2 藍（共 4 顆），故第二球再抽到紅球的機率為 2/4 = 1/2！',
+                        visual: () => VISUALS.balls('🔴🔴🔴🔵🔵', '已抽走 1 顆 🔴（不放回）')
+                    },
+                    {
+                        question: '袋中有 4 顆白球與 2 顆黑球，連續抽兩球且「不放回」。已知第一球抽到黑球，請問第二球抽到白球的機率是多少？',
+                        options: ['2/3', '3/5', '4/5', '5/6'],
+                        answer: 2,
+                        explain: '第一球抽走 1 顆黑球後，袋中剩 4 白 1 黑（共 5 顆），故第二球抽到白球的機率為 4/5！',
+                        visual: () => VISUALS.balls('⚪⚪⚪⚪⚫⚫', '已抽走 1 顆 ⚫（不放回）')
+                    },
+                    {
+                        question: '袋中有 3 顆黃球與 3 顆綠球，連續抽兩球且「不放回」。已知第一球抽到黃球，請問第二球抽到綠球的機率是多少？',
+                        options: ['2/5', '1/2', '3/5', '2/3'],
+                        answer: 2,
+                        explain: '第一球抽走 1 顆黃球後，袋中剩 2 黃 3 綠（共 5 顆），故第二球抽到綠球的機率為 3/5！',
+                        visual: () => VISUALS.balls('🟡🟡🟡🟢🟢🟢', '已抽走 1 顆 🟡（不放回）')
+                    },
+                    {
+                        question: '袋中有 5 顆紅球與 1 顆藍球，連續抽兩球且「不放回」。已知第一球抽到紅球，請問第二球抽到藍球的機率是多少？',
+                        options: ['1/6', '1/5', '1/4', '2/5'],
+                        answer: 1,
+                        explain: '第一球抽走 1 顆紅球後，袋中剩 4 紅 1 藍（共 5 顆），故第二球抽到藍球的機率為 1/5！',
+                        visual: () => VISUALS.balls('🔴🔴🔴🔴🔴🔵', '已抽走 1 顆 🔴（不放回）')
+                    }
+                ]
+            },
+            {
+                id: 2,
+                category: 'logic',
+                topic: '鴿籠原理題',
+                variants: [
+                    {
+                        question: '抽屜有 10 隻紅襪、8 隻藍襪、6 隻黑襪（不分左右）。摸黑一次最少拿幾隻，才能「保證」湊成一雙同色襪子？',
+                        options: ['3隻', '4隻', '7隻', '11隻'],
+                        answer: 1,
+                        explain: '共有 3 種顏色，最壞情況前 3 隻各拿一色，再拿第 4 隻必定與前面湊成一雙！',
+                        visual: () => VISUALS.tags([
+                            { text: '🧦 紅襪 × 10', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
+                            { text: '🧦 藍襪 × 8', cls: 'bg-blue-100 text-blue-700 border-blue-200' },
+                            { text: '🧦 黑襪 × 6', cls: 'bg-slate-200 text-slate-800 border-slate-300' }
+                        ])
+                    },
+                    {
+                        question: '一副不含鬼牌的撲克牌共有 4 種花色（黑桃、紅心、方塊、梅花）。盲抽最少要抽幾張，才能「保證」有 2 張同花色？',
+                        options: ['4張', '5張', '13張', '14張'],
+                        answer: 1,
+                        explain: '共有 4 種花色，最壞情況前 4 張剛好每種花色各 1 張，第 5 張必定與其中一張同花色！',
+                        visual: () => VISUALS.tags([
+                            { text: '♠️ 黑桃', cls: 'bg-slate-100 text-slate-800 border-slate-300' },
+                            { text: '♥️ 紅心', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
+                            { text: '♦️ 方塊', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
+                            { text: '♣️ 梅花', cls: 'bg-slate-100 text-slate-800 border-slate-300' }
+                        ])
+                    },
+                    {
+                        question: '盒子裡有紅、黃、綠、藍、白 5 種顏色的彈珠各 10 顆。盲抽最少拿幾顆，才能「保證」拿到 2 顆同色彈珠？',
+                        options: ['5顆', '6顆', '10顆', '11顆'],
+                        answer: 1,
+                        explain: '共有 5 種顏色，最壞情況前 5 顆全不同色，只要拿第 6 顆就一定會出現重複顏色！',
+                        visual: () => VISUALS.tags([
+                            { text: '🔴 紅', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
+                            { text: '🟡 黃', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+                            { text: '🟢 綠', cls: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+                            { text: '🔵 藍', cls: 'bg-blue-100 text-blue-700 border-blue-200' },
+                            { text: '⚪ 白', cls: 'bg-slate-100 text-slate-700 border-slate-300' }
+                        ])
+                    },
+                    {
+                        question: '袋子裡有紅、白 2 種顏色的手套各 8 隻（不分左右）。摸黑最少拿幾隻，才能「保證」湊出 3 隻同色手套？',
+                        options: ['3隻', '4隻', '5隻', '6隻'],
+                        answer: 2,
+                        explain: '最壞情況是紅、白各先拿到 2 隻（共 4 隻），此時再拿第 5 隻，無論紅或白都必定湊滿 3 隻同色！',
+                        visual: () => VISUALS.tags([
+                            { text: '🧤 紅手套 × 8', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
+                            { text: '🧤 白手套 × 8', cls: 'bg-slate-100 text-slate-700 border-slate-300' },
+                            { text: '🎯 目標：3隻同色', cls: 'bg-indigo-100 text-indigo-700 border-indigo-200' }
+                        ])
+                    }
+                ]
+            },
+            {
+                id: 3,
+                category: 'logic',
+                topic: '十六進位轉換題',
+                variants: [
+                    {
+                        question: '網頁色碼常使用十六進位（A=10, B=11, ..., F=15）。請問十六進位數「2A」轉換成十進位是多少？',
+                        options: ['30', '38', '42', '46'],
+                        answer: 2,
+                        explain: '2A₁₆ = 2 × 16 + 10 × 1 = 32 + 10 = 42！',
+                        visual: () => VISUALS.hex('2', 'A', '提示：A = 10')
+                    },
+                    {
+                        question: '記憶體位址常使用十六進位（A=10, B=11, ..., F=15）。請問十六進位數「1F」轉換成十進位是多少？',
+                        options: ['25', '31', '32', '35'],
+                        answer: 1,
+                        explain: '1F₁₆ = 1 × 16 + 15 × 1 = 16 + 15 = 31！',
+                        visual: () => VISUALS.hex('1', 'F', '提示：F = 15')
+                    },
+                    {
+                        question: '十六進位中 B 代表 11。請問十六進位數「3B」轉換成十進位是多少？',
+                        options: ['49', '55', '59', '61'],
+                        answer: 2,
+                        explain: '3B₁₆ = 3 × 16 + 11 × 1 = 48 + 11 = 59！',
+                        visual: () => VISUALS.hex('3', 'B', '提示：B = 11')
+                    },
+                    {
+                        question: '十六進位中 E 代表 14。請問十六進位數「2E」轉換成十進位是多少？',
+                        options: ['42', '44', '46', '48'],
+                        answer: 2,
+                        explain: '2E₁₆ = 2 × 16 + 14 × 1 = 32 + 14 = 46！',
+                        visual: () => VISUALS.hex('2', 'E', '提示：E = 14')
+                    }
+                ]
+            },
+            {
+                id: 4,
+                category: 'logic',
+                topic: '組合與賽程計算題',
+                variants: [
+                    {
+                        question: '校際籃球賽有 6 支隊伍進行「單循環賽」（每兩隊恰好比賽 1 場）。請問總共會進行幾場比賽？',
+                        options: ['12場', '15場', '18場', '30場'],
+                        answer: 1,
+                        explain: 'C(6, 2) = 6 × 5 ÷ 2 = 15 場！',
+                        visual: () => VISUALS.tournament(6, '🏀', '隊')
+                    },
+                    {
+                        question: '班上 5 位同學見面時，每兩人之間都互相握手一次。請問大家總共握了幾次手？',
+                        options: ['8次', '10次', '15次', '20次'],
+                        answer: 1,
+                        explain: 'C(5, 2) = 5 × 4 ÷ 2 = 10 次！',
+                        visual: () => VISUALS.tournament(5, '🤝', '同學')
+                    },
+                    {
+                        question: '排球錦標賽共有 7 支隊伍參加「單循環賽」（每兩隊恰好交手 1 場）。請問共需安排幾場比賽？',
+                        options: ['14場', '21場', '28場', '42場'],
+                        answer: 1,
+                        explain: 'C(7, 2) = 7 × 6 ÷ 2 = 21 場！',
+                        visual: () => VISUALS.tournament(7, '🏐', '隊')
+                    },
+                    {
+                        question: '西洋棋社有 8 位選手舉辦「單循環賽」（每兩人對弈 1 局）。請問整個比賽共有幾局？',
+                        options: ['16局', '24局', '28局', '56局'],
+                        answer: 2,
+                        explain: 'C(8, 2) = 8 × 7 ÷ 2 = 28 局！',
+                        visual: () => VISUALS.tournament(8, '♟️', '棋手')
+                    }
+                ]
+            },
+            {
+                id: 5,
+                category: 'logic',
+                topic: '必勝賽局策略題',
+                variants: [
+                    {
+                        question: '「搶 20」遊戲：從 0 輪流報數，每次可「+1 或 +2」，先報到 20 者勝。先手第一次應報多少才能保證必勝？',
+                        options: ['報 1', '報 2', '報 1 或 2 皆可', '後手必勝'],
+                        answer: 1,
+                        explain: '每回合湊 3（1+2=3），20 ÷ 3 餘 2，故先手搶先報「2」，之後與對手湊成加 3 即可必勝！',
+                        visual: () => VISUALS.nim(20, '+1 或 +2')
+                    },
+                    {
+                        question: '「搶 25」遊戲：從 0 輪流報數，每次可「+1、+2 或 +3」，先報到 25 者勝。先手第一次應報多少才能保證必勝？',
+                        options: ['報 1', '報 2', '報 3', '後手必勝'],
+                        answer: 0,
+                        explain: '每回合湊 4（1+3=4），25 ÷ 4 餘 1，故先手搶先報「1」，之後與對手湊成加 4 即可必勝！',
+                        visual: () => VISUALS.nim(25, '+1、+2 或 +3')
+                    },
+                    {
+                        question: '「搶 19」遊戲：從 0 輪流報數，每次可「+1 或 +2」，先報到 19 者勝。先手第一次應報多少才能保證必勝？',
+                        options: ['報 1', '報 2', '報 1 或 2 皆可', '後手必勝'],
+                        answer: 0,
+                        explain: '每回合湊 3（1+2=3），19 ÷ 3 餘 1，故先手搶先報「1」，之後搶下 4, 7, 10, 13, 16, 19 必勝！',
+                        visual: () => VISUALS.nim(19, '+1 或 +2')
+                    },
+                    {
+                        question: '「搶 30」遊戲：從 0 輪流報數，每次可「+1、+2 或 +3」，先報到 30 者勝。先手第一次應報多少才能保證必勝？',
+                        options: ['報 1', '報 2', '報 3', '後手必勝'],
+                        answer: 1,
+                        explain: '每回合湊 4（1+3=4），30 ÷ 4 餘 2，故先手搶先報「2」，之後與對手湊成加 4 即可必勝！',
+                        visual: () => VISUALS.nim(30, '+1、+2 或 +3')
+                    }
+                ]
+            },
+
+            // ================= 二、編程演算法題（第 6～10 題型） =================
+            {
+                id: 6,
+                category: 'coding',
+                topic: '條件迴圈（While）題',
+                variants: [
+                    {
+                        question: '觀察下方的「重複直到」條件迴圈積木，請問程式執行完畢後，變數「n」的值是多少？',
+                        options: ['16', '20', '32', '64'],
+                        answer: 2,
+                        explain: 'n 依序變為 1 → 2 → 4 → 8 → 16 → 32，此時 32 > 20 成立才停止，故最後為 32！',
+                        visual: () => VISUALS.whileLoop('1', 'n &gt; 20', 'n × 2')
+                    },
+                    {
+                        question: '觀察下方的「重複直到」條件迴圈積木，請問程式執行完畢後，變數「n」的值是多少？',
+                        options: ['24', '25', '36', '48'],
+                        answer: 3,
+                        explain: 'n 依序變為 3 → 6 → 12 → 24 → 48，此時 48 > 25 成立才停止，故最後為 48！',
+                        visual: () => VISUALS.whileLoop('3', 'n &gt; 25', 'n × 2')
+                    },
+                    {
+                        question: '觀察下方的「重複直到」條件迴圈積木，請問程式執行完畢後，變數「n」的值是多少？',
+                        options: ['9', '27', '81', '30'],
+                        answer: 1,
+                        explain: 'n 依序變為 1 → 3 → 9 → 27，此時 27 >= 27 成立即停止，故最後為 27！',
+                        visual: () => VISUALS.whileLoop('1', 'n ≥ 27', 'n × 3')
+                    },
+                    {
+                        question: '觀察下方的「重複直到」條件迴圈積木，請問程式執行完畢後，變數「n」的值是多少？',
+                        options: ['29', '35', '37', '45'],
+                        answer: 2,
+                        explain: 'n 每次加 8：5 → 13 → 21 → 29 → 37，此時 37 > 35 成立即停止，故最後為 37！',
+                        visual: () => VISUALS.whileLoop('5', 'n &gt; 35', 'n + 8')
+                    }
+                ]
+            },
+            {
+                id: 7,
+                category: 'coding',
+                topic: '資料結構：堆疊（Stack）題',
+                variants: [
+                    {
+                        question: '堆疊遵循「後進先出（LIFO）」。對空堆疊依序執行下方操作，請問最後留在堆疊「最頂端」的元素是？',
+                        options: ['A', 'B', 'C', 'D'],
+                        answer: 2,
+                        explain: '堆疊變化：[A] → [A,B] → [A] → [A,C] → [A,C,D] → [A,C]，最頂端是 C！',
+                        visual: () => VISUALS.stackOps(['Push A', 'Push B', 'Pop', 'Push C', 'Push D', 'Pop'])
+                    },
+                    {
+                        question: '堆疊遵循「後進先出（LIFO）」。對空堆疊依序執行下方操作，請問最後留在堆疊「最頂端」的元素是？',
+                        options: ['1', '2', '3', '4'],
+                        answer: 1,
+                        explain: '堆疊變化：[1] → [1,2] → [1,2,3] → [1,2] → [1,2,4] → [1,2]，最頂端是 2！',
+                        visual: () => VISUALS.stackOps(['Push 1', 'Push 2', 'Push 3', 'Pop', 'Push 4', 'Pop'])
+                    },
+                    {
+                        question: '堆疊遵循「後進先出（LIFO）」。對空堆疊依序執行下方操作，請問最後留在堆疊「最頂端」的元素是？',
+                        options: ['X', 'Y', 'Z', 'W'],
+                        answer: 2,
+                        explain: '堆疊變化：[X] → [] → [Y] → [Y,Z] → [Y,Z,W] → [Y,Z]，最頂端是 Z！',
+                        visual: () => VISUALS.stackOps(['Push X', 'Pop', 'Push Y', 'Push Z', 'Push W', 'Pop'])
+                    },
+                    {
+                        question: '堆疊遵循「後進先出（LIFO）」。對空堆疊依序執行下方操作，請問最後留在堆疊「最頂端」的元素是？',
+                        options: ['甲', '乙', '丙', '已清空'],
+                        answer: 0,
+                        explain: '堆疊變化：[甲] → [甲,乙] → [甲,乙,丙] → [甲,乙] → [甲]，最頂端是 甲！',
+                        visual: () => VISUALS.stackOps(['Push 甲', 'Push 乙', 'Push 丙', 'Pop', 'Pop'])
+                    }
+                ]
+            },
+            {
+                id: 8,
+                category: 'coding',
+                topic: '泡沫排序法（Bubble Sort）題',
+                variants: [
+                    {
+                        question: '對清單 [9, 4, 7, 2] 進行由小到大的「泡沫排序」（相鄰兩兩比較，左>右就交換）。完成「第一輪」後清單變成什麼？',
+                        options: ['[2, 4, 7, 9]', '[4, 7, 2, 9]', '[4, 2, 7, 9]', '[4, 9, 7, 2]'],
+                        answer: 1,
+                        explain: '依序交換：(9,4)→[4,9,7,2]；(9,7)→[4,7,9,2]；(9,2)→[4,7,2,9]！',
+                        visual: () => VISUALS.bubble([9, 4, 7, 2])
+                    },
+                    {
+                        question: '對清單 [8, 3, 5, 1] 進行由小到大的「泡沫排序」（相鄰兩兩比較，左>右就交換）。完成「第一輪」後清單變成什麼？',
+                        options: ['[1, 3, 5, 8]', '[3, 1, 5, 8]', '[3, 5, 1, 8]', '[3, 8, 5, 1]'],
+                        answer: 2,
+                        explain: '依序交換：(8,3)→[3,8,5,1]；(8,5)→[3,5,8,1]；(8,1)→[3,5,1,8]！',
+                        visual: () => VISUALS.bubble([8, 3, 5, 1])
+                    },
+                    {
+                        question: '對清單 [6, 2, 9, 4] 進行由小到大的「泡沫排序」（相鄰兩兩比較，左>右就交換）。完成「第一輪」後清單變成什麼？',
+                        options: ['[2, 4, 6, 9]', '[2, 6, 4, 9]', '[2, 6, 9, 4]', '[6, 2, 4, 9]'],
+                        answer: 1,
+                        explain: '依序比較：(6,2)交換→[2,6,9,4]；(6,9)不換；(9,4)交換→[2,6,4,9]！',
+                        visual: () => VISUALS.bubble([6, 2, 9, 4])
+                    },
+                    {
+                        question: '對清單 [7, 5, 8, 3] 進行由小到大的「泡沫排序」（相鄰兩兩比較，左>右就交換）。完成「第一輪」後清單變成什麼？',
+                        options: ['[3, 5, 7, 8]', '[5, 3, 7, 8]', '[5, 7, 3, 8]', '[5, 7, 8, 3]'],
+                        answer: 2,
+                        explain: '依序比較：(7,5)交換→[5,7,8,3]；(7,8)不換；(8,3)交換→[5,7,3,8]！',
+                        visual: () => VISUALS.bubble([7, 5, 8, 3])
+                    }
+                ]
+            },
+            {
+                id: 9,
+                category: 'coding',
+                topic: '凱撒密碼加密題',
+                variants: [
+                    {
+                        question: '凱撒密碼會將每個英文字母往後推移固定位數。若使用偏移量「+3」加密單字 "CODE"，加密後的密文為何？',
+                        options: ['"FPEG"', '"FRGH"', '"EQFG"', '"GRHI"'],
+                        answer: 1,
+                        explain: '各自往後 3 位：C→F、O→R、D→G、E→H，結果為 "FRGH"！',
+                        visual: () => VISUALS.caesar('CODE', 3)
+                    },
+                    {
+                        question: '凱撒密碼會將每個英文字母往後推移固定位數。若使用偏移量「+2」加密單字 "DATA"，加密後的密文為何？',
+                        options: ['"FCVC"', '"EBUB"', '"GDWD"', '"FCUC"'],
+                        answer: 0,
+                        explain: '各自往後 2 位：D→F、A→C、T→V、A→C，結果為 "FCVC"！',
+                        visual: () => VISUALS.caesar('DATA', 2)
+                    },
+                    {
+                        question: '凱撒密碼會將每個英文字母往後推移固定位數。若使用偏移量「+1」加密單字 "JAVA"，加密後的密文為何？',
+                        options: ['"LCXC"', '"KBWB"', '"IBUB"', '"KAWB"'],
+                        answer: 1,
+                        explain: '各自往後 1 位：J→K、A→B、V→W、A→B，結果為 "KBWB"！',
+                        visual: () => VISUALS.caesar('JAVA', 1)
+                    },
+                    {
+                        question: '凱撒密碼會將每個英文字母往後推移固定位數。若使用偏移量「+3」加密單字 "GAME"，加密後的密文為何？',
+                        options: ['"ICOG"', '"JDPH"', '"JCPH"', '"KEQI"'],
+                        answer: 1,
+                        explain: '各自往後 3 位：G→J、A→D、M→P、E→H，結果為 "JDPH"！',
+                        visual: () => VISUALS.caesar('GAME', 3)
+                    }
+                ]
+            },
+            {
+                id: 10,
+                category: 'coding',
+                topic: '數位邏輯閘電路題',
+                variants: [
+                    {
+                        question: '觀察下方電路：X = 1、Y = 0。先將 Y 經 NOT（反相）閘，再與 X 一起輸入 AND（且）閘。請問最終輸出為何？',
+                        options: ['0', '1', '2', '無法輸出'],
+                        answer: 1,
+                        explain: 'Y=0 經 NOT 變 1；接著 1 AND 1 = 1，故最終輸出 1！',
+                        visual: () => VISUALS.logicGate(1, 0, 'AND')
+                    },
+                    {
+                        question: '觀察下方電路：X = 0、Y = 1。先將 Y 經 NOT（反相）閘，再與 X 一起輸入 OR（或）閘。請問最終輸出為何？',
+                        options: ['0', '1', '2', '無法輸出'],
+                        answer: 0,
+                        explain: 'Y=1 經 NOT 變 0；接著 0 OR 0 = 0，故最終輸出 0！',
+                        visual: () => VISUALS.logicGate(0, 1, 'OR')
+                    },
+                    {
+                        question: '觀察下方電路：X = 1、Y = 1。先將 Y 經 NOT（反相）閘，再與 X 一起輸入 AND（且）閘。請問最終輸出為何？',
+                        options: ['0', '1', '2', '無法輸出'],
+                        answer: 0,
+                        explain: 'Y=1 經 NOT 變 0；接著 1 AND 0 = 0，故最終輸出 0！',
+                        visual: () => VISUALS.logicGate(1, 1, 'AND')
+                    },
+                    {
+                        question: '觀察下方電路：X = 0、Y = 0。先將 Y 經 NOT（反相）閘，再與 X 一起輸入 OR（或）閘。請問最終輸出為何？',
+                        options: ['0', '1', '2', '無法輸出'],
+                        answer: 1,
+                        explain: 'Y=0 經 NOT 變 1；接著 0 OR 1 = 1，故最終輸出 1！',
+                        visual: () => VISUALS.logicGate(0, 0, 'OR')
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           2. 進階遊戲音效與背景音樂引擎 (Web Audio API)
+           ========================================================= */
+        let soundEnabled = true;
+        let bgmEnabled = false;
+        let bgmIntervalId = null;
+        let bgmStep = 0;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', delay = 0, volume = 0.15, slideTo = null) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                }
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {
+                // 忽略瀏覽器音效權限錯誤
+            }
+        }
+
+        // 開場號角音效
+        function playStartSound() {
+            const seq = [392.00, 523.25, 659.25, 783.99];
+            seq.forEach((f, i) => playTone(f, 0.14, 'triangle', i * 0.075, 0.16));
+            playTone(1046.5, 0.32, 'triangle', 0.32, 0.2);
+        }
+
+        // 新題目出現輕快滑音
+        function playQuestionWhoosh() {
+            playTone(320, 0.11, 'sine', 0, 0.07, 620);
+        }
+
+        // 答對音效（隨連勝次數升調並增加閃耀和弦）
+        function playCorrectSound(streak = 1) {
+            const semitoneBoost = Math.pow(2, Math.min(streak - 1, 5) / 12);
+            playTone(523.25 * semitoneBoost, 0.13, 'triangle', 0, 0.18);
+            playTone(659.25 * semitoneBoost, 0.13, 'triangle', 0.08, 0.18);
+            playTone(783.99 * semitoneBoost, 0.24, 'triangle', 0.16, 0.2);
+            if (streak >= 2) {
+                playTone(1046.5 * semitoneBoost, 0.28, 'sine', 0.24, 0.16);
+            }
+        }
+
+        // 答錯遊戲節目蜂鳴音效
+        function playWrongSound() {
+            playTone(230, 0.2, 'sawtooth', 0, 0.12, 185);
+            playTone(175, 0.32, 'sawtooth', 0.16, 0.12, 130);
+        }
+
+        // 時間到警報音效
+        function playTimeUpSound() {
+            playTone(880, 0.12, 'square', 0, 0.1);
+            playTone(660, 0.12, 'square', 0.14, 0.1);
+            playTone(440, 0.32, 'sawtooth', 0.28, 0.12, 220);
+        }
+
+        // 倒數計時滴答聲
+        function playTickSound(urgent = false) {
+            if (urgent) {
+                playTone(980, 0.05, 'square', 0, 0.08);
+                playTone(1180, 0.05, 'square', 0.07, 0.07);
+            } else {
+                playTone(720, 0.04, 'sine', 0, 0.05);
+            }
+        }
+
+        // 切換組別音效
+        function playTeamSwitchSound() {
+            playTone(440, 0.07, 'triangle', 0, 0.1, 587.33);
+        }
+
+        function playClickSound() {
+            playTone(520, 0.05, 'sine', 0, 0.08, 640);
+        }
+
+        // 勝利頒獎樂章
+        function playVictorySound() {
+            const melody = [
+                { f: 523.25, t: 0.00, d: 0.14 },
+                { f: 659.25, t: 0.12, d: 0.14 },
+                { f: 783.99, t: 0.24, d: 0.14 },
+                { f: 1046.5, t: 0.38, d: 0.20 },
+                { f: 783.99, t: 0.56, d: 0.12 },
+                { f: 1046.5, t: 0.70, d: 0.45 }
+            ];
+            melody.forEach(n => playTone(n.f, n.d, 'triangle', n.t, 0.2));
+            playTone(523.25, 0.45, 'sine', 0.70, 0.12);
+            playTone(659.25, 0.45, 'sine', 0.70, 0.12);
+        }
+
+        // 輕快課堂答題背景音樂 (Procedural Chiptune BGM)
+        const BGM_NOTES = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23, 329.63, 392.00, 493.88, 392.00, 392.00, 329.63, 293.66, 392.00];
+        function startBgmLoop() {
+            stopBgmLoop();
+            bgmIntervalId = setInterval(() => {
+                if (!bgmEnabled) return;
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                try {
+                    const freq = BGM_NOTES[bgmStep % BGM_NOTES.length];
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.035, ctx.currentTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.28);
+                    bgmStep++;
+                } catch (e) {}
+            }, 300);
+        }
+
+        function stopBgmLoop() {
+            if (bgmIntervalId) {
+                clearInterval(bgmIntervalId);
+                bgmIntervalId = null;
+            }
+        }
+
+        function toggleBgm() {
+            bgmEnabled = !bgmEnabled;
+            const btn = document.getElementById('btnBgm');
+            const label = document.getElementById('bgmLabel');
+            if (bgmEnabled) {
+                label.textContent = '音樂開';
+                btn.className = 'px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-sm transition flex items-center gap-1 border border-indigo-300';
+                startBgmLoop();
+            } else {
+                label.textContent = '音樂關';
+                btn.className = 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center gap-1 border border-slate-200';
+                stopBgmLoop();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playClickSound();
+        }
+
+        /* =========================================================
+           3. 遊戲狀態管理
+           ========================================================= */
+        const TEAM_PRESETS = [
+            { name: '紅隊', emoji: '🔴', color: 'rose', bg: 'bg-rose-50', border: 'border-rose-300', activeBg: 'bg-rose-600', text: 'text-rose-700' },
+            { name: '藍隊', emoji: '🔵', color: 'blue', bg: 'bg-blue-50', border: 'border-blue-300', activeBg: 'bg-blue-600', text: 'text-blue-700' },
+            { name: '黃隊', emoji: '🟡', color: 'amber', bg: 'bg-amber-50', border: 'border-amber-300', activeBg: 'bg-amber-500', text: 'text-amber-700' },
+            { name: '綠隊', emoji: '🟢', color: 'emerald', bg: 'bg-emerald-50', border: 'border-emerald-300', activeBg: 'bg-emerald-600', text: 'text-emerald-700' }
+        ];
+
+        const state = {
+            mode: 'solo',          // 'solo' | 'team'
+            teamCount: 2,          // 2, 3, 4
+            scope: 'all',          // 'all' | 'logic' | 'coding'
+            timerLimit: 0,         // 0 (不限時), 30, 60
+            questions: [],
+            currentIndex: 0,
+            answered: false,
+            records: {},           // { [questionIndex]: { selected, isCorrect, teamIndex } }
+            soloScore: 0,
+            streak: 0,
+            teams: [],
+            activeTeam: 0,
+            timerId: null,
+            timeLeft: 0
+        };
+
+        /* =========================================================
+           4. 主頁設定按鈕互動
+           ========================================================= */
+        function setMode(mode) {
+            playClickSound();
+            state.mode = mode;
+            const soloBtn = document.getElementById('modeSoloBtn');
+            const teamBtn = document.getElementById('modeTeamBtn');
+            const teamBox = document.getElementById('teamCountBox');
+
+            if (mode === 'solo') {
+                soloBtn.className = 'mode-btn p-2.5 rounded-xl font-bold text-sm border-2 transition text-center bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                teamBtn.className = 'mode-btn p-2.5 rounded-xl font-bold text-sm border-2 transition text-center bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+                teamBox.classList.add('hidden');
+            } else {
+                teamBtn.className = 'mode-btn p-2.5 rounded-xl font-bold text-sm border-2 transition text-center bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                soloBtn.className = 'mode-btn p-2.5 rounded-xl font-bold text-sm border-2 transition text-center bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+                teamBox.classList.remove('hidden');
+            }
+        }
+
+        function setTeamCount(cnt) {
+            playClickSound();
+            state.teamCount = cnt;
+            document.querySelectorAll('.team-cnt-btn').forEach(btn => {
+                const isSelected = Number(btn.dataset.cnt) === cnt;
+                btn.className = isSelected
+                    ? 'team-cnt-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white'
+                    : 'team-cnt-btn px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300';
+            });
+        }
+
+        function setScope(scope) {
+            playClickSound();
+            state.scope = scope;
+            const ids = { all: 'scopeAllBtn', logic: 'scopeLogicBtn', coding: 'scopeCodingBtn' };
+            Object.entries(ids).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                const isAll = key === 'all';
+                if (key === scope) {
+                    el.className = `scope-btn ${isAll ? 'px-3 text-sm text-left' : 'px-2 text-xs text-center'} py-2 rounded-xl font-bold border-2 transition bg-indigo-600 text-white border-indigo-600`;
+                } else {
+                    el.className = `scope-btn ${isAll ? 'px-3 text-sm text-left' : 'px-2 text-xs text-center'} py-2 rounded-xl font-bold border-2 transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300`;
+                }
+            });
+        }
+
+        function setTimer(sec) {
+            playClickSound();
+            state.timerLimit = sec;
+            const ids = { 0: 'timer0Btn', 30: 'timer30Btn', 60: 'timer60Btn' };
+            Object.entries(ids).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                if (Number(key) === sec) {
+                    el.className = 'timer-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition bg-indigo-600 text-white border-indigo-600';
+                } else {
+                    el.className = 'timer-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+                }
+            });
+        }
+
+        /* =========================================================
+           5. 開始遊戲與流程控制
+           ========================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            playStartSound();
+
+            // 1. 依範圍篩選題型（全部 10 題型 / 邏輯 5 題型 / 編程 5 題型）
+            let baseTypes = QUESTION_BANK;
+            if (state.scope === 'logic') {
+                baseTypes = QUESTION_BANK.filter(q => q.category === 'logic');
+            } else if (state.scope === 'coding') {
+                baseTypes = QUESTION_BANK.filter(q => q.category === 'coding');
+            }
+
+            // 2. 建立題目清單：
+            //    - 個人模式：每題型隨機挑選 1 套變體（共 10 題或 5 題）
+            //    - 分組模式：每回合讓各組依序作答「相同題型、不同變體」，絕不重複！
+            state.teams = TEAM_PRESETS.slice(0, state.teamCount).map(t => ({
+                ...t,
+                score: 0,
+                correct: 0
+            }));
+
+            state.questions = [];
+            if (state.mode === 'solo') {
+                baseTypes.forEach((typeObj, roundIdx) => {
+                    const pickIdx = Math.floor(Math.random() * typeObj.variants.length);
+                    const variant = typeObj.variants[pickIdx];
+                    state.questions.push({
+                        id: typeObj.id,
+                        round: roundIdx + 1,
+                        totalRounds: baseTypes.length,
+                        category: typeObj.category,
+                        topic: typeObj.topic,
+                        teamIndex: null,
+                        ...variant
+                    });
+                });
+            } else {
+                baseTypes.forEach((typeObj, roundIdx) => {
+                    const variantOrder = shuffleArray([0, 1, 2, 3]);
+                    for (let t = 0; t < state.teamCount; t++) {
+                        const variant = typeObj.variants[variantOrder[t]];
+                        state.questions.push({
+                            id: typeObj.id,
+                            round: roundIdx + 1,
+                            totalRounds: baseTypes.length,
+                            category: typeObj.category,
+                            topic: typeObj.topic,
+                            teamIndex: t,
+                            ...variant
+                        });
+                    }
+                });
+            }
+
+            // 重置分數與紀錄
+            state.currentIndex = 0;
+            state.answered = false;
+            state.records = {};
+            state.soloScore = 0;
+            state.streak = 0;
+            state.activeTeam = 0;
+
+            // 切換畫面與頂部按鈕
+            document.getElementById('screenStart').classList.add('hidden');
+            document.getElementById('screenResult').classList.add('hidden');
+            document.getElementById('screenGame').classList.remove('hidden');
+            document.getElementById('screenGame').classList.add('flex');
+            document.getElementById('btnQuestionMap').classList.remove('hidden');
+            document.getElementById('btnHome').classList.remove('hidden');
+
+            // 顯示對應的 HUD
+            if (state.mode === 'solo') {
+                document.getElementById('soloScoreHud').classList.remove('hidden');
+                document.getElementById('teamScoreHud').classList.add('hidden');
+                document.getElementById('turnHint').classList.add('hidden');
+            } else {
+                document.getElementById('soloScoreHud').classList.add('hidden');
+                document.getElementById('teamScoreHud').classList.remove('hidden');
+                document.getElementById('turnHint').classList.remove('hidden');
+                renderTeamHud();
+            }
+
+            updateSoloHud();
+            renderQuestion();
+        }
+
+        function restartGame() {
+            stopTimer();
+            startGame();
+        }
+
+        function confirmGoHome() {
+            if (!document.getElementById('screenGame').classList.contains('hidden')) {
+                document.getElementById('modalConfirm').classList.remove('hidden');
+            } else {
+                goHome();
+            }
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('modalConfirm').classList.add('hidden');
+        }
+
+        function goHome() {
+            stopTimer();
+            closeConfirmModal();
+            closeQuestionMap();
+            document.getElementById('screenGame').classList.add('hidden');
+            document.getElementById('screenGame').classList.remove('flex');
+            document.getElementById('screenResult').classList.add('hidden');
+            document.getElementById('screenStart').classList.remove('hidden');
+            document.getElementById('btnQuestionMap').classList.add('hidden');
+            document.getElementById('btnHome').classList.add('hidden');
+        }
+
+        /* =========================================================
+           6. 渲染題目、視覺輔助與選項
+           ========================================================= */
+        function renderQuestion() {
+            stopTimer();
+            const q = state.questions[state.currentIndex];
+            const existingRecord = state.records[state.currentIndex];
+            state.answered = Boolean(existingRecord);
+
+            // 更新分類標籤與進度
+            const catBadge = document.getElementById('categoryBadge');
+            if (q.category === 'logic') {
+                catBadge.textContent = '🧠 邏輯推理題';
+                catBadge.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-indigo-100 text-indigo-700';
+            } else {
+                catBadge.textContent = '💻 編程演算法題';
+                catBadge.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-purple-100 text-purple-700';
+            }
+
+            // 分組模式自動對應本題專屬隊伍
+            if (state.mode === 'team' && q.teamIndex !== null) {
+                state.activeTeam = q.teamIndex;
+                const team = state.teams[state.activeTeam];
+                document.getElementById('questionCounter').textContent = `第 ${q.round} / ${q.totalRounds} 回合`;
+                document.getElementById('questionTopic').textContent = `題型 ${q.id}・${q.topic}（${team.name}專屬題）`;
+            } else {
+                document.getElementById('questionCounter').textContent = `第 ${state.currentIndex + 1} / ${state.questions.length} 題`;
+                document.getElementById('questionTopic').textContent = `第 ${q.id} 題・${q.topic}`;
+            }
+
+            document.getElementById('questionText').textContent = q.question;
+
+            const pct = ((state.currentIndex + 1) / state.questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+
+            // 更新分組提示
+            if (state.mode === 'team') {
+                renderTeamHud();
+            }
+
+            // 渲染視覺輔助區
+            const visualAid = document.getElementById('visualAid');
+            if (typeof q.visual === 'function') {
+                visualAid.innerHTML = q.visual();
+                visualAid.classList.remove('hidden');
+            } else {
+                visualAid.innerHTML = '';
+                visualAid.classList.add('hidden');
+            }
+
+            // 渲染四個選項按鈕
+            const labels = ['A', 'B', 'C', 'D'];
+            const optClasses = ['opt-a', 'opt-b', 'opt-c', 'opt-d'];
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = q.options.map((optText, idx) => `
+                <button
+                    id="optBtn-${idx}"
+                    onclick="selectOption(${idx})"
+                    class="btn-3d ${optClasses[idx]} text-white rounded-2xl p-4 sm:p-5 text-left font-bold text-base sm:text-lg flex items-center gap-3.5 transition-all"
+                >
+                    <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/25 flex items-center justify-center font-black text-lg sm:text-xl">
+                        ${labels[idx]}
+                    </span>
+                    <span class="leading-snug">${optText}</span>
+                </button>
+            `).join('');
+
+            // 隱藏或還原回饋區
+            const feedbackBox = document.getElementById('feedbackBox');
+            if (existingRecord) {
+                applyAnswerVisuals(existingRecord.selected, existingRecord.isCorrect, existingRecord.points || 0, true);
+            } else {
+                feedbackBox.classList.add('hidden');
+                if (state.timerLimit > 0) {
+                    startTimer();
+                } else {
+                    document.getElementById('timerDisplay').classList.add('hidden');
+                }
+            }
+
+            // 重新觸發卡片進場動畫與翻頁音效
+            const card = document.getElementById('questionCard');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+            if (!existingRecord && state.currentIndex > 0) {
+                playQuestionWhoosh();
+            }
+        }
+
+        function updateSoloHud() {
+            document.getElementById('soloScore').textContent = state.soloScore;
+            document.getElementById('streakCount').textContent = state.streak;
+        }
+
+        function renderTeamHud() {
+            const container = document.getElementById('teamScoreHud');
+            container.innerHTML = state.teams.map((t, idx) => {
+                const isActive = idx === state.activeTeam;
+                return `
+                    <button
+                        onclick="selectActiveTeam(${idx})"
+                        class="p-2.5 rounded-xl border-2 transition text-left flex items-center justify-between ${isActive ? `${t.activeBg} text-white border-transparent shadow-md scale-[1.02]` : `${t.bg} ${t.text} ${t.border} hover:brightness-95`}"
+                        title="點擊切換目前作答組別"
+                    >
+                        <div class="flex items-center gap-1.5 font-black text-sm">
+                            <span>${t.emoji}</span>
+                            <span>${t.name}</span>
+                        </div>
+                        <div class="font-black text-base">${t.score}分</div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeTeamObj = state.teams[state.activeTeam];
+            const turnHint = document.getElementById('turnHint');
+            if (activeTeamObj && turnHint) {
+                turnHint.textContent = `輪到：${activeTeamObj.emoji} ${activeTeamObj.name}作答`;
+            }
+        }
+
+        function selectActiveTeam(idx) {
+            playTeamSwitchSound();
+            state.activeTeam = idx;
+            renderTeamHud();
+        }
+
+        /* =========================================================
+           7. 計時器邏輯
+           ========================================================= */
+        function startTimer() {
+            stopTimer();
+            state.timeLeft = state.timerLimit;
+            const display = document.getElementById('timerDisplay');
+            const secEl = document.getElementById('timerSeconds');
+            display.classList.remove('hidden');
+            display.classList.add('flex');
+            display.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm sm:text-base';
+            secEl.textContent = state.timeLeft;
+
+            state.timerId = setInterval(() => {
+                state.timeLeft -= 1;
+                secEl.textContent = Math.max(0, state.timeLeft);
+
+                if (state.timeLeft <= 5 && state.timeLeft > 0) {
+                    display.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-black text-sm sm:text-base animate-pulse';
+                    playTickSound(true);
+                } else if (state.timeLeft <= 10 && state.timeLeft > 5) {
+                    playTickSound(false);
+                }
+
+                if (state.timeLeft <= 0) {
+                    stopTimer();
+                    if (!state.answered) {
+                        selectOption(-1); // 時間到視為未作答
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+        }
+
+        /* =========================================================
+           8. 作答判定與即時解題顯示
+           ========================================================= */
+        function selectOption(selectedIndex) {
+            if (state.answered) return;
+            stopTimer();
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selectedIndex === q.answer;
+            let earnedPoints = 0;
+
+            if (state.mode === 'solo') {
+                if (isCorrect) {
+                    state.streak += 1;
+                    earnedPoints = 100 + (state.streak - 1) * 20;
+                    state.soloScore += earnedPoints;
+                } else {
+                    state.streak = 0;
+                }
+                updateSoloHud();
+            } else {
+                const team = state.teams[state.activeTeam];
+                if (isCorrect && team) {
+                    earnedPoints = 100;
+                    team.score += earnedPoints;
+                    team.correct += 1;
+                }
+                renderTeamHud();
+            }
+
+            state.records[state.currentIndex] = {
+                selected: selectedIndex,
+                isCorrect,
+                points: earnedPoints,
+                teamIndex: state.activeTeam
+            };
+
+            if (isCorrect) {
+                playCorrectSound(state.mode === 'solo' ? state.streak : 1);
+                launchConfetti(45);
+            } else if (selectedIndex === -1) {
+                playTimeUpSound();
+            } else {
+                playWrongSound();
+            }
+
+            applyAnswerVisuals(selectedIndex, isCorrect, earnedPoints, false);
+        }
+
+        function applyAnswerVisuals(selectedIndex, isCorrect, earnedPoints, isRestore) {
+            const q = state.questions[state.currentIndex];
+            const labels = ['A', 'B', 'C', 'D'];
+
+            // 鎖定並標記選項樣式
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`optBtn-${idx}`);
+                if (!btn) return;
+                btn.disabled = true;
+
+                if (idx === q.answer) {
+                    btn.classList.add('correct-glow', 'ring-4', 'ring-emerald-300');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('opacity-90', 'ring-4', 'ring-rose-300');
+                    if (!isRestore) btn.classList.add('animate-shake');
+                } else {
+                    btn.classList.add('opacity-40', 'grayscale-[30%]');
+                }
+            });
+
+            // 第3題旋轉演示動畫
+            const rotateEl = document.getElementById('rotateLetterB');
+            if (rotateEl) {
+                setTimeout(() => rotateEl.classList.add('rotate-180-active'), 120);
+            }
+
+            // 顯示解題回饋框
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const pointsBadge = document.getElementById('pointsBadge');
+            const feedbackExplain = document.getElementById('feedbackExplain');
+            const btnNextText = document.getElementById('btnNextText');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = '答對了！太棒了！';
+                feedbackTitle.className = 'text-lg sm:text-xl font-black text-emerald-800';
+                if (earnedPoints > 0) {
+                    pointsBadge.textContent = `+${earnedPoints}分`;
+                    pointsBadge.classList.remove('hidden');
+                } else {
+                    pointsBadge.classList.add('hidden');
+                }
+            } else {
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300');
+                feedbackIcon.textContent = selectedIndex === -1 ? '⏰' : '💡';
+                feedbackTitle.textContent = selectedIndex === -1
+                    ? `時間到！正確答案是 (${labels[q.answer]})`
+                    : `再接再厲！正確答案是 (${labels[q.answer]})`;
+                feedbackTitle.className = 'text-lg sm:text-xl font-black text-rose-800';
+                pointsBadge.classList.add('hidden');
+            }
+
+            feedbackExplain.textContent = q.explain;
+            btnNextText.textContent = state.currentIndex === state.questions.length - 1 ? '查看結算' : '下一題';
+        }
+
+        function nextQuestion() {
+            playClickSound();
+            if (state.currentIndex < state.questions.length - 1) {
+                state.currentIndex += 1;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /* =========================================================
+           9. 老師跳題導覽 Modal
+           ========================================================= */
+        function openQuestionMap() {
+            playClickSound();
+            const grid = document.getElementById('mapGrid');
+            grid.className = state.mode === 'team' ? 'grid grid-cols-4 sm:grid-cols-5 gap-2 mb-5 max-h-72 overflow-y-auto pr-1' : 'grid grid-cols-5 gap-2.5 mb-5';
+            grid.innerHTML = state.questions.map((q, idx) => {
+                const rec = state.records[idx];
+                let cls = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+                if (idx === state.currentIndex) {
+                    cls = 'bg-indigo-600 text-white ring-4 ring-indigo-200';
+                } else if (rec) {
+                    cls = rec.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+                }
+                const label = state.mode === 'team' && q.teamIndex !== null
+                    ? `<div class="text-[10px] leading-none opacity-80">R${q.round}</div><div class="text-sm">${state.teams[q.teamIndex].emoji}</div>`
+                    : `${q.id}`;
+                return `
+                    <button onclick="jumpToQuestion(${idx})" class="h-12 rounded-xl font-black text-base transition flex flex-col items-center justify-center ${cls}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('modalMap').classList.remove('hidden');
+        }
+
+        function closeQuestionMap() {
+            document.getElementById('modalMap').classList.add('hidden');
+        }
+
+        function jumpToQuestion(idx) {
+            playClickSound();
+            state.currentIndex = idx;
+            closeQuestionMap();
+            renderQuestion();
+        }
+
+        /* =========================================================
+           10. 結算畫面與全題解析回顧
+           ========================================================= */
+        function showResults() {
+            stopTimer();
+            playVictorySound();
+            launchConfetti(120);
+
+            document.getElementById('screenGame').classList.add('hidden');
+            document.getElementById('screenGame').classList.remove('flex');
+            document.getElementById('btnQuestionMap').classList.add('hidden');
+            document.getElementById('screenResult').classList.remove('hidden');
+            document.getElementById('reviewContainer').classList.add('hidden');
+
+            const total = state.questions.length;
+            let correctAll = 0;
+            let logicTotal = 0, logicCorrect = 0;
+            let codingTotal = 0, codingCorrect = 0;
+
+            state.questions.forEach((q, idx) => {
+                const rec = state.records[idx];
+                const ok = rec && rec.isCorrect;
+                if (ok) correctAll++;
+                if (q.category === 'logic') {
+                    logicTotal++;
+                    if (ok) logicCorrect++;
+                } else {
+                    codingTotal++;
+                    if (ok) codingCorrect++;
+                }
+            });
+
+            if (state.mode === 'solo') {
+                document.getElementById('soloResultStats').classList.remove('hidden');
+                document.getElementById('teamResultPodium').classList.add('hidden');
+
+                const rate = total > 0 ? correctAll / total : 0;
+                document.getElementById('resultTrophy').textContent = rate >= 0.8 ? '🏆' : rate >= 0.5 ? '🌟' : '💪';
+                document.getElementById('resultTitle').textContent = rate >= 0.8 ? '太神啦！邏輯編程大師！' : rate >= 0.5 ? '表現很棒！繼續加油！' : '完成挑戰！再試一次會更好！';
+                document.getElementById('resultSubtitle').textContent = `你在 ${total} 道題目中答對了 ${correctAll} 題！`;
+
+                document.getElementById('resTotalScore').textContent = state.soloScore;
+                document.getElementById('resCorrectCount').textContent = `${correctAll}/${total}`;
+                document.getElementById('resLogicScore').textContent = logicTotal > 0 ? `${logicCorrect}/${logicTotal}` : '-';
+                document.getElementById('resCodingScore').textContent = codingTotal > 0 ? `${codingCorrect}/${codingTotal}` : '-';
+            } else {
+                document.getElementById('soloResultStats').classList.add('hidden');
+                const podium = document.getElementById('teamResultPodium');
+                podium.classList.remove('hidden');
+
+                const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+                const topScore = sorted[0]?.score || 0;
+                const winners = sorted.filter(t => t.score === topScore);
+
+                document.getElementById('resultTrophy').textContent = '🏆';
+                document.getElementById('resultTitle').textContent = winners.length > 1
+                    ? `平手冠軍：${winners.map(w => w.name).join(' & ')}！`
+                    : `冠軍誕生：${winners[0].emoji} ${winners[0].name}！`;
+                document.getElementById('resultSubtitle').textContent = '全班同學在課堂對戰中都非常投入！';
+
+                const medals = ['🥇', '🥈', '🥉', '🎖️'];
+                podium.innerHTML = sorted.map((t, idx) => `
+                    <div class="rounded-2xl p-4 border-2 ${idx === 0 ? 'bg-amber-50 border-amber-400 shadow-md' : 'bg-slate-50 border-slate-200'}">
+                        <div class="text-3xl mb-1">${medals[idx] || '🏅'}</div>
+                        <div class="font-black text-lg text-slate-800">${t.emoji} ${t.name}</div>
+                        <div class="text-2xl font-black text-indigo-600 my-1">${t.score} 分</div>
+                        <div class="text-xs font-bold text-slate-500">答對 ${t.correct} 題</div>
+                    </div>
+                `).join('');
+            }
+
+            renderReviewList();
+        }
+
+        function renderReviewList() {
+            const labels = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('reviewContainer');
+            container.innerHTML = state.questions.map((q, idx) => {
+                const rec = state.records[idx];
+                const isCorrect = rec && rec.isCorrect;
+                const statusBadge = !rec
+                    ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600">未作答</span>'
+                    : isCorrect
+                        ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">✓ 答對</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">✕ 答錯</span>';
+                const teamLabel = state.mode === 'team' && q.teamIndex !== null
+                    ? `｜${state.teams[q.teamIndex].emoji} ${state.teams[q.teamIndex].name}專屬題`
+                    : '';
+
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-black text-indigo-600">第 ${q.round} 回合・${q.topic}${teamLabel}</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base mb-1.5">${q.question}</p>
+                        <p class="text-xs sm:text-sm font-black text-emerald-700 mb-1">正確答案：(${labels[q.answer]}) ${q.options[q.answer]}</p>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${q.explain}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleReviewList() {
+            playClickSound();
+            document.getElementById('reviewContainer').classList.toggle('hidden');
+        }
+
+        /* =========================================================
+           11. 鍵盤快捷鍵支援 (A/B/C/D 作答，Enter/Space 下一題)
+           ========================================================= */
+        document.addEventListener('keydown', (e) => {
+            const inGame = !document.getElementById('screenGame').classList.contains('hidden');
+            const mapOpen = !document.getElementById('modalMap').classList.contains('hidden');
+            const confirmOpen = !document.getElementById('modalConfirm').classList.contains('hidden');
+            if (!inGame || mapOpen || confirmOpen) return;
+
+            const key = e.key.toLowerCase();
+            if (!state.answered) {
+                if (key === 'a') selectOption(0);
+                else if (key === 'b') selectOption(1);
+                else if (key === 'c') selectOption(2);
+                else if (key === 'd') selectOption(3);
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        /* =========================================================
+           12. 慶祝彩帶動畫引擎 (響應式 Canvas)
+           ========================================================= */
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        window.addEventListener('load', resizeConfettiCanvas);
+
+        function launchConfetti(count = 60) {
+            resizeConfettiCanvas();
+            const colors = ['#f43f5e', '#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#ec4899'];
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -10 - Math.random() * 80,
+                    w: 7 + Math.random() * 6,
+                    h: 5 + Math.random() * 8,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: 3 + Math.random() * 5,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.25
+                });
+            }
+            if (!confettiAnimId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                p.vy += 0.08;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rot);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+            });
+
+            confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30);
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+    </script>
+</body>
+</html>
