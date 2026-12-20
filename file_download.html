@@ -37,6 +37,8 @@
       --tag-folder-text: #B45309;
       --tag-doc-bg: #FFE4E6;
       --tag-doc-text: #BE123C;
+      --tag-slides-bg: #E0E7FF;
+      --tag-slides-text: #4338CA;
       --tag-code-bg: #D1FAE5;
       --tag-code-text: #047857;
       --tag-archive-bg: #FFEDD5;
@@ -181,6 +183,18 @@
 
     .btn-soft:hover:not(:disabled) {
       background: #DCE8F6;
+    }
+
+    .btn-active-toggle {
+      background: var(--primary-soft);
+      border-color: #BBD2EE;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-active-toggle:hover:not(:disabled) {
+      background: #DCE8F6;
+      border-color: var(--primary);
     }
 
     .btn-icon-only {
@@ -377,7 +391,7 @@
       box-shadow: inset 0 0 0 1px var(--border);
     }
 
-    /* 類型篩選標籤 */
+    /* 類型篩選標籤（含數量徽章） */
     .filter-chips {
       display: flex;
       align-items: center;
@@ -392,6 +406,9 @@
     }
 
     .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-sub);
@@ -416,6 +433,20 @@
       color: #FFFFFF;
     }
 
+    .chip-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+
+    .chip.active .chip-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
     /* 檔案列表容器 */
     .browser-card {
       background: var(--bg-card);
@@ -428,18 +459,131 @@
       flex-direction: column;
     }
 
+    /* 分類群組區塊 */
+    .category-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      background: var(--bg-page);
+      flex: 1;
+    }
+
+    .category-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .category-header {
+      width: 100%;
+      border: none;
+      background: #FAFBFD;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .category-header:hover {
+      background: var(--bg-subtle);
+    }
+
+    .category-section.collapsed .category-header {
+      border-bottom: none;
+    }
+
+    .category-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .category-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .category-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .category-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .category-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .category-count-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: var(--bg-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .category-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .category-section.collapsed .category-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .category-body {
+      display: block;
+    }
+
+    .category-section.collapsed .category-body {
+      display: none;
+    }
+
     /* FTP 清單檢視（桌面表格風） */
     .file-table-head {
       display: grid;
       grid-template-columns: minmax(240px, 1fr) 90px 105px 150px 168px;
       gap: 12px;
-      padding: 12px 20px;
+      padding: 11px 20px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-sub);
       letter-spacing: 0.03em;
+    }
+
+    .category-body .file-table-head {
+      background: #F8FAFC;
+      padding: 8px 18px;
+      font-size: 0.75rem;
     }
 
     .file-list {
@@ -452,9 +596,13 @@
       grid-template-columns: minmax(240px, 1fr) 90px 105px 150px 168px;
       gap: 12px;
       align-items: center;
-      padding: 13px 20px;
+      padding: 12px 20px;
       border-bottom: 1px solid var(--bg-subtle);
       transition: background 0.15s;
+    }
+
+    .category-body .file-row {
+      padding: 12px 18px;
     }
 
     .file-row:last-child {
@@ -486,13 +634,14 @@
       flex-shrink: 0;
     }
 
-    .item-icon.cat-folder { background: var(--tag-folder-bg); color: var(--tag-folder-text); }
-    .item-icon.cat-doc { background: var(--tag-doc-bg); color: var(--tag-doc-text); }
-    .item-icon.cat-code { background: var(--tag-code-bg); color: var(--tag-code-text); }
-    .item-icon.cat-archive { background: var(--tag-archive-bg); color: var(--tag-archive-text); }
-    .item-icon.cat-media { background: var(--tag-media-bg); color: var(--tag-media-text); }
-    .item-icon.cat-app { background: var(--tag-app-bg); color: var(--tag-app-text); }
-    .item-icon.cat-other { background: var(--tag-other-bg); color: var(--tag-other-text); }
+    .cat-folder { background: var(--tag-folder-bg); color: var(--tag-folder-text); }
+    .cat-doc { background: var(--tag-doc-bg); color: var(--tag-doc-text); }
+    .cat-slides { background: var(--tag-slides-bg); color: var(--tag-slides-text); }
+    .cat-code { background: var(--tag-code-bg); color: var(--tag-code-text); }
+    .cat-archive { background: var(--tag-archive-bg); color: var(--tag-archive-text); }
+    .cat-media { background: var(--tag-media-bg); color: var(--tag-media-text); }
+    .cat-app { background: var(--tag-app-bg); color: var(--tag-app-text); }
+    .cat-other { background: var(--tag-other-bg); color: var(--tag-other-text); }
 
     .item-title-wrap {
       min-width: 0;
@@ -530,14 +679,6 @@
       width: fit-content;
     }
 
-    .badge.cat-folder { background: var(--tag-folder-bg); color: var(--tag-folder-text); }
-    .badge.cat-doc { background: var(--tag-doc-bg); color: var(--tag-doc-text); }
-    .badge.cat-code { background: var(--tag-code-bg); color: var(--tag-code-text); }
-    .badge.cat-archive { background: var(--tag-archive-bg); color: var(--tag-archive-text); }
-    .badge.cat-media { background: var(--tag-media-bg); color: var(--tag-media-text); }
-    .badge.cat-app { background: var(--tag-app-bg); color: var(--tag-app-text); }
-    .badge.cat-other { background: var(--tag-other-bg); color: var(--tag-other-text); }
-
     .mono-cell {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.82rem;
@@ -560,9 +701,9 @@
     /* 卡片磚塊檢視模式 */
     .file-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
       gap: 14px;
-      padding: 18px;
+      padding: 16px 18px;
     }
 
     .grid-card {
@@ -620,7 +761,7 @@
       flex: 1;
     }
 
-    /* 狀態顯示區（載入中 / 空資料夾 / 錯誤 / 未設定） */
+    /* 狀態顯示區（載入中 / 空資料夾 / 錯誤） */
     .state-box {
       padding: 56px 24px;
       text-align: center;
@@ -670,7 +811,7 @@
       color: var(--text-sub);
     }
 
-    /* 設定彈窗 */
+    /* 隱藏管理員設定彈窗（僅由 Ctrl+B 呼叫） */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -691,7 +832,7 @@
       background: var(--bg-card);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
       overflow: hidden;
       animation: fadeUp 0.2s ease;
@@ -708,11 +849,49 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .modal-header h2 {
       font-size: 1.02rem;
       font-weight: 700;
+    }
+
+    .kbd-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+    }
+
+    .url-source-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .url-source-badge.is-default {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .url-source-badge.is-custom {
+      background: #D1FAE5;
+      color: #047857;
     }
 
     .modal-body {
@@ -732,6 +911,9 @@
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-main);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .form-group input {
@@ -752,6 +934,7 @@
     .form-hint {
       font-size: 0.78rem;
       color: var(--text-sub);
+      line-height: 1.5;
     }
 
     .modal-footer {
@@ -768,6 +951,7 @@
     .footer-left, .footer-right {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Toast 提示 */
@@ -811,13 +995,22 @@
         display: none;
       }
 
+      .category-sections {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .category-desc {
+        display: none;
+      }
+
       .file-table-head {
         display: none;
       }
 
-      .file-row {
+      .file-row, .category-body .file-row {
         grid-template-columns: 1fr auto;
-        padding: 13px 14px;
+        padding: 12px 14px;
       }
 
       .col-type, .col-size, .col-date {
@@ -836,7 +1029,7 @@
 </head>
 <body>
 
-  <!-- 頂部導覽列 -->
+  <!-- 頂部導覽列（設定按鈕已隱藏，由 Ctrl+B 呼叫） -->
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -871,13 +1064,6 @@
             <line x1="3" y1="21" x2="10" y2="14"/>
           </svg>
         </button>
-
-        <button class="btn btn-icon-only" id="btnSettings" title="連線與備份設定">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -905,11 +1091,20 @@
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" id="searchInput" placeholder="搜尋目前資料夾內的檔案或資料夾名稱..." autocomplete="off" />
+          <input type="text" id="searchInput" placeholder="搜尋目前資料夾內的檔案、副檔名或資料夾名稱..." autocomplete="off" />
           <button class="search-clear" id="btnClearSearch" title="清除搜尋">✕</button>
         </div>
 
         <div class="right-controls">
+          <button class="btn btn-active-toggle" id="btnGroupToggle" title="切換是否依檔案類型分門別類區塊顯示">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+            <span id="groupToggleLabel">分類檢視</span>
+          </button>
+
           <select class="sort-select" id="sortSelect" aria-label="排序方式">
             <option value="name-asc">名稱 (A → Z)</option>
             <option value="name-desc">名稱 (Z → A)</option>
@@ -934,15 +1129,8 @@
         </div>
       </div>
 
-      <div class="filter-chips" id="filterChips">
-        <button class="chip active" data-cat="all">全部項目</button>
-        <button class="chip" data-cat="folder">資料夾</button>
-        <button class="chip" data-cat="doc">文件 / PDF</button>
-        <button class="chip" data-cat="code">程式碼</button>
-        <button class="chip" data-cat="archive">壓縮檔</button>
-        <button class="chip" data-cat="media">圖片 / 影音</button>
-        <button class="chip" data-cat="other">其他檔案</button>
-      </div>
+      <!-- 動態生成的分類篩選標籤 -->
+      <div class="filter-chips" id="filterChips"></div>
     </section>
 
     <!-- 檔案瀏覽區 -->
@@ -958,24 +1146,33 @@
       <div id="contentArea" style="flex: 1; display: flex; flex-direction: column;"></div>
 
       <div class="status-bar">
-        <span id="statusCount">尚未載入資料</span>
-        <span id="statusSync">請先設定 GAS 網址</span>
+        <span id="statusCount">正在準備檔案清單...</span>
+        <span id="statusSync">自動連線中</span>
       </div>
     </section>
   </main>
 
-  <!-- 設定與備份彈窗 -->
+  <!-- 隱藏管理員設定彈窗（預設收起，按 Ctrl + B 開啟／關閉） -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
-        <h2 id="modalTitle">連線設定與資料備份</h2>
+        <div class="modal-title-group">
+          <h2 id="modalTitle">管理員連線設定</h2>
+          <span class="kbd-pill">Ctrl + B</span>
+        </div>
         <button class="btn btn-icon-only" id="btnCloseModal" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="inputGasUrl">Google Apps Script 網頁應用程式網址</label>
+          <label for="inputGasUrl">
+            Google Apps Script 網頁應用程式網址
+            <span class="url-source-badge is-default" id="urlSourceBadge">內建預設</span>
+          </label>
           <input type="url" id="inputGasUrl" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
-          <p class="form-hint">將 GAS 部署完成後取得的網址貼在此處，並按「手動儲存」。若要讓全班免設定直接開啟，亦可直接填入程式碼頂端的 <code>DEFAULT_GAS_URL</code>。</p>
+          <p class="form-hint">
+            已預先內建預設網址，平常無需設定即可直接連線。<br />
+            若需更換來源，直接修改上方網址並按「儲存設定」，瀏覽器會永久保存，下次開啟無需再輸入；留空則會自動恢復內建預設網址。
+          </p>
         </div>
 
         <div class="form-group">
@@ -986,10 +1183,11 @@
       <div class="modal-footer">
         <div class="footer-left">
           <button class="btn btn-sm" id="btnExportBackup">匯出設定備份</button>
-          <button class="btn btn-sm" id="btnResetSettings">重置設定</button>
+          <button class="btn btn-sm" id="btnResetSettings">恢復預設設定</button>
         </div>
         <div class="footer-right">
-          <button class="btn btn-primary btn-sm" id="btnSaveSettings">手動儲存</button>
+          <button class="btn btn-sm" id="btnCancelSettings">取消</button>
+          <button class="btn btn-primary btn-sm" id="btnSaveSettings">儲存設定</button>
         </div>
       </div>
     </div>
@@ -1001,18 +1199,65 @@
   <script>
     /**
      * =====================================================================
-     * 【教師快速部署設定】
-     * 將部署好的 Google Apps Script 網址貼到下方引號內，學生開啟網頁即會自動連線！
-     * 範例：const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+     * 【預設連線設定】
+     * 已預先寫入預設 Google Apps Script 網址，開啟網頁立即自動載入。
+     * 教師／管理員可隨時按 Ctrl + B 呼叫隱藏設定介面修改，修改後會自動保存於本機。
      * =====================================================================
      */
-    const DEFAULT_GAS_URL = '';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzGYhaFqcDTSZWP7-mYUhCpHG7avNS5WHG5iaxdLwasksW0mWvCioi3fyuUgZrYPsU1MQ/exec';
     const DEFAULT_SITE_TITLE = '課堂檔案下載站';
-    const STORAGE_KEY = 'drive_ftp_portal_settings_v1';
+    const STORAGE_KEY = 'drive_ftp_portal_settings_v2';
+    const LEGACY_STORAGE_KEY = 'drive_ftp_portal_settings_v1';
+
+    /**
+     * 【分門別類定義】
+     * 依照課堂教學與實作常見檔案用途劃分為 8 大清晰類別
+     */
+    const CATEGORIES = [
+      { key: 'folder',  label: '資料夾 / 單元目錄', shortLabel: '資料夾',     desc: '課程主題與子目錄' },
+      { key: 'doc',     label: '文件與講義',        shortLabel: '文件 / PDF', desc: 'PDF、Word、文字與說明檔' },
+      { key: 'slides',  label: '簡報與試算表',      shortLabel: '簡報 / 表格', desc: 'PowerPoint、Excel、CSV、線上簡報' },
+      { key: 'code',    label: '程式碼與網頁',      shortLabel: '程式碼',     desc: 'Python、HTML、JS、C/C++、Scratch 等' },
+      { key: 'archive', label: '壓縮檔與素材包',    shortLabel: '壓縮檔',     desc: 'ZIP、RAR、7Z 整包教材' },
+      { key: 'media',   label: '圖片與影音',        shortLabel: '圖片 / 影音', desc: '教學影片、音訊與圖片素材' },
+      { key: 'app',     label: '軟體與安裝檔',      shortLabel: '軟體 / 工具', desc: '執行檔、安裝程式與行動套件' },
+      { key: 'other',   label: '其他檔案',          shortLabel: '其他檔案',   desc: '其他格式資料' }
+    ];
+
+    const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+
+    // 副檔名自動智慧分類對照表
+    const EXT_CATEGORY_RULES = {
+      doc: new Set([
+        'pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'md', 'markdown', 'epub', 'pages', 'gdoc', 'docs'
+      ]),
+      slides: new Set([
+        'ppt', 'pptx', 'odp', 'key', 'xls', 'xlsx', 'ods', 'csv', 'tsv', 'numbers', 'gslide', 'slides', 'gsheet', 'sheets'
+      ]),
+      code: new Set([
+        'py', 'ipynb', 'js', 'mjs', 'cjs', 'ts', 'jsx', 'tsx', 'html', 'htm', 'css', 'scss', 'sass', 'less',
+        'c', 'cpp', 'cc', 'cxx', 'h', 'hpp', 'java', 'cs', 'go', 'rs', 'rb', 'php', 'sql', 'json', 'xml',
+        'yaml', 'yml', 'toml', 'ini', 'env', 'sh', 'bash', 'bat', 'cmd', 'ps1', 'ino', 'sb', 'sb2', 'sb3',
+        'vue', 'svelte', 'dart', 'kt', 'kts', 'swift', 'r', 'm', 'lua', 'pl', 'asm', 'dockerfile', 'makefile'
+      ]),
+      archive: new Set([
+        'zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'zst', 'iso', 'cab', 'lz'
+      ]),
+      media: new Set([
+        'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico', 'tif', 'tiff', 'heic', 'avif',
+        'mp4', 'mov', 'avi', 'mkv', 'webm', 'wmv', 'flv', 'm4v',
+        'mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'wma',
+        'psd', 'ai', 'eps', 'fig', 'sketch', 'xcf'
+      ]),
+      app: new Set([
+        'exe', 'msi', 'dmg', 'pkg', 'apk', 'aab', 'ipa', 'deb', 'rpm', 'appimage', 'jar', 'vsix', 'crx', 'xpi', 'bin'
+      ])
+    };
 
     // 應用程式狀態
     const state = {
-      gasUrl: '',
+      gasUrl: DEFAULT_GAS_URL,
+      customGasUrl: '', // 若使用者手動修改，記錄於此並保存
       siteTitle: DEFAULT_SITE_TITLE,
       currentFolderId: '',
       rootId: '',
@@ -1024,7 +1269,9 @@
       search: '',
       category: 'all',
       sort: 'name-asc',
-      viewMode: 'list', // 'list' | 'grid'
+      viewMode: 'list',      // 'list' | 'grid'
+      groupByCategory: true, // 預設開啟「分門別類群組顯示」
+      collapsedCats: {},     // 記錄收合的分類區塊
       loading: false
     };
 
@@ -1035,9 +1282,10 @@
       btnGoUp: document.getElementById('btnGoUp'),
       btnRefresh: document.getElementById('btnRefresh'),
       btnFullscreen: document.getElementById('btnFullscreen'),
-      btnSettings: document.getElementById('btnSettings'),
       searchInput: document.getElementById('searchInput'),
       btnClearSearch: document.getElementById('btnClearSearch'),
+      btnGroupToggle: document.getElementById('btnGroupToggle'),
+      groupToggleLabel: document.getElementById('groupToggleLabel'),
       sortSelect: document.getElementById('sortSelect'),
       btnViewList: document.getElementById('btnViewList'),
       btnViewGrid: document.getElementById('btnViewGrid'),
@@ -1048,8 +1296,10 @@
       statusSync: document.getElementById('statusSync'),
       settingsModal: document.getElementById('settingsModal'),
       btnCloseModal: document.getElementById('btnCloseModal'),
+      btnCancelSettings: document.getElementById('btnCancelSettings'),
       inputGasUrl: document.getElementById('inputGasUrl'),
       inputSiteTitle: document.getElementById('inputSiteTitle'),
+      urlSourceBadge: document.getElementById('urlSourceBadge'),
       btnSaveSettings: document.getElementById('btnSaveSettings'),
       btnExportBackup: document.getElementById('btnExportBackup'),
       btnResetSettings: document.getElementById('btnResetSettings'),
@@ -1061,43 +1311,49 @@
       loadSettings();
       applySettingsToUI();
       bindEvents();
-
-      if (state.gasUrl) {
-        fetchDirectory('', false);
-      } else {
-        renderSetupState();
-      }
+      fetchDirectory('', false);
     }
 
-    // 讀取 localStorage 設定
+    // 讀取 localStorage 設定（若有手動修改則沿用已保存網址，否則自動套用 DEFAULT_GAS_URL）
     function loadSettings() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         if (raw) {
           const saved = JSON.parse(raw);
-          state.gasUrl = (saved.gasUrl || '').trim() || DEFAULT_GAS_URL;
+          const savedCustom = (saved.customGasUrl || saved.gasUrl || '').trim();
+          state.customGasUrl = savedCustom && savedCustom !== DEFAULT_GAS_URL ? savedCustom : '';
+          state.gasUrl = state.customGasUrl || DEFAULT_GAS_URL;
           state.siteTitle = (saved.siteTitle || '').trim() || DEFAULT_SITE_TITLE;
           state.viewMode = saved.viewMode === 'grid' ? 'grid' : 'list';
           state.sort = saved.sort || 'name-asc';
+          state.groupByCategory = typeof saved.groupByCategory === 'boolean' ? saved.groupByCategory : true;
         } else {
+          state.customGasUrl = '';
           state.gasUrl = DEFAULT_GAS_URL;
           state.siteTitle = DEFAULT_SITE_TITLE;
         }
       } catch (e) {
+        state.customGasUrl = '';
         state.gasUrl = DEFAULT_GAS_URL;
       }
     }
 
-    // 儲存至 localStorage
+    // 儲存至 localStorage（永久保存使用者手動修改的設定）
     function persistSettings() {
       const payload = {
+        customGasUrl: state.customGasUrl,
         gasUrl: state.gasUrl,
         siteTitle: state.siteTitle,
         viewMode: state.viewMode,
         sort: state.sort,
+        groupByCategory: state.groupByCategory,
         updatedAt: new Date().toISOString()
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        showToast('無法寫入瀏覽器儲存空間，請確認未開啟無痕封鎖');
+      }
     }
 
     function applySettingsToUI() {
@@ -1105,16 +1361,41 @@
       document.title = state.siteTitle + '｜檔案資料供下載';
       els.sortSelect.value = state.sort;
       updateViewToggleUI();
+      updateGroupToggleUI();
+    }
+
+    function updateGroupToggleUI() {
+      els.btnGroupToggle.classList.toggle('btn-active-toggle', state.groupByCategory);
+      els.groupToggleLabel.textContent = state.groupByCategory ? '分類檢視' : '一般檢視';
+    }
+
+    function updateUrlSourceBadge(currentInputVal) {
+      const val = (currentInputVal !== undefined ? currentInputVal : state.gasUrl).trim();
+      const isDefault = !val || val === DEFAULT_GAS_URL;
+      els.urlSourceBadge.textContent = isDefault ? '內建預設' : '已自訂保存';
+      els.urlSourceBadge.className = 'url-source-badge ' + (isDefault ? 'is-default' : 'is-custom');
     }
 
     // 綁定互動事件
     function bindEvents() {
-      // 強制重新整理
-      els.btnRefresh.addEventListener('click', () => {
-        if (!state.gasUrl) {
-          openSettingsModal();
+      // 全域快捷鍵：Ctrl + B（或 macOS Cmd + B）開啟／收起隱藏設定介面；Esc 關閉
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          if (els.settingsModal.classList.contains('open')) {
+            closeSettingsModal();
+          } else {
+            openSettingsModal();
+          }
           return;
         }
+        if (e.key === 'Escape' && els.settingsModal.classList.contains('open')) {
+          closeSettingsModal();
+        }
+      });
+
+      // 強制重新整理
+      els.btnRefresh.addEventListener('click', () => {
         fetchDirectory(state.currentFolderId, true);
       });
 
@@ -1149,6 +1430,14 @@
         renderItems();
       });
 
+      // 分類群組顯示切換
+      els.btnGroupToggle.addEventListener('click', () => {
+        state.groupByCategory = !state.groupByCategory;
+        updateGroupToggleUI();
+        persistSettings();
+        renderItems();
+      });
+
       // 排序切換
       els.sortSelect.addEventListener('change', (e) => {
         state.sort = e.target.value;
@@ -1171,42 +1460,46 @@
         renderItems();
       });
 
-      // 分類篩選
+      // 分類篩選標籤點擊
       els.filterChips.addEventListener('click', (e) => {
         const chip = e.target.closest('.chip');
         if (!chip) return;
-        els.filterChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
         state.category = chip.dataset.cat;
+        renderFilterChips();
         renderItems();
       });
 
-      // 設定彈窗
-      els.btnSettings.addEventListener('click', openSettingsModal);
+      // 設定彈窗關閉控制
       els.btnCloseModal.addEventListener('click', closeSettingsModal);
+      els.btnCancelSettings.addEventListener('click', closeSettingsModal);
       els.settingsModal.addEventListener('click', (e) => {
         if (e.target === els.settingsModal) closeSettingsModal();
       });
 
+      els.inputGasUrl.addEventListener('input', (e) => {
+        updateUrlSourceBadge(e.target.value);
+      });
+
       // 手動儲存設定
       els.btnSaveSettings.addEventListener('click', () => {
-        const url = els.inputGasUrl.value.trim();
+        const rawUrl = els.inputGasUrl.value.trim();
         const title = els.inputSiteTitle.value.trim() || DEFAULT_SITE_TITLE;
-        if (url && !url.startsWith('https://script.google.com/')) {
-          showToast('請輸入有效的 Google Apps Script 網址');
+
+        if (rawUrl && !rawUrl.startsWith('https://script.google.com/')) {
+          showToast('請輸入有效的 Google Apps Script 網址（https://script.google.com/...）');
           return;
         }
-        state.gasUrl = url;
+
+        const effectiveUrl = rawUrl || DEFAULT_GAS_URL;
+        state.customGasUrl = effectiveUrl !== DEFAULT_GAS_URL ? effectiveUrl : '';
+        state.gasUrl = effectiveUrl;
         state.siteTitle = title;
+
         persistSettings();
         applySettingsToUI();
         closeSettingsModal();
-        showToast('設定已儲存');
-        if (state.gasUrl) {
-          fetchDirectory('', true);
-        } else {
-          renderSetupState();
-        }
+        showToast(state.customGasUrl ? '已保存自訂網址，下次開啟將自動套用' : '已套用內建預設網址並保存');
+        fetchDirectory('', true);
       });
 
       // 匯出設定備份
@@ -1216,6 +1509,7 @@
           siteTitle: els.inputSiteTitle.value.trim() || state.siteTitle,
           viewMode: state.viewMode,
           sort: state.sort,
+          groupByCategory: state.groupByCategory,
           exportedAt: new Date().toISOString()
         };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -1228,29 +1522,30 @@
         showToast('已下載設定備份檔');
       });
 
-      // 重置設定
+      // 恢復預設設定
       els.btnResetSettings.addEventListener('click', () => {
-        if (!confirm('確定要清除本機儲存的設定並恢復預設值嗎？')) return;
+        if (!confirm('確定要清除本機自訂設定並恢復內建預設網址嗎？')) return;
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        state.customGasUrl = '';
         state.gasUrl = DEFAULT_GAS_URL;
         state.siteTitle = DEFAULT_SITE_TITLE;
         state.viewMode = 'list';
         state.sort = 'name-asc';
+        state.groupByCategory = true;
         applySettingsToUI();
         closeSettingsModal();
-        showToast('已重置設定');
-        if (state.gasUrl) {
-          fetchDirectory('', false);
-        } else {
-          renderSetupState();
-        }
+        showToast('已恢復內建預設設定');
+        fetchDirectory('', true);
       });
     }
 
     function openSettingsModal() {
       els.inputGasUrl.value = state.gasUrl;
       els.inputSiteTitle.value = state.siteTitle;
+      updateUrlSourceBadge(state.gasUrl);
       els.settingsModal.classList.add('open');
+      setTimeout(() => els.inputGasUrl.focus(), 50);
     }
 
     function closeSettingsModal() {
@@ -1262,22 +1557,52 @@
       els.btnViewGrid.classList.toggle('active', state.viewMode === 'grid');
     }
 
-    // 呼叫 GAS 後端取得目錄資料（含自動重試機制，適應全班同時開啟）
-    async function fetchDirectory(folderId = '', forceRefresh = false, attempt = 1) {
-      if (!state.gasUrl) {
-        renderSetupState();
-        return;
+    /**
+     * 智慧檔案分類器：
+     * 結合副檔名、檔名與 MIME 類型精準歸類，確保不同檔案能確實分門別類
+     */
+    function classifyFile(file) {
+      const extFromField = String(file.ext || '').trim().toLowerCase().replace(/^\./, '');
+      const nameStr = String(file.name || '').trim().toLowerCase();
+      const dotIdx = nameStr.lastIndexOf('.');
+      const extFromName = dotIdx > 0 ? nameStr.slice(dotIdx + 1) : '';
+      const mime = String(file.mimeType || '').toLowerCase();
+
+      // 優先判斷 Google 原生線上文件 MIME 類型
+      if (mime.includes('presentation')) return 'slides';
+      if (mime.includes('spreadsheet')) return 'slides';
+      if (mime.includes('document')) return 'doc';
+
+      // 依副檔名規則比對
+      for (const candidate of [extFromField, extFromName]) {
+        if (!candidate) continue;
+        for (const [catKey, extSet] of Object.entries(EXT_CATEGORY_RULES)) {
+          if (extSet.has(candidate)) return catKey;
+        }
       }
 
+      // 依後端回傳的類別或 MIME 備援判斷
+      if (mime.startsWith('image/') || mime.startsWith('video/') || mime.startsWith('audio/')) return 'media';
+      if (mime.includes('pdf') || mime.includes('word') || mime.startsWith('text/')) return 'doc';
+      if (mime.includes('zip') || mime.includes('compressed') || mime.includes('archive')) return 'archive';
+
+      if (file.category && CATEGORY_MAP[file.category]) {
+        return file.category;
+      }
+      return 'other';
+    }
+
+    // 呼叫 GAS 後端取得目錄資料（含自動重試機制，適應全班同時開啟）
+    async function fetchDirectory(folderId = '', forceRefresh = false, attempt = 1) {
+      const targetUrl = state.gasUrl || DEFAULT_GAS_URL;
       state.loading = true;
       els.btnRefresh.disabled = true;
       renderLoadingState(attempt > 1 ? `目前連線人數較多，正在自動重試（第 ${attempt} 次）...` : '正在讀取雲端硬碟檔案清單...');
 
       try {
-        const urlObj = new URL(state.gasUrl);
+        const urlObj = new URL(targetUrl);
         if (folderId) urlObj.searchParams.set('folderId', folderId);
         if (forceRefresh) urlObj.searchParams.set('refresh', '1');
-        // 避免瀏覽器快取舊資料
         urlObj.searchParams.set('_t', Date.now());
 
         const res = await fetch(urlObj.toString(), { method: 'GET' });
@@ -1291,24 +1616,33 @@
         state.rootId = data.rootId;
         state.currentFolderId = data.currentFolder.id;
         state.breadcrumbs = data.breadcrumbs || [];
-        state.folders = data.folders || [];
-        state.files = data.files || [];
+        state.folders = (data.folders || []).map(f => ({
+          ...f,
+          type: 'folder',
+          smartCategory: 'folder'
+        }));
+        state.files = (data.files || []).map(f => ({
+          ...f,
+          type: 'file',
+          smartCategory: classifyFile(f)
+        }));
         state.syncedAt = data.syncedAt || '';
         state.fromCache = Boolean(data.fromCache);
 
-        // 切換資料夾時清空搜尋字串，方便檢視新目錄
+        // 切換資料夾時清空搜尋與重置為「全部項目」，避免新目錄被舊條件隱藏
         state.search = '';
+        state.category = 'all';
         els.searchInput.value = '';
         els.btnClearSearch.style.display = 'none';
 
         renderBreadcrumbs();
+        renderFilterChips();
         renderItems();
 
         if (forceRefresh) {
           showToast('已更新至最新檔案清單');
         }
       } catch (err) {
-        // 網路擁擠時自動隨機延遲 1.2~2.8 秒重試，最多 3 次
         if (attempt < 3) {
           const delay = 1200 + Math.floor(Math.random() * 1600);
           setTimeout(() => fetchDirectory(folderId, forceRefresh, attempt + 1), delay);
@@ -1345,24 +1679,57 @@
       els.btnGoUp.style.display = state.breadcrumbs.length > 1 ? 'inline-flex' : 'none';
     }
 
+    // 動態計算各分類數量並渲染篩選標籤列（只顯示有檔案的分類，畫面更清爽）
+    function renderFilterChips() {
+      const counts = {
+        folder: state.folders.length
+      };
+      state.files.forEach(f => {
+        counts[f.smartCategory] = (counts[f.smartCategory] || 0) + 1;
+      });
+      const total = state.folders.length + state.files.length;
+
+      // 若目前選取的分類已無項目，自動切回「全部項目」
+      if (state.category !== 'all' && !counts[state.category]) {
+        state.category = 'all';
+      }
+
+      const chipsHtml = [];
+      chipsHtml.push(`
+        <button class="chip ${state.category === 'all' ? 'active' : ''}" data-cat="all">
+          全部項目 <span class="chip-count">${total}</span>
+        </button>
+      `);
+
+      CATEGORIES.forEach(cat => {
+        const count = counts[cat.key] || 0;
+        if (count > 0) {
+          chipsHtml.push(`
+            <button class="chip ${state.category === cat.key ? 'active' : ''}" data-cat="${cat.key}">
+              ${escapeHtml(cat.shortLabel)} <span class="chip-count">${count}</span>
+            </button>
+          `);
+        }
+      });
+
+      els.filterChips.innerHTML = chipsHtml.join('');
+    }
+
     // 篩選、排序並渲染檔案列表
     function renderItems() {
       const kw = state.search.toLowerCase();
 
-      // 篩選資料夾
       let filteredFolders = state.folders.filter(f => {
         if (state.category !== 'all' && state.category !== 'folder') return false;
         return !kw || f.name.toLowerCase().includes(kw);
       });
 
-      // 篩選檔案
       let filteredFiles = state.files.filter(f => {
         if (state.category === 'folder') return false;
-        if (state.category !== 'all' && f.category !== state.category) return false;
-        return !kw || f.name.toLowerCase().includes(kw) || f.ext.toLowerCase().includes(kw);
+        if (state.category !== 'all' && f.smartCategory !== state.category) return false;
+        return !kw || f.name.toLowerCase().includes(kw) || String(f.ext || '').toLowerCase().includes(kw);
       });
 
-      // 排序邏輯
       const sorter = (a, b) => {
         switch (state.sort) {
           case 'name-desc':
@@ -1383,7 +1750,8 @@
       const allItems = [...filteredFolders, ...filteredFiles];
 
       // 更新底部狀態列
-      els.statusCount.textContent = `目前顯示：${filteredFolders.length} 個資料夾、${filteredFiles.length} 個檔案`;
+      const activeCats = new Set(allItems.map(i => i.smartCategory)).size;
+      els.statusCount.textContent = `目前顯示：${filteredFolders.length} 個資料夾、${filteredFiles.length} 個檔案（共 ${activeCats} 類）`;
       els.statusSync.textContent = state.syncedAt
         ? `同步時間：${state.syncedAt}${state.fromCache ? '（快速快取）' : '（即時讀取）'}`
         : '';
@@ -1402,28 +1770,106 @@
         return;
       }
 
-      if (state.viewMode === 'list') {
+      // 若開啟「分類檢視」且選擇「全部項目」，依類別分門別類區塊呈現
+      if (state.groupByCategory && state.category === 'all') {
+        els.tableHead.style.display = 'none';
+        renderGroupedView(allItems);
+      } else if (state.viewMode === 'list') {
         els.tableHead.style.display = '';
-        renderListView(allItems);
+        els.contentArea.innerHTML = '';
+        els.contentArea.appendChild(buildListElement(allItems));
       } else {
         els.tableHead.style.display = 'none';
-        renderGridView(allItems);
+        els.contentArea.innerHTML = '';
+        els.contentArea.appendChild(buildGridElement(allItems));
       }
     }
 
-    // 渲染 FTP 清單檢視
-    function renderListView(items) {
+    // 渲染「分門別類群組檢視」
+    function renderGroupedView(items) {
+      const grouped = new Map();
+      CATEGORIES.forEach(c => grouped.set(c.key, []));
+      items.forEach(item => {
+        const key = grouped.has(item.smartCategory) ? item.smartCategory : 'other';
+        grouped.get(key).push(item);
+      });
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'category-sections';
+
+      CATEGORIES.forEach(cat => {
+        const catItems = grouped.get(cat.key);
+        if (!catItems || catItems.length === 0) return;
+
+        const section = document.createElement('div');
+        const isCollapsed = Boolean(state.collapsedCats[cat.key]);
+        section.className = 'category-section' + (isCollapsed ? ' collapsed' : '');
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'category-header';
+        header.innerHTML = `
+          <div class="category-header-left">
+            <span class="category-dot cat-${cat.key}">${getItemIconSvg(cat.key, 16)}</span>
+            <span class="category-title">${escapeHtml(cat.label)}</span>
+            <span class="category-desc">${escapeHtml(cat.desc)}</span>
+          </div>
+          <div class="category-header-right">
+            <span class="category-count-pill">${catItems.length} 項</span>
+            <span class="category-chevron">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </span>
+          </div>
+        `;
+
+        header.addEventListener('click', () => {
+          state.collapsedCats[cat.key] = !state.collapsedCats[cat.key];
+          section.classList.toggle('collapsed', state.collapsedCats[cat.key]);
+        });
+
+        const body = document.createElement('div');
+        body.className = 'category-body';
+
+        if (state.viewMode === 'list') {
+          const headRow = document.createElement('div');
+          headRow.className = 'file-table-head';
+          headRow.innerHTML = `
+            <div>${cat.key === 'folder' ? '資料夾名稱' : '檔案名稱'}</div>
+            <div>類型</div>
+            <div>大小</div>
+            <div>最後修改時間</div>
+            <div style="text-align: right;">操作</div>
+          `;
+          body.appendChild(headRow);
+          body.appendChild(buildListElement(catItems));
+        } else {
+          body.appendChild(buildGridElement(catItems));
+        }
+
+        section.appendChild(header);
+        section.appendChild(body);
+        wrapper.appendChild(section);
+      });
+
+      els.contentArea.innerHTML = '';
+      els.contentArea.appendChild(wrapper);
+    }
+
+    // 建立清單 DOM
+    function buildListElement(items) {
       const container = document.createElement('div');
       container.className = 'file-list';
 
       items.forEach(item => {
         const isFolder = item.type === 'folder';
-        const cat = isFolder ? 'folder' : item.category;
+        const cat = item.smartCategory || (isFolder ? 'folder' : 'other');
         const row = document.createElement('div');
         row.className = 'file-row' + (isFolder ? ' is-folder' : '');
 
         const sizeText = isFolder ? '—' : (item.isGoogleNative ? '線上文件' : formatBytes(item.size));
-        const badgeText = isFolder ? 'DIR' : escapeHtml(item.ext);
+        const badgeText = isFolder ? 'DIR' : escapeHtml(item.ext || 'FILE');
 
         row.innerHTML = `
           <div class="file-name-cell">
@@ -1454,20 +1900,19 @@
         container.appendChild(row);
       });
 
-      els.contentArea.innerHTML = '';
-      els.contentArea.appendChild(container);
+      return container;
     }
 
-    // 渲染卡片磚塊檢視
-    function renderGridView(items) {
+    // 建立卡片磚塊 DOM
+    function buildGridElement(items) {
       const grid = document.createElement('div');
       grid.className = 'file-grid';
 
       items.forEach(item => {
         const isFolder = item.type === 'folder';
-        const cat = isFolder ? 'folder' : item.category;
+        const cat = item.smartCategory || (isFolder ? 'folder' : 'other');
         const sizeText = isFolder ? '資料夾' : (item.isGoogleNative ? '線上文件' : formatBytes(item.size));
-        const badgeText = isFolder ? 'DIR' : escapeHtml(item.ext);
+        const badgeText = isFolder ? 'DIR' : escapeHtml(item.ext || 'FILE');
 
         const card = document.createElement('div');
         card.className = 'grid-card' + (isFolder ? ' is-folder' : '');
@@ -1483,7 +1928,7 @@
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <div class="grid-meta">
               <span>${sizeText}</span>
-              <span>${escapeHtml(item.updatedText.split(' ')[0])}</span>
+              <span>${escapeHtml((item.updatedText || '').split(' ')[0])}</span>
             </div>
             <div class="grid-actions">
               ${isFolder
@@ -1504,11 +1949,10 @@
         grid.appendChild(card);
       });
 
-      els.contentArea.innerHTML = '';
-      els.contentArea.appendChild(grid);
+      return grid;
     }
 
-    // 各狀態畫面
+    // 載入中與錯誤畫面（不暴露管理設定按鈕）
     function renderLoadingState(message) {
       els.tableHead.style.display = 'none';
       els.contentArea.innerHTML = `
@@ -1520,25 +1964,10 @@
       `;
     }
 
-    function renderSetupState() {
-      els.tableHead.style.display = 'none';
-      els.statusCount.textContent = '尚未連接後端';
-      els.statusSync.textContent = '等待設定 GAS 網址';
-      els.contentArea.innerHTML = `
-        <div class="state-box">
-          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4A6FA5" stroke-width="1.6">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-          </svg>
-          <h3>尚未設定 Google Apps Script 網址</h3>
-          <p>請點擊下方按鈕貼上部署完成的 GAS 網址，或直接將網址寫入程式碼中的 <code>DEFAULT_GAS_URL</code>。</p>
-          <button class="btn btn-primary" onclick="openSettingsModal()">立即設定連線網址</button>
-        </div>
-      `;
-    }
-
     function renderErrorState(msg) {
       els.tableHead.style.display = 'none';
+      els.statusCount.textContent = '連線暫時發生異常';
+      els.statusSync.textContent = '請稍後再試';
       els.contentArea.innerHTML = `
         <div class="state-box">
           <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="1.8">
@@ -1550,7 +1979,6 @@
           <p>${escapeHtml(msg)}</p>
           <div style="display: flex; gap: 8px; margin-top: 6px;">
             <button class="btn btn-primary" onclick="fetchDirectory(state.currentFolderId, true)">重新嘗試</button>
-            <button class="btn" onclick="openSettingsModal()">檢查網址設定</button>
           </div>
         </div>
       `;
@@ -1577,20 +2005,24 @@
       return escapeHtml(str);
     }
 
-    function getItemIconSvg(cat) {
+    function getItemIconSvg(cat, size = 19) {
       switch (cat) {
         case 'folder':
-          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
         case 'doc':
-          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+        case 'slides':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`;
         case 'code':
-          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
         case 'archive':
-          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>`;
         case 'media':
-          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+        case 'app':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
         default:
-          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>`;
       }
     }
 
