@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌱 小白苗 檔案上載平台 v2.2 (2027)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f7ff;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-muted: #f8faff;
+      --border: rgba(99, 102, 241, 0.15);
+      --border-strong: rgba(99, 102, 241, 0.34);
+      --text: #161b33;
+      --text-secondary: #475073;
+      --text-muted: #7680a6;
+      --primary: #4f46e5;
+      --primary-deep: #3730a3;
+      --secondary: #ec4899;
+      --teal: #0d9488;
+      --sky: #0284c7;
+      --primary-soft: #eef2ff;
+      --primary-ring: rgba(79, 70, 229, 0.2);
+      --success: #059669;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --shadow-sm: 0 3px 10px -2px rgba(49, 46, 129, 0.08);
+      --shadow-md: 0 20px 46px -18px rgba(49, 46, 129, 0.18), 0 4px 14px -4px rgba(49, 46, 129, 0.06);
+      --shadow-lg: 0 28px 60px -18px rgba(15, 23, 62, 0.44);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Vibrant Multi-Color Aurora & Subtle Dot-Grid Background (Non-Yellow) */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(99, 102, 241, 0.08) 1px, transparent 0) 0 0 / 26px 26px,
+        linear-gradient(145deg, #f4f7ff 0%, #f8f5ff 46%, #f0fdfa 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(76px);
+      opacity: 0.48;
+      will-change: transform;
+      animation: orbFloat 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 480px;
+      height: 480px;
+      top: -150px;
+      left: -130px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.56), rgba(99, 102, 241, 0.1));
+    }
+
+    .orb-2 {
+      width: 520px;
+      height: 520px;
+      top: -90px;
+      right: -150px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.44), rgba(236, 72, 153, 0.1));
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .orb-3 {
+      width: 460px;
+      height: 460px;
+      bottom: -160px;
+      left: 24%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.44), rgba(59, 130, 246, 0.1));
+      animation-delay: -11s;
+      animation-duration: 25s;
+    }
+
+    .orb-4 {
+      width: 340px;
+      height: 340px;
+      bottom: 8%;
+      right: -80px;
+      background: radial-gradient(circle, rgba(251, 113, 133, 0.36), rgba(168, 85, 247, 0.08));
+      animation-delay: -15s;
+      animation-duration: 20s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+      100% { transform: translate3d(-20px, 26px, 0) scale(0.96); }
+    }
+
+    .page-shell {
+      max-width: 990px;
+      margin: 0 auto;
+      padding: 30px 18px 64px;
+      position: relative;
+    }
+
+    /* Toast Notifications */
+    .toast-stack {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+      max-width: 350px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(22, 27, 56, 0.94);
+      backdrop-filter: blur(12px);
+      color: #eef2ff;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 14px 30px -10px rgba(22, 27, 56, 0.42);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.toast-error {
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Header */
+    .hero-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-icon {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 52%, #ec4899 100%);
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      line-height: 1;
+      box-shadow: 0 14px 30px -10px rgba(124, 58, 237, 0.52), inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.42) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: iconSheen 5.2s ease-in-out infinite;
+    }
+
+    .brand-icon:hover {
+      transform: translateY(-3px) rotate(-5deg) scale(1.04);
+    }
+
+    @keyframes iconSheen {
+      0%, 70% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      background: linear-gradient(120deg, #1d4ed8 0%, #6d28d9 48%, #db2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      -webkit-text-fill-color: initial;
+    }
+
+    .version-pill {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      padding: 3px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.5);
+      letter-spacing: 0.02em;
+    }
+
+    .capacity-pill {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: rgba(240, 253, 250, 0.94);
+      border: 1px solid rgba(13, 148, 136, 0.3);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .brand-sub {
+      margin: 5px 0 0;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .status-chip.connected {
+      border-color: rgba(16, 185, 129, 0.36);
+      color: #065f46;
+    }
+
+    .status-chip.connected .status-dot {
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+      animation: statusPulse 2.4s ease-in-out infinite;
+    }
+
+    .status-chip.unconfigured .status-dot {
+      background: #6366f1;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+    }
+
+    .status-chip.error .status-dot {
+      background: #e11d48;
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.18);
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08); }
+    }
+
+    /* Hidden GAS Admin Panel (Toggled by Ctrl + B) */
+    .gas-panel {
+      display: none;
+      margin-bottom: 24px;
+      background: linear-gradient(145deg, rgba(20, 24, 58, 0.96) 0%, rgba(39, 27, 82, 0.95) 100%);
+      backdrop-filter: blur(18px);
+      color: #eef2ff;
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(129, 140, 248, 0.36);
+      animation: panelSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gas-panel.visible {
+      display: block;
+    }
+
+    @keyframes panelSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .gas-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .gas-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+
+    .kbd-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(199, 210, 254, 0.26);
+      color: #c7d2fe;
+    }
+
+    .autosave-pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.42);
+      color: #5eead4;
+    }
+
+    .gas-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(199, 210, 254, 0.22);
+      color: #e0e7ff;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .gas-close-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .gas-meta-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: #c7d2fe;
+      margin-bottom: 13px;
+    }
+
+    .gas-meta-row code {
+      font-family: "JetBrains Mono", monospace;
+      color: #67e8f9;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .gas-input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gas-input {
+      flex: 1;
+      min-width: 260px;
+      padding: 12px 15px;
+      border-radius: 11px;
+      border: 1px solid rgba(165, 180, 252, 0.36);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.83rem;
+      outline: none;
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+
+    .gas-input::placeholder {
+      color: #94a3c8;
+    }
+
+    .gas-input:focus {
+      border-color: #38bdf8;
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+    }
+
+    .gas-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .gas-btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .gas-btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #0f172a;
+    }
+
+    .gas-btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .gas-btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #eef2ff;
+      border-color: rgba(199, 210, 254, 0.22);
+    }
+
+    .gas-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .gas-btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.34);
+    }
+
+    .gas-btn-danger:hover {
+      background: rgba(244, 63, 94, 0.28);
+    }
+
+    .gas-feedback {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      min-height: 1.3em;
+      color: #a5f3fc;
+    }
+
+    .gas-feedback.is-error {
+      color: #fda4af;
+    }
+
+    /* Main Glass Card */
+    .card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      outline: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 30px;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 34%, #ec4899 68%, #14b8a6 100%);
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      font-size: 0.99rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .step-badge-1 { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+    .step-badge-2 { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .step-badge-3 { background: linear-gradient(135deg, #0d9488, #0284c7); }
+
+    .section-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Multi-Color Emoji Category Grid */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 11px;
+    }
+
+    .cat-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: border-color 0.18s, background 0.18s, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s;
+    }
+
+    .cat-card:hover {
+      border-color: var(--cat-color);
+      background: #ffffff;
+      transform: translateY(-2.5px);
+      box-shadow: 0 10px 22px -12px var(--cat-ring);
+    }
+
+    .cat-card:hover .cat-emoji {
+      transform: scale(1.14) rotate(-6deg);
+    }
+
+    .cat-card.selected {
+      border-color: var(--cat-color);
+      background: var(--cat-bg);
+      color: var(--cat-deep);
+      box-shadow: 0 0 0 3px var(--cat-ring), 0 12px 24px -14px var(--cat-color);
+    }
+
+    .cat-check {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--cat-color);
+      color: #ffffff;
+      font-size: 0.68rem;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(0.45);
+      transition: opacity 0.16s, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-card.selected .cat-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cat-emoji {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--cat-bg);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 1.25rem;
+      line-height: 1;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s;
+    }
+
+    .cat-card.selected .cat-emoji {
+      background: #ffffff;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px -4px var(--cat-ring);
+    }
+
+    .cat-text {
+      line-height: 1.3;
+      padding-right: 16px;
+      word-break: break-word;
+    }
+
+    /* Other Category Input */
+    .other-detail-wrap {
+      display: none;
+      margin-top: 12px;
+      padding: 15px 17px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #eef2ff, #fdf2f8);
+      border: 1.5px dashed rgba(99, 102, 241, 0.45);
+      animation: panelSlideIn 0.18s ease-out;
+    }
+
+    .other-detail-wrap.visible {
+      display: block;
+    }
+
+    .other-detail-wrap label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin-bottom: 8px;
+    }
+
+    /* Form Fields */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3.5px var(--primary-ring);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      border: 2px dashed rgba(79, 70, 229, 0.32);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, rgba(238, 242, 255, 0.62) 0%, rgba(240, 253, 250, 0.72) 55%, rgba(253, 242, 248, 0.6) 100%);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s, transform 0.16s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: linear-gradient(155deg, #eef2ff 0%, #f0fdfa 55%, #fdf2f8 100%);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+      transform: translateY(-1.5px);
+    }
+
+    .dropzone.dragover .dropzone-icon {
+      transform: translateY(-5px) scale(1.12);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ffffff, #eef2ff);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 1.85rem;
+      line-height: 1;
+      box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.34);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dropzone-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 5px;
+    }
+
+    .dropzone-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .selected-file-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      border: 1.5px solid rgba(79, 70, 229, 0.28);
+      box-shadow: var(--shadow-sm);
+      flex-direction: column;
+      gap: 10px;
+      animation: panelSlideIn 0.18s ease-out;
+    }
+
+    .selected-file-bar.visible {
+      display: flex;
+    }
+
+    .selected-file-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .file-badge {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #e0e7ff, #fae8ff);
+      color: var(--primary-deep);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .file-name-wrap {
+      min-width: 0;
+    }
+
+    .file-orig-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size-text {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .size-meter-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #eef2ff;
+      overflow: hidden;
+    }
+
+    .size-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+      transition: width 0.3s ease;
+    }
+
+    .remove-file-btn {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .remove-file-btn:hover {
+      background: #ffe4e6;
+    }
+
+    /* Live Filename Preview */
+    .preview-box {
+      padding: 16px 19px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(238, 242, 255, 0.82), rgba(240, 253, 250, 0.85));
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+
+    .preview-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .preview-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-format-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .preview-filename {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+      background: #ffffff;
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      padding: 11px 14px;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 2px rgba(49, 46, 129, 0.04);
+    }
+
+    .seg-seq { color: #0d9488; }
+    .seg-cat { color: #db2777; }
+    .seg-author { color: #2563eb; }
+    .seg-date { color: #7c3aed; }
+    .seg-ext { color: #475569; }
+    .seg-placeholder { opacity: 0.45; }
+
+    .preview-path {
+      margin-top: 9px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Alerts */
+    .alert-box {
+      display: none;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .alert-box.visible {
+      display: block;
+      animation: panelSlideIn 0.18s ease-out;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+
+    /* Submit Row */
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .submit-btn {
+      position: relative;
+      flex: 1;
+      min-width: 230px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 26px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 38%, #a855f7 72%, #ec4899 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.01rem;
+      font-weight: 800;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 14px 30px -10px rgba(99, 102, 241, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s, box-shadow 0.18s, opacity 0.15s, filter 0.15s;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 18px 36px -10px rgba(124, 58, 237, 0.65);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .reset-btn {
+      padding: 14px 19px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .reset-btn:hover {
+      background: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .submit-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Progress Bar with Multi-Color Shimmer */
+    .progress-wrap {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #f5f7ff;
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+
+    .progress-wrap.visible {
+      display: block;
+    }
+
+    .progress-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    .progress-mode-tag {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      background: #e0e7ff;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .progress-pct {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #14b8a6);
+      background-size: 200% 100%;
+      border-radius: 999px;
+      transition: width 0.22s ease;
+      animation: shimmerMove 2s linear infinite;
+    }
+
+    @keyframes shimmerMove {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .progress-text {
+      margin-top: 7px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Success Receipt */
+    .receipt-card {
+      position: relative;
+      display: none;
+      margin-top: 24px;
+      padding: 22px 24px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 55%, #f5f3ff 100%);
+      border: 1.5px solid #34d399;
+      box-shadow: 0 12px 28px -14px rgba(16, 185, 129, 0.34);
+      overflow: hidden;
+      animation: panelSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .receipt-card.visible {
+      display: block;
+    }
+
+    .receipt-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #065f46;
+      margin-bottom: 14px;
+    }
+
+    .receipt-grid {
+      display: grid;
+      gap: 9px;
+      font-size: 0.88rem;
+      color: #1e293b;
+    }
+
+    .receipt-item {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-key {
+      color: #475569;
+      min-width: 82px;
+      font-weight: 600;
+    }
+
+    .receipt-val {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .receipt-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 18px -8px rgba(37, 99, 235, 0.5);
+    }
+
+    .receipt-link:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Confetti micro-particles (Multi-Color, Non-Yellow) */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 950;
+      animation: confettiFall 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(0.5); }
+    }
+
+    /* Session Upload History */
+    .history-card {
+      display: none;
+      margin-top: 22px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-card.visible {
+      display: block;
+    }
+
+    .history-title {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .history-name {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .history-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .history-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .brand-icon::after, .status-chip.connected .status-dot, .progress-fill {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .card {
+        padding: 22px 16px;
+      }
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+      .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cat-card {
+        padding: 10px;
+        font-size: 0.84rem;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Vibrant Multi-Color Aurora Background -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <div class="page-shell">
+    <!-- Header -->
+    <header class="hero-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌱</div>
+        <div>
+          <h1 class="brand-title">
+            小白苗 檔案上載平台
+            <span class="badge-group">
+              <span class="version-pill">✨ v2.2 · 2027</span>
+              <span class="capacity-pill">📦 MAX 500 MB</span>
+            </span>
+          </h1>
+          <p class="brand-sub">選擇你的作品分類、填寫作者與日期，自動編號並高速上傳到 Google Drive 🚀</p>
+        </div>
+      </div>
+
+      <div id="statusChip" class="status-chip unconfigured" title="按 Ctrl + B 開啟或隱藏 GAS 連線設定介面">
+        <span class="status-dot"></span>
+        <span id="statusText">正在連線後端...</span>
+      </div>
+    </header>
+
+    <!-- Hidden GAS Configuration Panel (Toggle with Ctrl + B) -->
+    <section id="gasPanel" class="gas-panel" aria-label="GAS 後端連線設定介面">
+      <div class="gas-panel-header">
+        <h2 class="gas-panel-title">
+          <span>⚙️ GAS 後端連線設定</span>
+          <span class="kbd-badge">Ctrl + B 顯示 / 隱藏</span>
+          <span id="autoSaveBadge" class="autosave-pill">💾 自動儲存已啟用</span>
+        </h2>
+        <button type="button" id="closeGasPanelBtn" class="gas-close-btn">隱藏介面 (Esc)</button>
+      </div>
+
+      <div class="gas-meta-row">
+        <span>📂 目標路徑：<code>Google Drive / 2027 / 小白苗_檔案上載平台</code></span>
+        <span>📦 單檔上限：<code>500 MB</code></span>
+        <span>🔢 下一個編號：<code id="gasNextSeqBadge">連線中...</code></span>
+      </div>
+
+      <div class="gas-input-row">
+        <input
+          type="url"
+          id="gasUrlInput"
+          class="gas-input"
+          placeholder="填入 Google Apps Script 網頁應用程式網址 (https://script.google.com/macros/s/.../exec)，輸入後自動儲存"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="gas-actions">
+        <button type="button" id="testGasBtn" class="gas-btn gas-btn-primary">🔌 重新測試連線</button>
+        <button type="button" id="restoreDefaultGasBtn" class="gas-btn gas-btn-secondary">↩️ 恢復預設網址</button>
+        <button type="button" id="copyShareLinkBtn" class="gas-btn gas-btn-secondary">🔗 複製含設定分享連結</button>
+        <button type="button" id="clearGasBtn" class="gas-btn gas-btn-danger">🗑️ 清除網址</button>
+      </div>
+
+      <div id="gasFeedback" class="gas-feedback"></div>
+    </section>
+
+    <!-- Main Upload Card -->
+    <main class="card">
+      <form id="uploadForm" novalidate>
+        <!-- Step 1: Category -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-label">
+              <span class="step-badge step-badge-1">🎯 步驟 1</span>
+              選擇上傳檔案分類<span class="req-star">*</span>
+            </div>
+            <span class="section-hint">共 12 個創意分類，會自動存進對應資料夾 📁</span>
+          </div>
+
+          <div id="categoryGrid" class="category-grid" role="radiogroup" aria-label="作品分類"></div>
+
+          <div id="otherDetailWrap" class="other-detail-wrap">
+            <label for="otherDetailInput">✨ 請填寫「其他」分類說明<span class="req-star">*</span></label>
+            <input
+              type="text"
+              id="otherDetailInput"
+              class="text-input"
+              maxlength="40"
+              placeholder="例如：智慧校園、互動電子書、音樂創作"
+            />
+          </div>
+        </div>
+
+        <!-- Step 2: Author & Date -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-label">
+              <span class="step-badge step-badge-2">✍️ 步驟 2</span>
+              填寫作者與日期
+            </div>
+            <span class="section-hint">系統會自動組合成統一格式檔名 🏷️</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="authorInput">👤 作者姓名／組別<span class="req-star">*</span></label>
+              <input
+                type="text"
+                id="authorInput"
+                class="text-input"
+                maxlength="40"
+                placeholder="例如：陳大文 或 4A-第3組"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="dateInput">📅 日期（自動帶入今天）<span class="req-star">*</span></label>
+              <input
+                type="date"
+                id="dateInput"
+                class="text-input"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: File Upload -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-label">
+              <span class="step-badge step-badge-3">📤 步驟 3</span>
+              選擇要上傳的檔案<span class="req-star">*</span>
+            </div>
+            <span class="section-hint">支援任何作品格式，單檔最高 500 MB 💾</span>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="fileInput" aria-label="選擇上傳檔案" />
+            <div id="dropzoneIcon" class="dropzone-icon" aria-hidden="true">☁️</div>
+            <p class="dropzone-title">拖放檔案到這裡，或點擊選擇本機檔案 📂</p>
+            <p class="dropzone-sub">支援影片 🎬、漫畫 🎨、3D 模型 🧊、PDF、ZIP、程式碼與簡報（最高 500 MB）</p>
+          </div>
+
+          <div id="selectedFileBar" class="selected-file-bar">
+            <div class="selected-file-top">
+              <div class="file-meta">
+                <span id="fileExtBadge" class="file-badge">FILE</span>
+                <div class="file-name-wrap">
+                  <div id="fileOrigName" class="file-orig-name"></div>
+                  <div id="fileSizeText" class="file-size-text"></div>
+                </div>
+              </div>
+              <button type="button" id="removeFileBtn" class="remove-file-btn">✖️ 移除檔案</button>
+            </div>
+            <div class="size-meter-track" title="檔案容量佔上限（500 MB）比例">
+              <div id="sizeMeterFill" class="size-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Filename Preview -->
+        <div class="section">
+          <div class="preview-box">
+            <div class="preview-label-row">
+              <span class="preview-title">🏷️ 即時檔名預覽</span>
+              <span class="preview-format-note">格式：編號_類型_作者_日期</span>
+            </div>
+            <div id="previewFilename" class="preview-filename"></div>
+            <div class="preview-path">
+              <span>📂 儲存位置：<strong id="previewFolderPath">Google Drive / 2027 / 小白苗_檔案上載平台</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="formAlert" class="alert-box alert-error" role="alert"></div>
+
+        <!-- Submit Controls -->
+        <div class="submit-row">
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitBtnText">🚀 上傳檔案至 Google Drive</span>
+          </button>
+          <button type="button" id="resetBtn" class="reset-btn">🔄 重設表單</button>
+        </div>
+
+        <!-- Upload Progress -->
+        <div id="progressWrap" class="progress-wrap">
+          <div class="progress-top-row">
+            <span id="progressModeTag" class="progress-mode-tag">⚡ 高速直傳模式</span>
+            <span id="progressPct" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="progressText" class="progress-text">準備上傳...</div>
+        </div>
+      </form>
+
+      <!-- Success Receipt -->
+      <section id="receiptCard" class="receipt-card" aria-live="polite">
+        <div class="receipt-head">🎉 檔案上傳成功！</div>
+        <div class="receipt-grid">
+          <div class="receipt-item">
+            <span class="receipt-key">🔢 作品編號：</span>
+            <span id="rcpSeq" class="receipt-val"></span>
+          </div>
+          <div class="receipt-item">
+            <span class="receipt-key">📄 最終檔名：</span>
+            <span id="rcpFileName" class="receipt-val"></span>
+          </div>
+          <div class="receipt-item">
+            <span class="receipt-key">📂 儲存路徑：</span>
+            <span id="rcpPath" class="receipt-val"></span>
+          </div>
+        </div>
+        <div class="receipt-actions">
+          <a id="rcpDriveLink" class="receipt-link" href="#" target="_blank" rel="noopener noreferrer">🔗 開啟 Google Drive 檔案</a>
+          <button type="button" id="uploadAnotherBtn" class="reset-btn" style="padding: 9px 15px; font-size: 0.84rem;">➕ 繼續上傳下一個檔案</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Session Upload History -->
+    <section id="historyCard" class="history-card">
+      <h3 class="history-title">📋 本次上傳紀錄</h3>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+
+    <footer class="page-footer">
+      🌱 小白苗 檔案上載平台 v2.2 · Google Drive / 2027 / 小白苗_檔案上載平台 · 單檔上限 500 MB
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 預設 GAS 後端連線網址（首次載入自動填入並儲存，仍可按 Ctrl + B 手動修改）
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby7IY7GTVVETLeYdWfATKnwu74d0vADZVeX6OsR_AOXrBi8AvtTj6iQUHVr2v-o9eEhlA/exec';
+
+      const STORAGE_KEY_GAS_URL = 'xiaobaimiao_gas_url_v2';
+      const MAX_FILE_SIZE_MB = 500;
+      const MAX_BASE64_FALLBACK_MB = 25;
+      const OTHER_LABEL = '其他（填說明）';
+
+      // 最新 12 個上傳分類（各自搭配專屬多彩主題色與 Emoji）
+      const CATEGORIES = [
+        { name: '手機App', emoji: '📱', color: '#0284c7', deep: '#075985', bg: '#e0f2fe', ring: 'rgba(2, 132, 199, 0.24)' },
+        { name: '網頁應用程式', emoji: '🌐', color: '#4f46e5', deep: '#3730a3', bg: '#e0e7ff', ring: 'rgba(79, 70, 229, 0.24)' },
+        { name: '遊戲', emoji: '🎮', color: '#7c3aed', deep: '#5b21b6', bg: '#ede9fe', ring: 'rgba(124, 58, 237, 0.24)' },
+        { name: '硬件與IoT', emoji: '🔌', color: '#0d9488', deep: '#115e59', bg: '#ccfbf1', ring: 'rgba(13, 148, 136, 0.24)' },
+        { name: 'AI短視頻', emoji: '🎬', color: '#e11d48', deep: '#9f1239', bg: '#ffe4e6', ring: 'rgba(225, 29, 72, 0.24)' },
+        { name: 'AI漫畫', emoji: '🎨', color: '#c026d3', deep: '#86198f', bg: '#fae8ff', ring: 'rgba(192, 38, 211, 0.24)' },
+        { name: '3D', emoji: '🧊', color: '#0891b2', deep: '#155e75', bg: '#cffafe', ring: 'rgba(8, 145, 178, 0.24)' },
+        { name: '數據分析與視覺化', emoji: '📊', color: '#2563eb', deep: '#1e40af', bg: '#dbeafe', ring: 'rgba(37, 99, 235, 0.24)' },
+        { name: '網絡安全', emoji: '🛡️', color: '#059669', deep: '#065f46', bg: '#d1fae5', ring: 'rgba(5, 150, 105, 0.24)' },
+        { name: 'AR與VR', emoji: '🥽', color: '#9333ea', deep: '#6b21a8', bg: '#f3e8ff', ring: 'rgba(147, 51, 234, 0.24)' },
+        { name: '機械人與無人機', emoji: '🤖', color: '#ea580c', deep: '#9a3412', bg: '#ffedd5', ring: 'rgba(234, 88, 12, 0.24)' },
+        { name: OTHER_LABEL, emoji: '✨', color: '#475569', deep: '#1e293b', bg: '#f1f5f9', ring: 'rgba(71, 85, 105, 0.22)' }
+      ];
+
+      const state = {
+        gasUrl: '',
+        nextSeq: '0001',
+        seqSynced: false,
+        selectedCategory: '網頁應用程式',
+        selectedFile: null,
+        isUploading: false,
+        history: [],
+        autoSaveTimer: null
+      };
+
+      const el = {
+        toastStack: document.getElementById('toastStack'),
+        statusChip: document.getElementById('statusChip'),
+        statusText: document.getElementById('statusText'),
+        gasPanel: document.getElementById('gasPanel'),
+        gasUrlInput: document.getElementById('gasUrlInput'),
+        gasNextSeqBadge: document.getElementById('gasNextSeqBadge'),
+        autoSaveBadge: document.getElementById('autoSaveBadge'),
+        gasFeedback: document.getElementById('gasFeedback'),
+        closeGasPanelBtn: document.getElementById('closeGasPanelBtn'),
+        testGasBtn: document.getElementById('testGasBtn'),
+        restoreDefaultGasBtn: document.getElementById('restoreDefaultGasBtn'),
+        copyShareLinkBtn: document.getElementById('copyShareLinkBtn'),
+        clearGasBtn: document.getElementById('clearGasBtn'),
+
+        uploadForm: document.getElementById('uploadForm'),
+        categoryGrid: document.getElementById('categoryGrid'),
+        otherDetailWrap: document.getElementById('otherDetailWrap'),
+        otherDetailInput: document.getElementById('otherDetailInput'),
+        authorInput: document.getElementById('authorInput'),
+        dateInput: document.getElementById('dateInput'),
+        dropzone: document.getElementById('dropzone'),
+        dropzoneIcon: document.getElementById('dropzoneIcon'),
+        fileInput: document.getElementById('fileInput'),
+        selectedFileBar: document.getElementById('selectedFileBar'),
+        fileExtBadge: document.getElementById('fileExtBadge'),
+        fileOrigName: document.getElementById('fileOrigName'),
+        fileSizeText: document.getElementById('fileSizeText'),
+        sizeMeterFill: document.getElementById('sizeMeterFill'),
+        removeFileBtn: document.getElementById('removeFileBtn'),
+
+        previewFilename: document.getElementById('previewFilename'),
+        previewFolderPath: document.getElementById('previewFolderPath'),
+        formAlert: document.getElementById('formAlert'),
+        submitBtn: document.getElementById('submitBtn'),
+        submitBtnText: document.getElementById('submitBtnText'),
+        resetBtn: document.getElementById('resetBtn'),
+        progressWrap: document.getElementById('progressWrap'),
+        progressModeTag: document.getElementById('progressModeTag'),
+        progressPct: document.getElementById('progressPct'),
+        progressFill: document.getElementById('progressFill'),
+        progressText: document.getElementById('progressText'),
+
+        receiptCard: document.getElementById('receiptCard'),
+        rcpSeq: document.getElementById('rcpSeq'),
+        rcpFileName: document.getElementById('rcpFileName'),
+        rcpPath: document.getElementById('rcpPath'),
+        rcpDriveLink: document.getElementById('rcpDriveLink'),
+        uploadAnotherBtn: document.getElementById('uploadAnotherBtn'),
+
+        historyCard: document.getElementById('historyCard'),
+        historyList: document.getElementById('historyList')
+      };
+
+      /* ==================== 初始化 ==================== */
+      function init() {
+        renderCategories();
+        setTodayDate();
+        loadGasConfig();
+        bindEvents();
+        updatePreview();
+
+        if (state.gasUrl) {
+          checkGasConnection(false);
+        }
+      }
+
+      function setTodayDate() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        el.dateInput.value = yyyy + '-' + mm + '-' + dd;
+      }
+
+      function renderCategories() {
+        el.categoryGrid.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-card' + (cat.name === state.selectedCategory ? ' selected' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', cat.name === state.selectedCategory ? 'true' : 'false');
+          btn.dataset.category = cat.name;
+          btn.style.setProperty('--cat-color', cat.color);
+          btn.style.setProperty('--cat-deep', cat.deep);
+          btn.style.setProperty('--cat-bg', cat.bg);
+          btn.style.setProperty('--cat-ring', cat.ring);
+
+          btn.innerHTML =
+            '<span class="cat-emoji" aria-hidden="true">' + cat.emoji + '</span>' +
+            '<span class="cat-text">' + escapeHtml(cat.name) + '</span>' +
+            '<span class="cat-check" aria-hidden="true">✓</span>';
+
+          btn.addEventListener('click', function () {
+            selectCategory(cat.name);
+          });
+          el.categoryGrid.appendChild(btn);
+        });
+      }
+
+      function selectCategory(categoryName) {
+        state.selectedCategory = categoryName;
+        const cards = el.categoryGrid.querySelectorAll('.cat-card');
+        cards.forEach(function (card) {
+          const isMatch = card.dataset.category === categoryName;
+          card.classList.toggle('selected', isMatch);
+          card.setAttribute('aria-checked', isMatch ? 'true' : 'false');
+        });
+
+        const isOther = categoryName === OTHER_LABEL;
+        el.otherDetailWrap.classList.toggle('visible', isOther);
+        if (isOther) {
+          setTimeout(function () { el.otherDetailInput.focus(); }, 40);
+        }
+        hideFormAlert();
+        updatePreview();
+      }
+
+      /* ==================== GAS 預設填入、自動儲存與 Ctrl+B 切換 ==================== */
+      function loadGasConfig() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlGas = (params.get('gas') || '').trim();
+          if (urlGas && isValidGasUrl(urlGas)) {
+            localStorage.setItem(STORAGE_KEY_GAS_URL, urlGas);
+            params.delete('gas');
+            const newQuery = params.toString();
+            const cleanUrl = window.location.pathname + (newQuery ? '?' + newQuery : '') + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+        } catch (e) {
+          // ignore
+        }
+
+        const stored = localStorage.getItem(STORAGE_KEY_GAS_URL);
+        if (stored === null) {
+          state.gasUrl = DEFAULT_GAS_URL;
+          localStorage.setItem(STORAGE_KEY_GAS_URL, DEFAULT_GAS_URL);
+          setGasFeedback('✅ 已預先填入並自動儲存預設 GAS 連線網址，你可隨時在此手動修改。', false);
+        } else {
+          state.gasUrl = stored.trim();
+        }
+
+        el.gasUrlInput.value = state.gasUrl;
+
+        if (!state.gasUrl) {
+          setConnectionStatus('unconfigured', '尚未設定後端');
+          el.gasNextSeqBadge.textContent = '待設定網址';
+        }
+      }
+
+      function handleGasUrlAutoSave(immediate) {
+        const rawUrl = el.gasUrlInput.value.trim();
+
+        if (state.autoSaveTimer) {
+          clearTimeout(state.autoSaveTimer);
+          state.autoSaveTimer = null;
+        }
+
+        const commitSave = async function () {
+          if (!rawUrl) {
+            state.gasUrl = '';
+            localStorage.setItem(STORAGE_KEY_GAS_URL, '');
+            state.seqSynced = false;
+            state.nextSeq = '0001';
+            el.gasNextSeqBadge.textContent = '待設定網址';
+            el.autoSaveBadge.textContent = '🗑️ 已清除（待輸入）';
+            setConnectionStatus('unconfigured', '尚未設定後端');
+            setGasFeedback('網址已清空，可貼上新的 GAS 網址或按「恢復預設網址」。', false);
+            updatePreview();
+            return;
+          }
+
+          if (!isValidGasUrl(rawUrl)) {
+            el.autoSaveBadge.textContent = '✍️ 等待完整網址...';
+            setGasFeedback('請輸入完整的 GAS 網頁應用程式網址（結尾為 /exec），輸入完整後將自動儲存。', true);
+            return;
+          }
+
+          state.gasUrl = rawUrl;
+          localStorage.setItem(STORAGE_KEY_GAS_URL, rawUrl);
+          el.autoSaveBadge.textContent = '✅ 已自動儲存';
+          showToast('💾 GAS 網址已自動儲存並開始測試連線');
+          await checkGasConnection(true);
+        };
+
+        if (immediate) {
+          commitSave();
+        } else {
+          el.autoSaveBadge.textContent = '⏳ 輸入中...';
+          state.autoSaveTimer = setTimeout(commitSave, 450);
+        }
+      }
+
+      function toggleGasPanel(forceState) {
+        const shouldShow = typeof forceState === 'boolean'
+          ? forceState
+          : !el.gasPanel.classList.contains('visible');
+
+        el.gasPanel.classList.toggle('visible', shouldShow);
+        if (shouldShow) {
+          el.gasUrlInput.focus();
+        }
+      }
+
+      function isValidGasUrl(url) {
+        return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?.*)?$/.test(url);
+      }
+
+      function setConnectionStatus(type, label) {
+        el.statusChip.classList.remove('connected', 'unconfigured', 'error');
+        el.statusChip.classList.add(type);
+        el.statusText.textContent = label;
+      }
+
+      function setGasFeedback(message, isError) {
+        el.gasFeedback.textContent = message;
+        el.gasFeedback.classList.toggle('is-error', Boolean(isError));
+      }
+
+      async function checkGasConnection(showVerboseFeedback) {
+        if (!state.gasUrl) {
+          setConnectionStatus('unconfigured', '尚未設定後端');
+          el.gasNextSeqBadge.textContent = '待設定網址';
+          if (showVerboseFeedback) {
+            setGasFeedback('請先填入 GAS 網頁應用程式網址。', true);
+          }
+          return false;
+        }
+
+        if (showVerboseFeedback) {
+          setGasFeedback('🔌 正在測試連線至 Google Apps Script...', false);
+        }
+
+        try {
+          const sep = state.gasUrl.indexOf('?') === -1 ? '?' : '&';
+          const res = await fetch(state.gasUrl + sep + 'action=status', {
+            method: 'GET'
+          });
+          const data = await res.json();
+
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || '回傳格式異常');
+          }
+
+          state.nextSeq = data.nextSeq || '0001';
+          state.seqSynced = true;
+          el.gasNextSeqBadge.textContent = state.nextSeq;
+          setConnectionStatus('connected', '已連線 · 下個編號 ' + state.nextSeq);
+          updatePreview();
+
+          if (showVerboseFeedback) {
+            const verTag = data.version ? ' (v' + data.version + ')' : '';
+            const folderHint = data.folderExists
+              ? '（已找到目標資料夾）'
+              : '（首次上傳將自動建立目標資料夾）';
+            setGasFeedback('✅ 連線成功' + verTag + '！目標路徑：' + data.folderPath + ' ' + folderHint, false);
+          }
+          return true;
+        } catch (err) {
+          state.seqSynced = false;
+          setConnectionStatus('error', '後端連線失敗');
+          el.gasNextSeqBadge.textContent = '連線失敗';
+          if (showVerboseFeedback) {
+            setGasFeedback(
+              '❌ 連線失敗：' + err.message + '。請確認 GAS 已部署為網頁應用程式且存取權限為「所有人」。',
+              true
+            );
+          }
+          return false;
+        }
+      }
+
+      /* ==================== 檔案與即時檔名預覽 ==================== */
+      function sanitizeSegment(text) {
+        return String(text || '')
+          .trim()
+          .replace(/\//g, '／')
+          .replace(/[\\:*?"<>|\r\n\t]+/g, '－')
+          .replace(/_+/g, '-')
+          .replace(/\s+/g, ' ')
+          .slice(0, 60);
+      }
+
+      function getExtension(fileName) {
+        const clean = String(fileName || '').trim();
+        const idx = clean.lastIndexOf('.');
+        if (idx <= 0 || idx === clean.length - 1) return '';
+        const ext = clean.slice(idx);
+        if (ext.length > 15 || /[\\/:*?"<>|\s]/.test(ext)) return '';
+        return ext;
+      }
+
+      function getDateCompact() {
+        const val = el.dateInput.value;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          return val.replace(/-/g, '');
+        }
+        const now = new Date();
+        return (
+          String(now.getFullYear()) +
+          String(now.getMonth() + 1).padStart(2, '0') +
+          String(now.getDate()).padStart(2, '0')
+        );
+      }
+
+      function updatePreview() {
+        const seqPart = state.nextSeq || '0001';
+        let catPart = state.selectedCategory || '類型';
+        let catIsPlaceholder = !state.selectedCategory;
+
+        if (state.selectedCategory === OTHER_LABEL) {
+          const detail = sanitizeSegment(el.otherDetailInput.value);
+          catPart = detail ? '其他-' + detail : '其他-請填說明';
+          catIsPlaceholder = !detail;
+        } else {
+          catPart = sanitizeSegment(catPart);
+        }
+
+        const rawAuthor = sanitizeSegment(el.authorInput.value);
+        const authorPart = rawAuthor || '作者';
+        const authorIsPlaceholder = !rawAuthor;
+
+        const datePart = getDateCompact();
+        const extPart = state.selectedFile ? getExtension(state.selectedFile.name) : '';
+
+        el.previewFilename.innerHTML =
+          '<span class="seg-seq">' + escapeHtml(seqPart) + '</span>_' +
+          '<span class="seg-cat' + (catIsPlaceholder ? ' seg-placeholder' : '') + '">' + escapeHtml(catPart) + '</span>_' +
+          '<span class="seg-author' + (authorIsPlaceholder ? ' seg-placeholder' : '') + '">' + escapeHtml(authorPart) + '</span>_' +
+          '<span class="seg-date">' + escapeHtml(datePart) + '</span>' +
+          '<span class="seg-ext">' + escapeHtml(extPart) + '</span>';
+
+        const subFolder = state.selectedCategory === OTHER_LABEL ? '其他' : state.selectedCategory;
+        el.previewFolderPath.textContent = 'Google Drive / 2027 / 小白苗_檔案上載平台 / ' + subFolder;
+      }
+
+      function handleSelectedFile(file) {
+        hideFormAlert();
+        if (!file) {
+          clearSelectedFile();
+          return;
+        }
+
+        if (file.size === 0) {
+          showFormAlert('⚠️ 所選檔案為空檔案（0 Bytes），請確認檔案內容後再上傳。');
+          clearSelectedFile();
+          return;
+        }
+
+        const maxBytes = MAX_FILE_SIZE_MB * 1024 * 1024;
+        if (file.size > maxBytes) {
+          showFormAlert('⚠️ 檔案大小為 ' + formatBytes(file.size) + '，超過上限 ' + MAX_FILE_SIZE_MB + ' MB，請壓縮後再上傳。');
+          clearSelectedFile();
+          return;
+        }
+
+        state.selectedFile = file;
+        const ext = getExtension(file.name).replace(/^\./, '').toUpperCase() || 'FILE';
+        el.fileExtBadge.textContent = ext.slice(0, 6);
+        el.fileOrigName.textContent = file.name;
+
+        const pctOfMax = Math.max(2, Math.min(100, (file.size / maxBytes) * 100));
+        el.sizeMeterFill.style.width = pctOfMax.toFixed(1) + '%';
+        el.fileSizeText.textContent =
+          formatBytes(file.size) + ' / ' + MAX_FILE_SIZE_MB + ' MB' + (file.type ? ' · ' + file.type : '');
+
+        el.dropzoneIcon.textContent = '📎';
+        el.selectedFileBar.classList.add('visible');
+        updatePreview();
+      }
+
+      function clearSelectedFile() {
+        state.selectedFile = null;
+        el.fileInput.value = '';
+        el.sizeMeterFill.style.width = '0%';
+        el.dropzoneIcon.textContent = '☁️';
+        el.selectedFileBar.classList.remove('visible');
+        updatePreview();
+      }
+
+      /* ==================== 雙模式上傳流程（支援最高 500 MB） ==================== */
+      function postJsonToGas(payload) {
+        return fetch(state.gasUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          return res.json();
+        });
+      }
+
+      function uploadBinaryToDriveUrl(uploadUrl, file, onProgress) {
+        return new Promise(function (resolve, reject) {
+          const xhr = new XMLHttpRequest();
+          xhr.open('PUT', uploadUrl, true);
+          xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+          xhr.upload.onprogress = function (evt) {
+            if (evt.lengthComputable && onProgress) {
+              onProgress(evt.loaded, evt.total);
+            }
+          };
+
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                const parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+                resolve(parsed);
+              } catch (e) {
+                resolve({});
+              }
+            } else {
+              reject(new Error('Google Drive 接收失敗 (HTTP ' + xhr.status + ')'));
+            }
+          };
+
+          xhr.onerror = function () {
+            const corsHint = window.location.protocol === 'file:'
+              ? '本機 file:// 模式受瀏覽器 CORS 限制無法直傳大檔'
+              : '網路中斷或瀏覽器阻擋直傳請求';
+            const err = new Error(corsHint);
+            err.isTransportError = true;
+            reject(err);
+          };
+
+          xhr.ontimeout = function () {
+            reject(new Error('上傳逾時，請檢查網路連線後重試'));
+          };
+
+          xhr.send(file);
+        });
+      }
+
+      function readFileAsBase64(file, onProgress) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onprogress = function (evt) {
+            if (evt.lengthComputable && onProgress) {
+              const pct = Math.min(45, Math.round((evt.loaded / evt.total) * 45));
+              onProgress(pct);
+            }
+          };
+          reader.onload = function () {
+            const result = String(reader.result || '');
+            const commaIdx = result.indexOf(',');
+            if (commaIdx === -1) {
+              reject(new Error('檔案編碼失敗'));
+              return;
+            }
+            resolve(result.slice(commaIdx + 1));
+          };
+          reader.onerror = function () {
+            reject(new Error('無法讀取檔案內容'));
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadViaBase64Fallback(meta, file, reservedSeq) {
+        setUploadingState(true, 10, '正在讀取並編碼檔案...', '📦 標準上傳模式');
+        const base64Data = await readFileAsBase64(file, function (pct) {
+          setUploadingState(true, pct, '正在編碼檔案（' + formatBytes(file.size) + '）...', '📦 標準上傳模式');
+        });
+
+        setUploadingState(true, 68, '正在傳輸至 Google Drive / 2027 / 小白苗_檔案上載平台...', '📦 標準上傳模式');
+        const resData = await postJsonToGas({
+          action: 'uploadBase64',
+          category: meta.category,
+          otherDetail: meta.otherDetail,
+          author: meta.author,
+          date: meta.date,
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          fileDataBase64: base64Data,
+          reservedSeq: reservedSeq || ''
+        });
+
+        if (!resData || !resData.ok) {
+          throw new Error((resData && resData.error) || '後端回應上傳失敗');
+        }
+        return resData;
+      }
+
+      async function handleFormSubmit(evt) {
+        evt.preventDefault();
+        if (state.isUploading) return;
+
+        hideFormAlert();
+        el.receiptCard.classList.remove('visible');
+
+        if (!state.gasUrl) {
+          showFormAlert('⚠️ 尚未設定 GAS 後端網址。請按 Ctrl + B 開啟設定介面填入網址。');
+          return;
+        }
+
+        const category = state.selectedCategory;
+        const otherDetail = el.otherDetailInput.value.trim();
+        const author = el.authorInput.value.trim();
+        const dateStr = getDateCompact();
+        const file = state.selectedFile;
+
+        if (!category) {
+          showFormAlert('⚠️ 請選擇一個作品分類。');
+          return;
+        }
+        if (category === OTHER_LABEL && !otherDetail) {
+          showFormAlert('⚠️ 選擇「其他（填說明）」時，請填寫分類說明。');
+          el.otherDetailInput.focus();
+          return;
+        }
+        if (!author) {
+          showFormAlert('⚠️ 請填寫作者姓名或組別。');
+          el.authorInput.focus();
+          return;
+        }
+        if (!file) {
+          showFormAlert('⚠️ 請先選擇要上傳的檔案。');
+          return;
+        }
+
+        const meta = {
+          category: category,
+          otherDetail: otherDetail,
+          author: author,
+          date: dateStr
+        };
+
+        const isLocalFileProtocol = window.location.protocol === 'file:';
+        const canFallbackBase64 = file.size <= MAX_BASE64_FALLBACK_MB * 1024 * 1024;
+        let finalResult = null;
+
+        try {
+          if (isLocalFileProtocol && canFallbackBase64) {
+            finalResult = await uploadViaBase64Fallback(meta, file, '');
+          } else {
+            setUploadingState(true, 5, '正在向 GAS 申請編號與 Google Drive 500 MB 高速直傳通道...', '⚡ 高速直傳模式');
+
+            const initRes = await postJsonToGas({
+              action: 'initResumableUpload',
+              category: meta.category,
+              otherDetail: meta.otherDetail,
+              author: meta.author,
+              date: meta.date,
+              fileName: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              fileSize: file.size,
+              origin: window.location.origin
+            });
+
+            if (!initRes || !initRes.ok || !initRes.uploadUrl) {
+              if (canFallbackBase64) {
+                finalResult = await uploadViaBase64Fallback(meta, file, '');
+              } else {
+                throw new Error((initRes && initRes.error) || '無法建立大檔直傳通道，請確認 GAS 已更新並重新部署。');
+              }
+            } else {
+              try {
+                const driveFile = await uploadBinaryToDriveUrl(initRes.uploadUrl, file, function (loaded, total) {
+                  const pct = Math.min(94, Math.max(8, Math.round((loaded / total) * 86) + 8));
+                  setUploadingState(
+                    true,
+                    pct,
+                    '正在直傳檔案至 Google Drive：' + formatBytes(loaded) + ' / ' + formatBytes(total),
+                    '⚡ 高速直傳模式'
+                  );
+                });
+
+                setUploadingState(true, 97, '檔案已送達 Google Drive，正在寫入上傳紀錄...', '⚡ 高速直傳模式');
+
+                const completeRes = await postJsonToGas({
+                  action: 'completeResumableUpload',
+                  seq: initRes.seq,
+                  finalFileName: initRes.finalFileName,
+                  category: meta.category,
+                  otherDetail: meta.otherDetail,
+                  author: meta.author,
+                  date: meta.date,
+                  originalFileName: file.name,
+                  fileSize: file.size,
+                  fileId: driveFile.id || '',
+                  fileUrl: driveFile.webViewLink || ''
+                });
+
+                finalResult = {
+                  ok: true,
+                  seq: initRes.seq,
+                  nextSeq: (completeRes && completeRes.nextSeq) || initRes.nextSeq,
+                  finalFileName: initRes.finalFileName,
+                  folderPath: initRes.folderPath,
+                  fileUrl: (completeRes && completeRes.fileUrl) || driveFile.webViewLink ||
+                    (driveFile.id ? 'https://drive.google.com/file/d/' + encodeURIComponent(driveFile.id) + '/view' : '')
+                };
+              } catch (putErr) {
+                if (putErr && putErr.isTransportError && canFallbackBase64) {
+                  finalResult = await uploadViaBase64Fallback(meta, file, initRes.seq);
+                } else if (isLocalFileProtocol) {
+                  throw new Error(
+                    '超過 ' + MAX_BASE64_FALLBACK_MB + ' MB 的大型檔案需要透過網頁伺服器（http:// 或 https://，例如 GitHub Pages 或學校網站）開啟本頁，才能啟用 500 MB Google Drive 直傳。'
+                  );
+                } else {
+                  throw putErr;
+                }
+              }
+            }
+          }
+
+          setUploadingState(true, 100, '上傳完成！🎉', '✅ 已完成');
+
+          if (finalResult.nextSeq) {
+            state.nextSeq = finalResult.nextSeq;
+            state.seqSynced = true;
+            el.gasNextSeqBadge.textContent = state.nextSeq;
+            setConnectionStatus('connected', '已連線 · 下個編號 ' + state.nextSeq);
+          }
+
+          showReceipt(finalResult);
+          addHistoryItem(finalResult);
+          launchCelebration();
+          showToast('🎉 上傳成功：' + finalResult.finalFileName);
+          clearSelectedFile();
+        } catch (err) {
+          showFormAlert('❌ 上傳失敗：' + err.message);
+        } finally {
+          setTimeout(function () {
+            setUploadingState(false, 0, '', '');
+          }, 420);
+        }
+      }
+
+      function setUploadingState(isUploading, percent, text, modeLabel) {
+        state.isUploading = isUploading;
+        el.submitBtn.disabled = isUploading;
+        el.submitBtn.classList.toggle('loading', isUploading);
+        el.submitBtnText.textContent = isUploading ? '⏳ 上傳處理中...' : '🚀 上傳檔案至 Google Drive';
+        el.progressWrap.classList.toggle('visible', isUploading);
+        if (isUploading) {
+          el.progressFill.style.width = percent + '%';
+          el.progressPct.textContent = percent + '%';
+          el.progressText.textContent = text;
+          if (modeLabel) {
+            el.progressModeTag.textContent = modeLabel;
+          }
+        }
+      }
+
+      function showReceipt(data) {
+        el.rcpSeq.textContent = data.seq || '';
+        el.rcpFileName.textContent = data.finalFileName || '';
+        el.rcpPath.textContent = 'Google Drive / ' + (data.folderPath || '2027/小白苗_檔案上載平台');
+
+        if (data.fileUrl) {
+          el.rcpDriveLink.href = data.fileUrl;
+          el.rcpDriveLink.style.display = 'inline-flex';
+        } else {
+          el.rcpDriveLink.style.display = 'none';
+        }
+
+        el.receiptCard.classList.add('visible');
+        el.receiptCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function addHistoryItem(data) {
+        state.history.unshift(data);
+        el.historyCard.classList.add('visible');
+        el.historyList.innerHTML = '';
+
+        state.history.forEach(function (item) {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+          li.innerHTML =
+            '<span class="history-name">✅ ' + escapeHtml(item.finalFileName) + '</span>' +
+            (item.fileUrl
+              ? '<a class="history-link" href="' + escapeHtml(item.fileUrl) + '" target="_blank" rel="noopener noreferrer">檢視檔案 →</a>'
+              : '');
+          el.historyList.appendChild(li);
+        });
+      }
+
+      /* ==================== 視覺回饋（Toast 與多彩慶祝微粒） ==================== */
+      function showToast(message, isError) {
+        const item = document.createElement('div');
+        item.className = 'toast' + (isError ? ' toast-error' : '');
+        item.textContent = message;
+        el.toastStack.appendChild(item);
+
+        setTimeout(function () {
+          item.style.opacity = '0';
+          item.style.transform = 'translateY(-6px)';
+          item.style.transition = 'opacity 0.22s, transform 0.22s';
+          setTimeout(function () {
+            if (item.parentNode) item.parentNode.removeChild(item);
+          }, 240);
+        }, 3000);
+      }
+
+      function launchCelebration() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        const colors = ['#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#10b981', '#06b6d4', '#f43f5e'];
+        const originX = window.innerWidth / 2;
+        const originY = Math.min(window.innerHeight * 0.48, 360);
+
+        for (let i = 0; i < 30; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          const angle = (Math.PI * 2 * i) / 30 + (Math.random() - 0.5) * 0.35;
+          const dist = 75 + Math.random() * 150;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 30 + Math.random() * 90;
+          piece.style.left = originX + 'px';
+          piece.style.top = originY + 'px';
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty('--dx', dx.toFixed(1) + 'px');
+          piece.style.setProperty('--dy', dy.toFixed(1) + 'px');
+          piece.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 520) + 'deg');
+          document.body.appendChild(piece);
+          setTimeout(function () {
+            if (piece.parentNode) piece.parentNode.removeChild(piece);
+          }, 1450);
+        }
+      }
+
+      function showFormAlert(msg) {
+        el.formAlert.textContent = msg;
+        el.formAlert.classList.add('visible');
+      }
+
+      function hideFormAlert() {
+        el.formAlert.textContent = '';
+        el.formAlert.classList.remove('visible');
+      }
+
+      /* ==================== 事件綁定 ==================== */
+      function bindEvents() {
+        window.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'b') {
+            e.preventDefault();
+            toggleGasPanel();
+          } else if (e.key === 'Escape' && el.gasPanel.classList.contains('visible')) {
+            toggleGasPanel(false);
+          }
+        });
+
+        el.closeGasPanelBtn.addEventListener('click', function () {
+          toggleGasPanel(false);
+        });
+
+        el.gasUrlInput.addEventListener('input', function () {
+          handleGasUrlAutoSave(false);
+        });
+
+        el.gasUrlInput.addEventListener('change', function () {
+          handleGasUrlAutoSave(true);
+        });
+
+        el.testGasBtn.addEventListener('click', async function () {
+          const url = el.gasUrlInput.value.trim();
+          if (url && isValidGasUrl(url)) {
+            state.gasUrl = url;
+            localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+            el.autoSaveBadge.textContent = '✅ 已自動儲存';
+          }
+          await checkGasConnection(true);
+        });
+
+        el.restoreDefaultGasBtn.addEventListener('click', async function () {
+          el.gasUrlInput.value = DEFAULT_GAS_URL;
+          state.gasUrl = DEFAULT_GAS_URL;
+          localStorage.setItem(STORAGE_KEY_GAS_URL, DEFAULT_GAS_URL);
+          el.autoSaveBadge.textContent = '✅ 已恢復並自動儲存';
+          showToast('↩️ 已恢復預設 GAS 網址並自動儲存');
+          await checkGasConnection(true);
+        });
+
+        el.copyShareLinkBtn.addEventListener('click', async function () {
+          const url = el.gasUrlInput.value.trim() || state.gasUrl;
+          if (!url || !isValidGasUrl(url)) {
+            setGasFeedback('請先填入有效的 GAS 網頁應用程式網址再複製分享連結。', true);
+            return;
+          }
+          if (window.location.protocol === 'file:') {
+            setGasFeedback('目前為本機 file:// 開啟。請先將 index.html 部署至 GitHub Pages 或學校伺服器即可產生分享連結。', false);
+            return;
+          }
+          const shareUrl = window.location.origin + window.location.pathname + '?gas=' + encodeURIComponent(url);
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            setGasFeedback('✅ 已複製含 GAS 設定的分享連結，學生開啟後會自動套用並儲存！', false);
+            showToast('🔗 已複製含設定分享連結');
+          } catch (err) {
+            setGasFeedback('分享連結：' + shareUrl, false);
+          }
+        });
+
+        el.clearGasBtn.addEventListener('click', function () {
+          el.gasUrlInput.value = '';
+          handleGasUrlAutoSave(true);
+          showToast('🗑️ 已清除 GAS 網址');
+        });
+
+        el.otherDetailInput.addEventListener('input', updatePreview);
+        el.authorInput.addEventListener('input', updatePreview);
+        el.dateInput.addEventListener('change', updatePreview);
+
+        el.fileInput.addEventListener('change', function () {
+          const file = el.fileInput.files && el.fileInput.files[0];
+          if (file) handleSelectedFile(file);
+        });
+
+        ['dragenter', 'dragover'].forEach(function (eventName) {
+          el.dropzone.addEventListener(eventName, function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.dropzone.classList.add('dragover');
+            el.dropzoneIcon.textContent = '📥';
+          });
+        });
+
+        ['dragleave', 'drop'].forEach(function (eventName) {
+          el.dropzone.addEventListener(eventName, function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.dropzone.classList.remove('dragover');
+            el.dropzoneIcon.textContent = state.selectedFile ? '📎' : '☁️';
+          });
+        });
+
+        el.dropzone.addEventListener('drop', function (e) {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files[0]) {
+            handleSelectedFile(files[0]);
+          }
+        });
+
+        el.removeFileBtn.addEventListener('click', clearSelectedFile);
+        el.uploadForm.addEventListener('submit', handleFormSubmit);
+
+        el.resetBtn.addEventListener('click', function () {
+          el.authorInput.value = '';
+          el.otherDetailInput.value = '';
+          setTodayDate();
+          clearSelectedFile();
+          hideFormAlert();
+          el.receiptCard.classList.remove('visible');
+          updatePreview();
+        });
+
+        el.uploadAnotherBtn.addEventListener('click', function () {
+          el.receiptCard.classList.remove('visible');
+          el.dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+
+      /* ==================== 工具函式 ==================== */
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
