@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Python 一級考試模擬測驗（卷二）</title>
+    <title>Python 軟體編程等級考試（一級）模擬測驗</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
@@ -36,7 +36,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Python 軟體編程等級考試（一級）模擬測驗（卷二）</h1>
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Python 軟體編程等級考試（一級）模擬測驗</h1>
                         <p id="header-student-info" class="text-xs text-slate-500">考生：F5A_01</p>
                     </div>
                 </div>
@@ -77,7 +77,7 @@
                 <!-- 頂部視覺橫幅 -->
                 <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-600 px-6 sm:px-8 py-8 text-white">
                     <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-semibold tracking-wide mb-3 backdrop-blur-sm">
-                        中國電子學會 · 全國青少年軟體編程等級考試（卷二）
+                        中國電子學會 · 全國青少年軟體編程等級考試
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Python 一級模擬考試系統</h2>
                     <p class="mt-2 text-blue-100 text-sm sm:text-base">
@@ -120,7 +120,7 @@
                             <li><strong>多選題（5 題）</strong>：每題 4 分，共 20 分（須完全正確方可得分）。</li>
                             <li><strong>判斷題（5 題）</strong>：每題 2 分，共 10 分。</li>
                             <li><strong>編程題（5 題，第 21～25 題）</strong>：每題 10 分，共 50 分（佔總分 50%，系統自動評分）。</li>
-                            <li>提交試卷後可立即查看分數與詳細解析，並下載答題紙 <code id="preview-filename" class="px-1.5 py-0.5 rounded bg-white text-indigo-700 font-mono text-xs">F5A_01_simTest2.json</code>。</li>
+                            <li>提交試卷後可立即查看分數與詳細解析，並下載答題紙 <code id="preview-filename" class="px-1.5 py-0.5 rounded bg-white text-indigo-700 font-mono text-xs">F5A_01_L2.json</code>。</li>
                         </ul>
                     </div>
 
@@ -334,7 +334,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <span id="result-status-badge" class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-2">測驗完成</span>
-                            <h2 class="text-2xl sm:text-3xl font-bold">Python 一級模擬測驗成績單（卷二）</h2>
+                            <h2 class="text-2xl sm:text-3xl font-bold">Python 一級模擬測驗成績單</h2>
                             <p id="result-meta-info" class="text-sm text-white/85 mt-1"></p>
                         </div>
                         <!-- 分數顯示 -->
@@ -376,7 +376,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                             </svg>
-                            <span id="btn-download-label">下載答題紙（F5A_01_simTest2.json）</span>
+                            <span id="btn-download-label">下載答題紙（F5A_01_L2.json）</span>
                         </button>
                         <button id="btn-restart" type="button" class="py-3.5 px-6 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -445,7 +445,7 @@
         (function () {
             'use strict';
 
-            // ==================== 題庫資料（Python 一級模擬試題 卷二：共 25 題，滿分 100 分） ====================
+            // ==================== 題庫資料（Python 一級模擬試題：共 25 題，滿分 100 分） ====================
             // 配分：單選 10 題 × 2 分 (20分) + 多選 5 題 × 4 分 (20分) + 判斷 5 題 × 2 分 (10分) + 編程 5 題 × 10 分 (50分) = 100 分
             const EXAM_DURATION_SECONDS = 20 * 60; // 20 分鐘
 
@@ -961,7 +961,7 @@
 
             // ==================== 通用工具函式 ====================
             function getFilename() {
-                return `${state.studentClass}_${state.studentNo}_simTest2.json`;
+                return `${state.studentClass}_${state.studentNo}_L2.json`;
             }
 
             function formatTime(totalSeconds) {
@@ -1598,7 +1598,7 @@
 
                 const passed = totalScore >= 60;
                 state.lastResultPayload = {
-                    examTitle: 'Python 軟體編程等級考試（一級）模擬測驗（卷二）',
+                    examTitle: 'Python 軟體編程等級考試（一級）模擬測驗',
                     fileName: getFilename(),
                     student: {
                         class: state.studentClass,
